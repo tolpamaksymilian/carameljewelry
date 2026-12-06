@@ -364,7 +364,7 @@ function PracaEdytor({
             }}
           />
         </Pole>
-        <Pole etykieta="Adres (w linku)" podpowiedz={`carameljewelry.pl/pracownia#${f.slug || "adres"}`}>
+        <Pole etykieta="Adres (w linku)" podpowiedz={`carameljewelry.pl/prace#${f.slug || "adres"}`}>
           <input
             value={f.slug}
             required

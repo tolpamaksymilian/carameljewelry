@@ -8,7 +8,7 @@ Treści (prace, zdjęcia, kamienie, teksty) zmienia się w panelu `/admin` - ins
 
 ## Po wdrożeniu - do zrobienia raz
 
-- Otwórz `https://carameljewelry.pl/`, `/pracownia`, `/moc-kamieni`, `/kontakt`, `/sitemap.xml` i `/podglad`
+- Otwórz `https://carameljewelry.pl/`, `/prace`, `/pracownia`, `/moc-kamieni`, `/kontakt`, `/sitemap.xml` i `/podglad`
   (powinien przenieść na stronę główną).
 - Dodaj domenę w Google Search Console i zgłoś mapę strony: `https://carameljewelry.pl/sitemap.xml`.
 - Sprawdź podgląd linku (Open Graph), np. wklejając adres strony w wiadomości na Facebooku.
@@ -24,6 +24,6 @@ Treści (prace, zdjęcia, kamienie, teksty) zmienia się w panelu `/admin` - ins
 - Zdjęcia dekoracyjne (hero, pasek Instagrama, pracownia): `node scripts/zdjecia.mjs` (z folderu źródłowego).
 - Strona `/pielegnacja`: zdjęcia to kadry z rolki `03_GOTOWE_FILMY/Pielegnacja` (`public/zdjecia/pielegnacja`,
   `lib/pielegnacja-zdjecia.generated.ts`), teksty w panelu → Teksty → Pielęgnacja, ikony w `components/pielegnacja/Ikony.tsx`.
-- Sekcję „Jak pracuję” wyłącza `POKAZ_PRACOWNIE = false` w `lib/site.ts`.
+- Galeria prac jest pod `/prace`, a `/pracownia` pokazuje samą pracownię (stare linki `/pracownia#praca` przekierowują na `/prace#praca`).
 - Ukrycie strony przed wyszukiwarkami: `SITE_PUBLIC = false` (noindex, bez mapy strony).
 - Stare, nieużywane zdjęcia są w `_archiwum/` (poza `public/`, nie trafiają na serwer).

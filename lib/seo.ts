@@ -97,11 +97,11 @@ export function listaPracLd(prace: Praca[], opcje: { nazwa: string; path: string
       position: i + 1,
       item: {
         "@type": "Product",
-        "@id": `${SITE_URL}/pracownia#${p.slug}`,
+        "@id": `${SITE_URL}/prace#${p.slug}`,
         name: bez(p.nazwa),
         description: bez(p.opis),
         category: etykietaTypu(p),
-        url: `${SITE_URL}/pracownia#${p.slug}`,
+        url: `${SITE_URL}/prace#${p.slug}`,
         image: p.zdjecia.map((z) => pelny(z.srcset.split(", ").pop()!.split(" ")[0])),
         brand: { "@id": ORG_ID },
       },

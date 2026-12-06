@@ -86,7 +86,7 @@ const typ = (items, t) => items.find((i) => (Array.isArray(i["@type"]) ? i["@typ
 
 const glowna = jsonLd("/");
 const org = typ(glowna, "Organization");
-const prace = typ(jsonLd("/pracownia"), "ItemList");
+const prace = typ(jsonLd("/prace"), "ItemList");
 const kamienie = typ(jsonLd("/moc-kamieni"), "CollectionPage");
 const faq = typ(jsonLd("/kontakt"), "FAQPage");
 
@@ -99,7 +99,8 @@ linie.push(
   "## Strony",
   "",
   `- [Strona główna](${adres("/")}): wybrane prace, moc kamieni, zdjęcia z Instagrama, pielęgnacja w skrócie`,
-  `- [Moja pracownia](${adres("/pracownia")}): galeria wszystkich prac ze zdjęciami i opisami`,
+  `- [Moje prace](${adres("/prace")}): galeria wszystkich prac ze zdjęciami i opisami - naszyjniki, bransoletki i zestawy`,
+  `- [Moja pracownia](${adres("/pracownia")}): jak powstaje moja biżuteria - zdjęcia pracowni i kolejne etapy pracy`,
   `- [Moc kamieni](${adres("/moc-kamieni")}): znaczenie kamieni i znaki zodiaku`,
   `- [Pielęgnacja biżuterii](${adres("/pielegnacja")}): jak dbać o biżuterię z kamieni i pereł - zasady, co wolno, czego unikać`,
   `- [Napisz do mnie](${adres("/kontakt")}): kontakt i częste pytania`,

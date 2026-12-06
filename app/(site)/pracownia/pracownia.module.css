@@ -207,3 +207,67 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Moje prace (zajawka) ---------- */
+
+.works {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.2rem, 2.6vw, 2rem);
+}
+.worksHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+.worksHead > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+.worksHead svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+.worksList {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.6rem, 1.4vw, 1.1rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.workLink {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  text-decoration: none;
+  color: var(--chocolate);
+}
+.workLink img {
+  transition: transform 0.8s var(--ease-out);
+}
+.workLink:hover img {
+  transform: scale(1.04);
+}
+.workType {
+  margin-top: 0.5rem;
+  font-family: var(--font-sans-stack);
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--copper-deep);
+}
+.workName {
+  font-family: var(--font-serif-stack);
+  font-size: clamp(1.2rem, 1rem + 0.6vw, 1.5rem);
+  line-height: 1.15;
+}
+
+@media (max-width: 820px) {
+  .worksList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -8,30 +8,20 @@ import { Lightbox } from "@/components/site/Lightbox";
 import { Foto } from "@/components/site/Foto";
 import ui from "@/components/site/ui.module.css";
 import { t } from "@/lib/teksty";
-import { etykietaTypu, liczbaZdjec, maBransoletke, maNaszyjnik, type Praca } from "@/lib/prace-typy";
+import { etykietaTypu, filtryZPracami, liczbaZdjec, pasujeDoFiltra, type FiltrPrac, type Praca } from "@/lib/prace-typy";
 import styles from "./Works.module.css";
-
-/** Robię wyłącznie naszyjniki i bransoletki - zestaw pokazuje się w obu filtrach. */
-type Filtr = "wszystkie" | "naszyjniki" | "bransoletki";
-
-const FILTERS: { id: Filtr; label: string }[] = [
-  { id: "wszystkie", label: "Wszystkie" },
-  { id: "naszyjniki", label: "Naszyjniki" },
-  { id: "bransoletki", label: "Bransoletki" },
-];
-
-const pasuje = (p: Praca, f: Filtr) => f === "wszystkie" || (f === "naszyjniki" ? maNaszyjnik(p) : maBransoletke(p));
 
 /** Sekcja „Ręcznie zrobione - dla Ciebie”: karuzela wybranych prac (dane przekazuje strona). */
 export function Works({ prace }: { prace: Praca[] }) {
-  const [filter, setFilter] = useState<Filtr>("wszystkie");
+  const [filter, setFilter] = useState<FiltrPrac>("wszystkie");
   const [liked, setLiked] = useState<Set<string>>(new Set());
   const [gallery, setGallery] = useState<{ praca: Praca; index: number } | null>(null);
   const [position, setPosition] = useState(1);
   const [edges, setEdges] = useState({ start: true, end: false });
   const trackRef = useRef<HTMLUListElement>(null);
 
-  const items = prace.filter((p) => pasuje(p, filter));
+  const items = prace.filter((p) => pasujeDoFiltra(p, filter));
+  const filtry = filtryZPracami(prace);
 
   const update = useCallback(() => {
     const track = trackRef.current;
@@ -80,8 +70,8 @@ export function Works({ prace }: { prace: Praca[] }) {
           </span>
           <em className={styles.line2}>{t("glowna.prace.tytul_akcent")}</em>
         </h2>
-        <Link href="/pracownia#wszystkie-prace" className={`${ui.pill} ${ui.pillOutline} ${styles.all}`}>
-          Zobacz wszystkie
+        <Link href="/prace" className={`${ui.pill} ${ui.pillOutline} ${styles.all}`}>
+          Wszystkie moje prace
           <ArrowUpRightIcon />
         </Link>
       </div>
@@ -89,7 +79,7 @@ export function Works({ prace }: { prace: Praca[] }) {
       <div className={styles.intro} data-reveal>
         <p className={`${ui.text} ${styles.lead}`}>{t("glowna.prace.wstep")}</p>
         <ul className={ui.filters} aria-label="Filtruj prace">
-          {FILTERS.map((f) => (
+          {filtry.map((f) => (
             <li key={f.id}>
               <button type="button" className={ui.filter} aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>
                 {f.label}
@@ -130,7 +120,7 @@ export function Works({ prace }: { prace: Praca[] }) {
                   >
                     <HeartIcon filled={liked.has(p.slug)} />
                   </button>
-                  <Link href={`/pracownia#${p.slug}`} className={`${ui.round} ${styles.small}`} aria-label={`${p.nazwa} - więcej w pracowni`}>
+                  <Link href={`/prace#${p.slug}`} className={`${ui.round} ${styles.small}`} aria-label={`${p.nazwa} - zobacz w moich pracach`}>
                     <ArrowUpRightIcon />
                   </Link>
                 </div>

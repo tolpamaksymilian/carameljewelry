@@ -60,7 +60,7 @@ export function SiteHeader() {
     };
     window.addEventListener("keydown", onKey);
     // po poszerzeniu okna do układu z menu w linii - zamknij
-    const wide = window.matchMedia("(min-width: 981px)");
+    const wide = window.matchMedia("(min-width: 1181px)");
     const onWide = () => wide.matches && setOpen(false);
     wide.addEventListener("change", onWide);
     return () => {

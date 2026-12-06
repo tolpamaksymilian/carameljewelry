@@ -7,9 +7,10 @@
  */
 export type TekstDomyslny = { strona: string; etykieta: string; tresc: string };
 
-export const STRONY_TEKSTOW = ["Strona główna", "Moja pracownia", "Pielęgnacja", "Kontakt", "Wspólne"] as const;
+export const STRONY_TEKSTOW = ["Strona główna", "Moje prace", "Moja pracownia", "Pielęgnacja", "Kontakt", "Wspólne"] as const;
 
 const GLOWNA = "Strona główna";
+const PRACE = "Moje prace";
 const PRACOWNIA = "Moja pracownia";
 const PIELEGNACJA = "Pielęgnacja";
 const KONTAKT = "Kontakt";
@@ -21,8 +22,8 @@ export const TEKSTY_DOMYSLNE: Record<string, TekstDomyslny> = {
   "glowna.hero.haslo.tytul": { strona: GLOWNA, etykieta: "Hero, 1. slajd - tytuł", tresc: "Biżuteria, która opowiada *Twoją historię*" },
   "glowna.hero.poziomka.nadtytul": { strona: GLOWNA, etykieta: "Hero, slajd Poziomka - mały napis", tresc: "Naszyjnik Poziomka" },
   "glowna.hero.poziomka.tytul": { strona: GLOWNA, etykieta: "Hero, slajd Poziomka - tytuł", tresc: "Naszyjnik, który *pachnie latem*" },
-  "glowna.hero.bransoletki.nadtytul": { strona: GLOWNA, etykieta: "Hero, slajd bransoletki - mały napis", tresc: "Bransoletki z koralików" },
-  "glowna.hero.bransoletki.tytul": { strona: GLOWNA, etykieta: "Hero, slajd bransoletki - tytuł", tresc: "Bransoletki, które *dodadzą Ci blasku*" },
+  "glowna.hero.dlugi.nadtytul": { strona: GLOWNA, etykieta: "Hero, slajd Długi naszyjnik - mały napis", tresc: "Długi naszyjnik" },
+  "glowna.hero.dlugi.tytul": { strona: GLOWNA, etykieta: "Hero, slajd Długi naszyjnik - tytuł", tresc: "Długi naszyjnik, który *doda Ci blasku*" },
   "glowna.hero.naszyjniki.nadtytul": { strona: GLOWNA, etykieta: "Hero, slajd naszyjniki - mały napis", tresc: "Naszyjniki z koralików" },
   "glowna.hero.naszyjniki.tytul": { strona: GLOWNA, etykieta: "Hero, slajd naszyjniki - tytuł", tresc: "Naszyjnik, który *podkreśli Twoje piękno*" },
   "glowna.hero.komplet.nadtytul": { strona: GLOWNA, etykieta: "Hero, slajd komplet - mały napis", tresc: "Naszyjnik i bransoletka" },
@@ -48,7 +49,13 @@ export const TEKSTY_DOMYSLNE: Record<string, TekstDomyslny> = {
     etykieta: "Sekcja „Odkryj moc kamieni” - tekst w karcie",
     tresc: "Każdy kamień ma swoją symbolikę i znaki zodiaku. Wybierz, czego szukasz, albo znajdź kamień dla swojego znaku.",
   },
-  "glowna.instagram.tytul": { strona: GLOWNA, etykieta: "Sekcja Instagram - tytuł", tresc: "Zajrzyj do *mojej pracowni*" },
+  "glowna.pracownia.tytul": { strona: GLOWNA, etykieta: "Sekcja „Moja pracownia” - tytuł", tresc: "Zajrzyj do *mojej pracowni*" },
+  "glowna.pracownia.tekst": {
+    strona: GLOWNA,
+    etykieta: "Sekcja „Moja pracownia” - tekst",
+    tresc: "Zobacz, jak powstaje moja biżuteria - od doboru kolorów, przez nawlekanie każdego koralika, po pakowanie gotowej pracy.",
+  },
+  "glowna.instagram.tytul": { strona: GLOWNA, etykieta: "Sekcja Instagram - tytuł", tresc: "Nowości na *moim Instagramie*" },
   "glowna.pielegnacja.tytul": { strona: GLOWNA, etykieta: "Sekcja „Pielęgnacja” - tytuł", tresc: "Jak dbać o *swoją biżuterię?*" },
   "glowna.pielegnacja.tekst": {
     strona: GLOWNA,
@@ -56,12 +63,22 @@ export const TEKSTY_DOMYSLNE: Record<string, TekstDomyslny> = {
     tresc: "Osiem prostych zasad, dzięki którym Twoja biżuteria dłużej będzie wyglądać jak nowa.",
   },
 
+  // ---------- Moje prace ----------
+  "prace.tytul": { strona: PRACE, etykieta: "Tytuł strony (kursywa w gwiazdkach)", tresc: "Wszystkie *moje prace*" },
+  "prace.wstep": {
+    strona: PRACE,
+    etykieta: "Tekst pod tytułem",
+    tresc: "Naszyjniki, bransoletki i zestawy z koralików i kamieni naturalnych - każdą pracę zobaczysz na kilku zdjęciach. Kliknij zdjęcie, żeby je powiększyć.",
+  },
+  "prace.cta.tytul": { strona: PRACE, etykieta: "Zachęta na dole - tytuł", tresc: "Podoba Ci się któraś praca? *Napisz do mnie*" },
+  "prace.cta.tekst": { strona: PRACE, etykieta: "Zachęta na dole - tekst", tresc: "Zapytaj o dostępność albo o biżuterię zrobioną specjalnie dla Ciebie." },
+
   // ---------- Moja pracownia ----------
   "pracownia.tytul": { strona: PRACOWNIA, etykieta: "Tytuł strony (słowo w pigułce kursywą)", tresc: "Tu powstaje *Twoja* biżuteria" },
   "pracownia.wstep": {
     strona: PRACOWNIA,
     etykieta: "Tekst pod tytułem",
-    tresc: "W mojej pracowni dobieram kolory, nawlekam każdy koralik i pakuję gotowe prace. Zobacz, jak pracuję, i obejrzyj wszystkie moje naszyjniki i bransoletki.",
+    tresc: "W mojej pracowni dobieram kolory, nawlekam każdy koralik i pakuję gotowe prace. Zobacz, jak pracuję i gdzie powstaje Twoja biżuteria.",
   },
   "pracownia.biurko.podpis": { strona: PRACOWNIA, etykieta: "Podpis dużego zdjęcia biurka", tresc: "Moje biurko - tu powstaje każda praca" },
   "pracownia.krok1.tytul": { strona: PRACOWNIA, etykieta: "Krok 1 - tytuł", tresc: "Dobieram kolory" },
@@ -82,8 +99,9 @@ export const TEKSTY_DOMYSLNE: Record<string, TekstDomyslny> = {
     etykieta: "„Na co dzień” - tekst",
     tresc: "Przy porannej kawie i w towarzystwie kota - moje bransoletki najlepiej wyglądają w codziennych chwilach.",
   },
-  "pracownia.cta.tytul": { strona: PRACOWNIA, etykieta: "Zachęta na dole - tytuł", tresc: "Podoba Ci się któraś praca? *Napisz do mnie*" },
-  "pracownia.cta.tekst": { strona: PRACOWNIA, etykieta: "Zachęta na dole - tekst", tresc: "Zapytaj o dostępność albo o biżuterię zrobioną specjalnie dla Ciebie." },
+  "pracownia.prace.tytul": { strona: PRACOWNIA, etykieta: "„Moje prace” - tytuł", tresc: "Zobacz, co *już powstało*" },
+  "pracownia.cta.tytul": { strona: PRACOWNIA, etykieta: "Zachęta na dole - tytuł", tresc: "Chcesz coś *tylko dla siebie?*" },
+  "pracownia.cta.tekst": { strona: PRACOWNIA, etykieta: "Zachęta na dole - tekst", tresc: "Napisz do mnie - razem zaprojektujemy biżuterię zrobioną specjalnie dla Ciebie." },
 
   // ---------- Pielęgnacja ----------
   "pielegnacja.tytul": { strona: PIELEGNACJA, etykieta: "Tytuł strony", tresc: "Jak dbać o *swoją biżuterię?*" },
@@ -189,7 +207,7 @@ export const TEKSTY_DOMYSLNE: Record<string, TekstDomyslny> = {
   "kontakt.faq6.odpowiedz": {
     strona: KONTAKT,
     etykieta: "Odpowiedź 6",
-    tresc: "Na stronie Moja pracownia jest galeria wszystkich moich prac ze zdjęciami i opisami. Nowe prace pokazuję też na Instagramie.",
+    tresc: "Na stronie Moje prace jest galeria wszystkich moich prac ze zdjęciami i opisami - osobno naszyjniki, bransoletki i zestawy. Nowe prace pokazuję też na Instagramie.",
   },
 
   // ---------- Wspólne ----------

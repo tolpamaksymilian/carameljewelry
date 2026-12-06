@@ -4,41 +4,30 @@ import { useState } from "react";
 import { Lightbox } from "@/components/site/Lightbox";
 import { Foto } from "@/components/site/Foto";
 import ui from "@/components/site/ui.module.css";
-import { etykietaTypu, liczbaPrac, liczbaZdjec, maBransoletke, maNaszyjnik, type Praca } from "@/lib/prace-typy";
+import { etykietaTypu, filtryZPracami, liczbaPrac, liczbaZdjec, pasujeDoFiltra, type FiltrPrac, type Praca } from "@/lib/prace-typy";
 import styles from "./AllWorks.module.css";
 
-type Filtr = "wszystkie" | "naszyjniki" | "bransoletki" | "zestawy";
-
-const FILTERS: { id: Filtr; label: string }[] = [
-  { id: "wszystkie", label: "Wszystkie" },
-  { id: "naszyjniki", label: "Naszyjniki" },
-  { id: "bransoletki", label: "Bransoletki" },
-  { id: "zestawy", label: "Zestawy" },
-];
-
-const pasuje = (p: Praca, f: Filtr) =>
-  f === "wszystkie" || (f === "naszyjniki" ? maNaszyjnik(p) : f === "bransoletki" ? maBransoletke(p) : p.typ === "zestaw");
-
 /** Wszystkie moje prace pogrupowane po pracy: nazwa i opis, pod nimi zdjęcia. Kliknięcie otwiera galerię. */
-export function AllWorks({ prace }: { prace: Praca[] }) {
-  const [filter, setFilter] = useState<Filtr>("wszystkie");
+export function AllWorks({ prace, naglowek = true }: { prace: Praca[]; /** false = bez dużego tytułu (strona ma własny nagłówek). */ naglowek?: boolean }) {
+  const [filter, setFilter] = useState<FiltrPrac>("wszystkie");
   const [gallery, setGallery] = useState<{ praca: Praca; index: number } | null>(null);
-  const items = prace.filter((p) => pasuje(p, filter));
+  const items = prace.filter((p) => pasujeDoFiltra(p, filter));
+  const filtry = filtryZPracami(prace);
 
   return (
     <section id="wszystkie-prace" className={styles.section} aria-labelledby="wszystkie-prace-title">
       <div className={styles.head} data-reveal>
         <div>
           <p className={ui.eyebrow}>{liczbaPrac(prace.length)}</p>
-          <h2 id="wszystkie-prace-title" className={ui.title}>
+          <h2 id="wszystkie-prace-title" className={naglowek ? ui.title : "visually-hidden"}>
             Wszystkie <em>moje prace</em>
           </h2>
         </div>
         <ul className={ui.filters} aria-label="Filtruj prace">
-          {FILTERS.map((f) => (
+          {filtry.map((f) => (
             <li key={f.id}>
               <button type="button" className={ui.filter} aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>
-                {f.label}
+                {f.label} <span className={styles.ile}>{f.ile}</span>
               </button>
             </li>
           ))}

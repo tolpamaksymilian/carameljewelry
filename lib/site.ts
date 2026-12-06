@@ -14,12 +14,6 @@ export const SITE_URL = "https://carameljewelry.pl";
 /** Nazwa marki w tytułach i danych strukturalnych. */
 export const SITE_NAME = "Caramel Jewelry";
 
-/**
- * Sekcja „Jak pracuję” i zdjęcia pracowni na /pracownia.
- * `false` = na stronie zostaje sama biżuteria (galeria prac).
- */
-export const POKAZ_PRACOWNIE = true;
-
 /** Adres strony głównej. */
 export const HOME_HREF = "/";
 

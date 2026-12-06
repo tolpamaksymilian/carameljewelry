@@ -141,3 +141,10 @@
     animation: none;
   }
 }
+
+/* liczba prac w filtrze */
+.ile {
+  margin-left: 0.35em;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
+}

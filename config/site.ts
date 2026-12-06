@@ -46,6 +46,7 @@ export const siteConfig = {
 /** Menu serwisu (nagłówek i stopka). */
 export const navItems = [
   { label: "Start", href: siteConfig.homeHref },
+  { label: "Moje prace", href: "/prace" },
   { label: "Moja pracownia", href: "/pracownia" },
   { label: "Moc kamieni", href: "/moc-kamieni" },
   { label: "Pielęgnacja", href: "/pielegnacja" },

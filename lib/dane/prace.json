@@ -205,7 +205,7 @@
   "wyrozniona": false,
   "zdjecia": [
    {
-    "baza": "/zdjecia/p/komplet-mamy-i-corki/01",
+    "baza": "/zdjecia/p/komplet-mamy-i-corki/07",
     "alt": null,
     "pozycja": null,
     "w": 1200,
@@ -228,111 +228,7 @@
       "w": 1200
      }
     ],
-    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAAAwAgCdASoMABAAA4BaJYgCdH8AEV/4H+0gAAD+qfTBqrwY1qcD3eWJfoMEPguBLmmN9A1NS+gAaCz+jQftiGZYyMfFLR/5CGnLx0UbCQXbzC2QAAA="
-   },
-   {
-    "baza": "/zdjecia/p/komplet-mamy-i-corki/02",
-    "alt": null,
-    "pozycja": null,
-    "w": 1200,
-    "h": 1600,
-    "warianty": [
-     {
-      "dluzszy": 480,
-      "w": 360
-     },
-     {
-      "dluzszy": 800,
-      "w": 600
-     },
-     {
-      "dluzszy": 1200,
-      "w": 900
-     },
-     {
-      "dluzszy": 1600,
-      "w": 1200
-     }
-    ],
-    "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADQAQCdASoMABAAA4BaJQAAVk0W8vLRgAD+yNk3seE2RM8f/HNWGoLS7yq4YZa6t8AUYje6+N9675zD70jOTqGbfAv1P/Tf5UdAAAAA"
-   },
-   {
-    "baza": "/zdjecia/p/komplet-mamy-i-corki/03",
-    "alt": null,
-    "pozycja": null,
-    "w": 1200,
-    "h": 1600,
-    "warianty": [
-     {
-      "dluzszy": 480,
-      "w": 360
-     },
-     {
-      "dluzszy": 800,
-      "w": 600
-     },
-     {
-      "dluzszy": 1200,
-      "w": 900
-     },
-     {
-      "dluzszy": 1600,
-      "w": 1200
-     }
-    ],
-    "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADQAQCdASoMABAAA4BaJQAAVkpXX43wAAD+yNo2gG/vD/jkR5aPQgV9YGKs9HviF4Hx6NGq72x1mCZJemfhOZhG2CEKmpjH9fu8+VIAAAA="
-   },
-   {
-    "baza": "/zdjecia/p/komplet-mamy-i-corki/04",
-    "alt": null,
-    "pozycja": null,
-    "w": 1200,
-    "h": 1600,
-    "warianty": [
-     {
-      "dluzszy": 480,
-      "w": 360
-     },
-     {
-      "dluzszy": 800,
-      "w": 600
-     },
-     {
-      "dluzszy": 1200,
-      "w": 900
-     },
-     {
-      "dluzszy": 1600,
-      "w": 1200
-     }
-    ],
-    "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAwAgCdASoMABAAA4BaJYgC7AE1jr6MVPMAAAD+bIf51Wo5hAGwSO/Tequ0q7wbEQvBC86MxjuZI7c46iUVcCX4JSUTCgtGVh+b8QdUAAA="
-   },
-   {
-    "baza": "/zdjecia/p/komplet-mamy-i-corki/05",
-    "alt": null,
-    "pozycja": null,
-    "w": 1200,
-    "h": 1600,
-    "warianty": [
-     {
-      "dluzszy": 480,
-      "w": 360
-     },
-     {
-      "dluzszy": 800,
-      "w": 600
-     },
-     {
-      "dluzszy": 1200,
-      "w": 900
-     },
-     {
-      "dluzszy": 1600,
-      "w": 1200
-     }
-    ],
-    "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADwAQCdASoMABAAA4BaJZACdADdBMK7HmAA/QF/a+vA19oPBcWy471F4DgMHblZgQhgqEYHkViNDdrQ0dm0l/Fq6gls4XMG8Y9tBNIAAAA="
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAwAgCdASoMABAAA4BaJZACdAEQddQB7KuHgAD9tJH16KPP0z6aRXsiex1slGdM4YYbpD4JYbFg3bpSbVgM1MJGwGfr6YpH4AAAAA=="
    },
    {
     "baza": "/zdjecia/p/komplet-mamy-i-corki/06",
@@ -359,32 +255,6 @@
      }
     ],
     "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADQAQCdASoMABAAA4BaJYgCdACAyXheAADOPpmDauFEycxGFsqChXg9bs4nPDFtRwzAye+rdqWov/N6XzFgeYsEiPui09EAFy5ReQBgTkBrotYZiDMtgAAA"
-   },
-   {
-    "baza": "/zdjecia/p/komplet-mamy-i-corki/07",
-    "alt": null,
-    "pozycja": null,
-    "w": 1200,
-    "h": 1600,
-    "warianty": [
-     {
-      "dluzszy": 480,
-      "w": 360
-     },
-     {
-      "dluzszy": 800,
-      "w": 600
-     },
-     {
-      "dluzszy": 1200,
-      "w": 900
-     },
-     {
-      "dluzszy": 1600,
-      "w": 1200
-     }
-    ],
-    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAwAgCdASoMABAAA4BaJZACdAEQddQB7KuHgAD9tJH16KPP0z6aRXsiex1slGdM4YYbpD4JYbFg3bpSbVgM1MJGwGfr6YpH4AAAAA=="
    },
    {
     "baza": "/zdjecia/p/komplet-mamy-i-corki/08",
@@ -515,6 +385,136 @@
      }
     ],
     "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAwAgCdASoMABAAA4BaJZACdAEQXM+Sqb7kAAD9w9Qe1tytnyuVeqgQDy+yPdTK/SvQSx3r6oKyFPP+pa4a8cxdYnh1I3IZL7YTFBzdYkqVwAAA"
+   },
+   {
+    "baza": "/zdjecia/p/komplet-mamy-i-corki/01",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAAAwAgCdASoMABAAA4BaJYgCdH8AEV/4H+0gAAD+qfTBqrwY1qcD3eWJfoMEPguBLmmN9A1NS+gAaCz+jQftiGZYyMfFLR/5CGnLx0UbCQXbzC2QAAA="
+   },
+   {
+    "baza": "/zdjecia/p/komplet-mamy-i-corki/02",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADQAQCdASoMABAAA4BaJQAAVk0W8vLRgAD+yNk3seE2RM8f/HNWGoLS7yq4YZa6t8AUYje6+N9675zD70jOTqGbfAv1P/Tf5UdAAAAA"
+   },
+   {
+    "baza": "/zdjecia/p/komplet-mamy-i-corki/03",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADQAQCdASoMABAAA4BaJQAAVkpXX43wAAD+yNo2gG/vD/jkR5aPQgV9YGKs9HviF4Hx6NGq72x1mCZJemfhOZhG2CEKmpjH9fu8+VIAAAA="
+   },
+   {
+    "baza": "/zdjecia/p/komplet-mamy-i-corki/04",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAwAgCdASoMABAAA4BaJYgC7AE1jr6MVPMAAAD+bIf51Wo5hAGwSO/Tequ0q7wbEQvBC86MxjuZI7c46iUVcCX4JSUTCgtGVh+b8QdUAAA="
+   },
+   {
+    "baza": "/zdjecia/p/komplet-mamy-i-corki/05",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADwAQCdASoMABAAA4BaJZACdADdBMK7HmAA/QF/a+vA19oPBcWy471F4DgMHblZgQhgqEYHkViNDdrQ0dm0l/Fq6gls4XMG8Y9tBNIAAAA="
    }
   ]
  },
@@ -1349,32 +1349,6 @@
   "wyrozniona": false,
   "zdjecia": [
    {
-    "baza": "/zdjecia/p/czern-i-perla/01",
-    "alt": null,
-    "pozycja": "50% 20%",
-    "w": 1200,
-    "h": 1600,
-    "warianty": [
-     {
-      "dluzszy": 480,
-      "w": 360
-     },
-     {
-      "dluzszy": 800,
-      "w": 600
-     },
-     {
-      "dluzszy": 1200,
-      "w": 900
-     },
-     {
-      "dluzszy": 1600,
-      "w": 1200
-     }
-    ],
-    "blur": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAAAQAgCdASoMABAAA4BaJbACdAEfUfn26oFgAP7sf7P/DA9xYPGA//eZZMRKpCa9XDv8442C+f4B1t/1Dd3Wz4wFEeNloGl4GF9CfY6YqmsDybin7/SFaL0ryQAAAA=="
-   },
-   {
     "baza": "/zdjecia/p/czern-i-perla/02",
     "alt": null,
     "pozycja": null,
@@ -1399,6 +1373,32 @@
      }
     ],
     "blur": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADwAQCdASoMABAAA4BaJbACdAELT0ISn/AA/vQvGXRrtxxVnlwcu/F+FSYdBjnCdD3Igt6AYo9J3dhdYHgEM8wuB67zS4AA"
+   },
+   {
+    "baza": "/zdjecia/p/czern-i-perla/01",
+    "alt": null,
+    "pozycja": "50% 20%",
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAAAQAgCdASoMABAAA4BaJbACdAEfUfn26oFgAP7sf7P/DA9xYPGA//eZZMRKpCa9XDv8442C+f4B1t/1Dd3Wz4wFEeNloGl4GF9CfY6YqmsDybin7/SFaL0ryQAAAA=="
    },
    {
     "baza": "/zdjecia/p/czern-i-perla/03",

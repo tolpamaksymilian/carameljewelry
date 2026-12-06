@@ -39,7 +39,7 @@ const CHANNELS = [
 ];
 
 const TOPICS = [
-  { label: "Dostępność prac", href: `${siteConfig.homeHref}#prace` },
+  { label: "Dostępność prac", href: "/prace" },
   { label: "Biżuteria na zamówienie", href: null },
   { label: "Dobór kamienia", href: "/moc-kamieni" },
 ];

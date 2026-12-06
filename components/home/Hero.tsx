@@ -58,12 +58,12 @@ const SLIDES_BEZ_PIERWSZEGO: Slide[] = [
   },
   {
     file: "hero-2",
-    alt: "Bransoletki z drewnianych koralików i pereł zawieszone na kryształowym kieliszku, w tle brązowa satyna",
+    alt: "Długi naszyjnik z drewnianych i złotych koralików oraz pereł przewieszony przez kryształowy kieliszek, w tle brązowa satyna",
     position: "74% 50%",
     mobilePosition: "40% 50%",
     tone: "dark",
-    eyebrow: t("glowna.hero.bransoletki.nadtytul"),
-    title: rich("glowna.hero.bransoletki.tytul"),
+    eyebrow: t("glowna.hero.dlugi.nadtytul"),
+    title: rich("glowna.hero.dlugi.tytul"),
   },
   {
     file: "hero-3",
@@ -110,7 +110,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 type HeroProps = {
   /** Zdjęcie w karcie „Wyróżniona praca”. */
   wyrozniona: Zdjecie;
-  /** Wyróżniona praca (wybierana w panelu) - nazwa i kotwica w /pracownia. */
+  /** Wyróżniona praca (wybierana w panelu) - nazwa i kotwica w /prace. */
   praca: { slug: string; nazwa: string };
   /** Rozmyte podglądy slajdów (lib/zdjecia.generated.ts → HERO_BLUR). */
   blur: Record<string, { wide: string; mobile: string }>;
@@ -218,7 +218,7 @@ export function Hero({ wyrozniona, praca, blur }: HeroProps) {
           {slide.title}
         </h1>
         <div className={`${styles.ctas} reveal`} style={{ "--delay": "0.45s" } as React.CSSProperties}>
-          <Link href="/pracownia#wszystkie-prace" className={ui.pill}>
+          <Link href="/prace" className={ui.pill}>
             Zobacz moje prace
           </Link>
           <Link href="/moc-kamieni" className={`${ui.pill} ${ui.pillOutline}`}>
@@ -251,7 +251,7 @@ export function Hero({ wyrozniona, praca, blur }: HeroProps) {
 
       {/* telefon: te same przyciski pod zdjęciem (w hero są ukryte, żeby nie zasłaniały biżuterii) */}
       <div className={styles.ctasBelow}>
-        <Link href="/pracownia#wszystkie-prace" className={ui.pill}>
+        <Link href="/prace" className={ui.pill}>
           Zobacz moje prace
         </Link>
         <Link href="/moc-kamieni" className={`${ui.pill} ${ui.pillOutline}`}>
@@ -271,7 +271,7 @@ export function Hero({ wyrozniona, praca, blur }: HeroProps) {
             <h2 className={styles.featuredName}>{praca.nazwa}</h2>
             <p className={styles.featuredText}>{t("glowna.hero.wyrozniona.podpis")}</p>
           </div>
-          <Link href={`/pracownia#${praca.slug}`} className={`${ui.round} ${ui.roundDark} ${styles.featuredLink}`} aria-label={`${praca.nazwa} - zobacz pracę`}>
+          <Link href={`/prace#${praca.slug}`} className={`${ui.round} ${ui.roundDark} ${styles.featuredLink}`} aria-label={`${praca.nazwa} - zobacz pracę`}>
             <ArrowUpRightIcon />
           </Link>
         </article>

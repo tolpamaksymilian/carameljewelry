@@ -1,5 +1,5 @@
 /**
- * Moje prace - jedno źródło danych dla strony głównej („Ręcznie zrobione”) i /pracownia.
+ * Moje prace - jedno źródło danych dla strony głównej („Ręcznie zrobione”), /prace i zajawki w /pracownia.
  * Prace i ich zdjęcia pochodzą z panelu /admin (Supabase → scripts/dane.mjs → lib/dane/prace.json).
  * Zdjęcia dekoracyjne (pasek Instagram, pracownia, klimat) generuje scripts/zdjecia.mjs (lib/zdjecia.generated.ts).
  * Nie podaję cen ani właściwości kamieni.
@@ -76,7 +76,7 @@ function zdjecieZDanych(z: PracaDane["zdjecia"][number], alt: string): Zdjecie {
   };
 }
 
-/** Wszystkie widoczne prace w kolejności z panelu (/pracownia). */
+/** Wszystkie widoczne prace w kolejności z panelu (/prace). */
 export const PRACE: Praca[] = DANE.map((d) => {
   const ile = d.zdjecia.length;
   const zdjecia = d.zdjecia.map((z, i) => zdjecieZDanych(z, z.alt ?? (ile > 1 && i > 0 ? `${d.alt} - zdjęcie ${i + 1}` : d.alt)));
@@ -125,7 +125,7 @@ export const KLIMAT: Zdjecie[] = [
   zdjecie("klimat", 1, "Bransoletka Caramel przy filiżance kawy"),
 ];
 
-/** Zdjęcia pracowni (sekcja „Jak pracuję”) - widoczne tylko przy POKAZ_PRACOWNIE = true. */
+/** Zdjęcia pracowni (/pracownia i sekcja „Moja pracownia” na stronie głównej). */
 export const PRACOWNIA = {
   biurko: zdjecie("pracownia", 1, "Moje biurko w pracowni z pudełkami koralików, narzędziami i lampą"),
   narzedzia: zdjecie("pracownia", 2, "Szczypce, nożyczki i pęseta na stole w mojej pracowni"),

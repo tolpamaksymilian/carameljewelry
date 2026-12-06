@@ -33,7 +33,7 @@ export type Praca = {
 export const TYP_ETYKIETA: Record<TypPracy, string> = {
   naszyjnik: "Naszyjnik",
   bransoletka: "Bransoletka",
-  zestaw: "Naszyjnik i bransoletka",
+  zestaw: "Zestaw: naszyjnik i bransoletka",
 };
 
 export const etykietaTypu = (p: Praca) => p.typEtykieta ?? TYP_ETYKIETA[p.typ];
@@ -56,6 +56,21 @@ export function liczbaPrac(n: number) {
   return `${n} prac`;
 }
 
-/** Do filtrów: zestaw liczy się i jako naszyjnik, i jako bransoletka. */
-export const maNaszyjnik = (p: Praca) => p.typ === "naszyjnik" || p.typ === "zestaw";
-export const maBransoletke = (p: Praca) => p.typ === "bransoletka" || p.typ === "zestaw";
+/**
+ * Filtry prac - rozłączne: zestaw (naszyjnik + bransoletka na zdjęciu) jest tylko w „Zestawach”,
+ * a w „Naszyjnikach” i „Bransoletkach” są wyłącznie pojedyncze naszyjniki i bransoletki.
+ */
+export type FiltrPrac = "wszystkie" | TypPracy;
+
+export const FILTRY_PRAC: { id: FiltrPrac; label: string }[] = [
+  { id: "wszystkie", label: "Wszystkie" },
+  { id: "naszyjnik", label: "Naszyjniki" },
+  { id: "bransoletka", label: "Bransoletki" },
+  { id: "zestaw", label: "Zestawy" },
+];
+
+export const pasujeDoFiltra = (p: Praca, f: FiltrPrac) => f === "wszystkie" || p.typ === f;
+
+/** Filtry, w których jest choć jedna praca (pusty filtr się nie pokazuje). */
+export const filtryZPracami = (prace: Praca[]) =>
+  FILTRY_PRAC.map((f) => ({ ...f, ile: prace.filter((p) => pasujeDoFiltra(p, f.id)).length })).filter((f) => f.ile > 0);
