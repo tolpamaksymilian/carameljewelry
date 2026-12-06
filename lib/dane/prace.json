@@ -1,12 +1,1287 @@
 [
  {
+  "slug": "turmalin-arbuzowy",
+  "nazwa": "Turmalin arbuzowy",
+  "typ": "naszyjnik",
+  "typEtykieta": "Dwa naszyjniki",
+  "opis": "Turmalin arbuzowy i czerwony naszyjnik z cytrynką - do noszenia razem albo osobno.",
+  "alt": "Naszyjnik z turmalinu arbuzowego i czerwony naszyjnik z zawieszką-cytrynką",
+  "naGlownej": true,
+  "kolejnoscGlowna": 1,
+  "wyrozniona": false,
+  "zdjecia": [
+   {
+    "baza": "/zdjecia/p/turmalin-arbuzowy/01",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAwAgCdASoMABAAA4BaJZQC7AYulvfpi1VcBAD+CeWi1d9BmXtv80dM1utdhLrEkvBh85QhGnvcDUIqDlPOHF0Seo/stOVoJ0WVQ9onwYxvtOXauZlNvJ8zO8ss3FsAAAA="
+   },
+   {
+    "baza": "/zdjecia/p/turmalin-arbuzowy/02",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAACQAgCdASoMABAAA4BaJZQC7AYsjkyem7Y0U095gAD5dA1mDAXh97oG9zJQy1vT4deBcYXOlPOafTHGq+CaWgCqF2GVCLSyPUWgz3f7yeL0aE6ZBoIVyrTVattDu/lhdygAAA=="
+   },
+   {
+    "baza": "/zdjecia/p/turmalin-arbuzowy/03",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAAAwAgCdASoMABAAA4BaJYgCdAD7FmZ184vfCAD7n4xg8AJz9ker3w6woAT5Hg8FHIaxAHA26CGmcq8DAlIrScSvOMWoGqseHTRUjRGbqUSXgMDJnyAAAA=="
+   },
+   {
+    "baza": "/zdjecia/p/turmalin-arbuzowy/04",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAABQAgCdASoMABAAA4BaJZACdAYvXEbsDHrHiYAA/bLoe+udaWWRBTxQpQGZa/433gwl0cjFfFkZV0cFSluWKopY97yn7DXzXsZbCmBy1Sdltg9IkaG2AAAA"
+   },
+   {
+    "baza": "/zdjecia/p/turmalin-arbuzowy/05",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAABQAgCdASoMABAAA4BaJZwAD45QeHdAbu3HK3wA/mz1MN2A4vrylvodhzjxj7cne++/EKF6yyH2QFTD734lV1mZtFoLLKMBu5o85IzErPeQtOp2ZFvxrTxhANda91sihkCAAA=="
+   },
+   {
+    "baza": "/zdjecia/p/turmalin-arbuzowy/06",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAABQAgCdASoMABAAA4BaJZACdAYs3bMfluSETqAA9r7MzPF9M0arAaEB3T8aKtqKZWI7gUnR6LUa0pM2F0TjSKJIdnB5745Z2NJm6avTLD9OlJHAibqacAAA"
+   },
+   {
+    "baza": "/zdjecia/p/turmalin-arbuzowy/07",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAwAgCdASoMABAAA4BaJZwAD5JyR0EvdYWQ0AD8O7RnSDB0OZb+NBhriqlui6kiD8En7HcRluV8DCcpdBop8BS2YIEhHV0ks/Pxiu0EW2D07t1kY1qrlbncq39baeBAAAA="
+   }
+  ]
+ },
+ {
+  "slug": "komplet-mamy-i-corki",
+  "nazwa": "Komplet mamy i córki",
+  "typ": "zestaw",
+  "opis": "Jaspis, opal, kwarc i perły - naszyjnik i bransoletka dla mamy i córki.",
+  "alt": "Naszyjnik i bransoletka z jaspisu, różowego opalu, kwarcu i pereł ze złotym medalikiem",
+  "naGlownej": true,
+  "kolejnoscGlowna": 2,
+  "wyrozniona": false,
+  "zdjecia": [
+   {
+    "baza": "/zdjecia/p/komplet-mamy-i-corki/01",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAAAwAgCdASoMABAAA4BaJYgCdH8AEV/4H+0gAAD+qfTBqrwY1qcD3eWJfoMEPguBLmmN9A1NS+gAaCz+jQftiGZYyMfFLR/5CGnLx0UbCQXbzC2QAAA="
+   },
+   {
+    "baza": "/zdjecia/p/komplet-mamy-i-corki/02",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADQAQCdASoMABAAA4BaJQAAVk0W8vLRgAD+yNk3seE2RM8f/HNWGoLS7yq4YZa6t8AUYje6+N9675zD70jOTqGbfAv1P/Tf5UdAAAAA"
+   },
+   {
+    "baza": "/zdjecia/p/komplet-mamy-i-corki/03",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADQAQCdASoMABAAA4BaJQAAVkpXX43wAAD+yNo2gG/vD/jkR5aPQgV9YGKs9HviF4Hx6NGq72x1mCZJemfhOZhG2CEKmpjH9fu8+VIAAAA="
+   },
+   {
+    "baza": "/zdjecia/p/komplet-mamy-i-corki/04",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAwAgCdASoMABAAA4BaJYgC7AE1jr6MVPMAAAD+bIf51Wo5hAGwSO/Tequ0q7wbEQvBC86MxjuZI7c46iUVcCX4JSUTCgtGVh+b8QdUAAA="
+   },
+   {
+    "baza": "/zdjecia/p/komplet-mamy-i-corki/05",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADwAQCdASoMABAAA4BaJZACdADdBMK7HmAA/QF/a+vA19oPBcWy471F4DgMHblZgQhgqEYHkViNDdrQ0dm0l/Fq6gls4XMG8Y9tBNIAAAA="
+   },
+   {
+    "baza": "/zdjecia/p/komplet-mamy-i-corki/06",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADQAQCdASoMABAAA4BaJYgCdACAyXheAADOPpmDauFEycxGFsqChXg9bs4nPDFtRwzAye+rdqWov/N6XzFgeYsEiPui09EAFy5ReQBgTkBrotYZiDMtgAAA"
+   },
+   {
+    "baza": "/zdjecia/p/komplet-mamy-i-corki/07",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAwAgCdASoMABAAA4BaJZACdAEQddQB7KuHgAD9tJH16KPP0z6aRXsiex1slGdM4YYbpD4JYbFg3bpSbVgM1MJGwGfr6YpH4AAAAA=="
+   },
+   {
+    "baza": "/zdjecia/p/komplet-mamy-i-corki/08",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoMABAAA4BaJQBOgCFrtfGuPQAA/q0yLATguh6kbRq6juaY2i3NwLkUuaKO6SpuXn2IIIRMX8mOBeQtkAAAAA=="
+   },
+   {
+    "baza": "/zdjecia/p/komplet-mamy-i-corki/09",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoMABAAA4BaJQBOgBukbJmjhIAA/sJITRnDA3GhGfQyae7oFjLXpdC1RccaMMyuJwjgbfcacS9BMcC8hbIAAA=="
+   },
+   {
+    "baza": "/zdjecia/p/komplet-mamy-i-corki/10",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADwAQCdASoMABAAA4BaJZACdADJQOgmeOAA/oeRNcTpxE8GoDoaHQbeNirifh8lJaBUj2dWhco453Qrk3EVwadVmw8+69r2sdDsJBsgFT3woOAA"
+   },
+   {
+    "baza": "/zdjecia/p/komplet-mamy-i-corki/11",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAQAgCdASoMABAAA4BaJZACdAEDHRriU3QAAP6JMJ1QZQmtJig5ZGYr7vBi1VWea9h7K4IyrjwsnQJPIAHSV7qhrlHHc79HfChCCuf+n6PzfYAA"
+   },
+   {
+    "baza": "/zdjecia/p/komplet-mamy-i-corki/12",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAwAgCdASoMABAAA4BaJZACdAEQXM+Sqb7kAAD9w9Qe1tytnyuVeqgQDy+yPdTK/SvQSx3r6oKyFPP+pa4a8cxdYnh1I3IZL7YTFBzdYkqVwAAA"
+   }
+  ]
+ },
+ {
+  "slug": "wisienka",
+  "nazwa": "Wisienka",
+  "typ": "naszyjnik",
+  "opis": "Perły i czerwone wisienki - słodko i z przymrużeniem oka.",
+  "alt": "Naszyjnik z pereł z zawieszką w kształcie wisienek",
+  "naGlownej": true,
+  "kolejnoscGlowna": 3,
+  "wyrozniona": false,
+  "zdjecia": [
+   {
+    "baza": "/zdjecia/p/wisienka/01",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAwAgCdASoMABAAA4BaJYgCsAEUU/3LbfbooAD5cKkPnlP08VqFIw52vhA7eFQFSJZu8btJKfFxbuidR/9wDF+cPrtbYgMYc2F0cAAA"
+   }
+  ]
+ },
+ {
+  "slug": "turmalinowy-komplet",
+  "nazwa": "Turmalinowy komplet",
+  "typ": "zestaw",
+  "opis": "Turmalin i złote koraliki - naszyjnik z bransoletką do kompletu.",
+  "alt": "Naszyjnik i bransoletka z turmalinu i złotych koralików",
+  "naGlownej": true,
+  "kolejnoscGlowna": 4,
+  "wyrozniona": false,
+  "zdjecia": [
+   {
+    "baza": "/zdjecia/p/turmalinowy-komplet/01",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAACQAgCdASoMABAAA4BaJZACdAYr72WOjYfx0rp4AAD+tg/sgBGvzPa4UFHYDBc34VNLJvHDz2KbBWpWB4VSdz0e7jzgLsDA4eYBLRgWcNyGtl6X2W3RqAOEsJwAAA=="
+   },
+   {
+    "baza": "/zdjecia/p/turmalinowy-komplet/02",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAABQAgCdASoMABAAA4BaJZgCdAYsZ2WOhPQ5F2AA/myZkovx0i0J01eupVmxlmdB/UK/Dk/fJZ4OpVrcL5x1tIQMRd6kFz5MIixBg3goWfyAlhcD2IfgAA=="
+   },
+   {
+    "baza": "/zdjecia/p/turmalinowy-komplet/03",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAABQAgCdASoMABAAA4BaJZgCdADdbT5Myyqjv4AA/f04BMHTO8DchLARvYaj6c2QW26w4CKI7v3mJ5KcKis+1+jxlS+ImjkhzlQIsk4UHGJbuoI9avSwnAAA"
+   }
+  ]
+ },
+ {
+  "slug": "jaspis-opal-i-perla",
+  "nazwa": "Jaspis, opal i perła",
+  "typ": "naszyjnik",
+  "opis": "Jaspis dalmatyński, różowy opal, kwarc i perła - delikatnie i kolorowo.",
+  "alt": "Naszyjnik z jaspisu dalmatyńskiego, różowego opalu, kwarcu i pereł z zawieszką-sercem",
+  "naGlownej": false,
+  "kolejnoscGlowna": 0,
+  "wyrozniona": false,
+  "zdjecia": [
+   {
+    "baza": "/zdjecia/p/jaspis-opal-i-perla/01",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAABwAgCdASoMABAAA4BaJagCdAYvDbP5TgRrMHgAAM498G69KA6+4wYfRdtbp4JTszZmIcBn7jAb7F0lxyoJJFAKH5tukvMM+49pmG4RKHv9q4qTAxU9IYAA"
+   },
+   {
+    "baza": "/zdjecia/p/jaspis-opal-i-perla/02",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAAAwAgCdASoMABAAA4BaJaACdAEfUWw3SUjoQAD8MMtctDSG/i61OxePRkCF7TJEmh98UWaEME2RLvv3OIlxVUoInO0pGNeHeBUrsDmLV+EoRAoAAAA="
+   },
+   {
+    "baza": "/zdjecia/p/jaspis-opal-i-perla/03",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAQAgCdASoMABAAA4BaJZgCdAELWLB3JENgAPv5Ts0o1GbT9HF62HUINwMWZvdJXZmV7PE4yIjkmVx3+BltsI1WuW/hMmO6KixWJAAA"
+   },
+   {
+    "baza": "/zdjecia/p/jaspis-opal-i-perla/04",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAwAgCdASoMABAAA4BaJaQAD5LQjNjCf7CJ9AD5agc8xoSFJ4TtyqEzbEVP4l2VV2EqBY0HPOGTSmjLtDEZlL96aM9TZZpQd46L8VRYdNT9HQZ10vW0p7Dabyir6KAAAAA="
+   }
+  ]
+ },
+ {
+  "slug": "perlowa-poziomka",
+  "nazwa": "Perłowa poziomka",
+  "typ": "naszyjnik",
+  "opis": "Perły i jedna czerwona poziomka - mały akcent na co dzień.",
+  "alt": "Naszyjnik z pereł z czerwoną zawieszką-poziomką",
+  "naGlownej": false,
+  "kolejnoscGlowna": 0,
+  "wyrozniona": false,
+  "zdjecia": [
+   {
+    "baza": "/zdjecia/p/perlowa-poziomka/01",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAAAQAgCdASoMABAAA4BaJagCdADdbHY785zAAP6rAy1Uevc2lkNsGWGEK+/E75PqcpSE3dtzLbAzaOYbRh+TIi3Py8l6vSZtjcFw+kC52H1nTBgAAAA="
+   },
+   {
+    "baza": "/zdjecia/p/perlowa-poziomka/02",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADwAQCdASoMABAAA4BaJZACdADdYywfD2AA+7Gn2tOPP6ZNO1pgd+VW7525V/ckLw+ulRXnTsA6lJyNkPwAAA=="
+   }
+  ]
+ },
+ {
+  "slug": "czarny-komplet-z-ksiezycem",
+  "nazwa": "Czarny komplet z księżycem",
+  "typ": "zestaw",
+  "opis": "Czerń, złoty półksiężyc i bransoletka do kompletu.",
+  "alt": "Czarny naszyjnik ze złotym półksiężycem i czarna bransoletka",
+  "naGlownej": false,
+  "kolejnoscGlowna": 0,
+  "wyrozniona": false,
+  "zdjecia": [
+   {
+    "baza": "/zdjecia/p/czarny-komplet-z-ksiezycem/01",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAQAgCdASoMABAAA4BaJZgCdADdZWuQMTQAAPhUaasXz2OZTRwEpbjMz9ANaqmTUsI+DH7sKOQb6EpJ1VqHd6mW0aNm9kQBqAAAAA=="
+   },
+   {
+    "baza": "/zdjecia/p/czarny-komplet-z-ksiezycem/02",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADwAQCdASoMABAAA4BaJZgCdADdawK2lYAA9DjR//Sx0INii24GVIKEw3gKiqk0Dobk+6Jv2VwKD1iLQblByBAAAAA="
+   }
+  ]
+ },
+ {
+  "slug": "czarny-komplet",
+  "nazwa": "Czarny komplet",
+  "typ": "zestaw",
+  "opis": "Czarne koraliki i złote zapięcie - prosto i elegancko.",
+  "alt": "Czarny naszyjnik i bransoletka z fasetowanych koralików ze złotym zapięciem",
+  "naGlownej": false,
+  "kolejnoscGlowna": 0,
+  "wyrozniona": false,
+  "zdjecia": [
+   {
+    "baza": "/zdjecia/p/czarny-komplet/01",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADwAQCdASoMABAAA4BaJZACdADD0VXQDoAA9rfCVLPh0I7Qbp1ifQ8miA08Vi2bwGTIJ+UTNo6/wvhN9qvnrgXZVYPlVPBtrdu03yPWH4wj0OAA"
+   },
+   {
+    "baza": "/zdjecia/p/czarny-komplet/02",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAAAQAgCdASoMABAAA4BaJaQAArI95xyrMGgAAPvHc2jLdzjCNX7fp0yKNSXSnOAjQwpoXyehzO+eprdYOKoV1GWAAAA="
+   }
+  ]
+ },
+ {
+  "slug": "kolorowy-ksiezyc",
+  "nazwa": "Kolorowy księżyc",
+  "typ": "naszyjnik",
+  "opis": "Kolorowe koraliki i złoty półksiężyc z gwiazdką.",
+  "alt": "Kolorowy naszyjnik z koralików ze złotym półksiężycem",
+  "naGlownej": false,
+  "kolejnoscGlowna": 0,
+  "wyrozniona": false,
+  "zdjecia": [
+   {
+    "baza": "/zdjecia/p/kolorowy-ksiezyc/01",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAAAQAgCdASoMABAAA4BaJYgCdADcZgmDlU7AAP5xaermPQSsretyhkWIcowhIuzLm+p4doddwAA="
+   },
+   {
+    "baza": "/zdjecia/p/kolorowy-ksiezyc/02",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAABQAQCdASoMABAAA4BaJQBOgCgAAP7qG0GBYUgrlIXQLokr+kO/T/HRY5Wjb3S2JBf3XDwAAAA="
+   }
+  ]
+ },
+ {
+  "slug": "rozowy-medalion",
+  "nazwa": "Różowy medalion",
+  "typ": "naszyjnik",
+  "opis": "Różowe koraliki i złoty medalik - delikatnie i z sercem.",
+  "alt": "Różowy naszyjnik z koralików ze złotym medalikiem",
+  "naGlownej": false,
+  "kolejnoscGlowna": 0,
+  "wyrozniona": false,
+  "zdjecia": [
+   {
+    "baza": "/zdjecia/p/rozowy-medalion/01",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAQAgCdASoMABAAA4BaJZgCdAEQe6e/mKtQAP5OfrVV4TmldFLudOC/9dq473vBgUUXOyfHhXhYgujzvy1GmlUWiR3Jow2kJKP5CayngICwAA=="
+   }
+  ]
+ },
+ {
+  "slug": "bransoletki-mamy-i-corki",
+  "nazwa": "Bransoletki mamy i córki",
+  "typ": "bransoletka",
+  "typEtykieta": "Dwie bransoletki",
+  "opis": "Dwie bransoletki z ametystem - jedna dla mamy, druga dla córki.",
+  "alt": "Dwie bransoletki z ametystem na nadgarstkach mamy i córki",
+  "naGlownej": false,
+  "kolejnoscGlowna": 0,
+  "wyrozniona": false,
+  "zdjecia": [
+   {
+    "baza": "/zdjecia/p/bransoletki-mamy-i-corki/01",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAAAQAgCdASoMABAAA4BaJbACdEf/gUFX0mQAAP7vLPmqw2Vtp405+F9l42nMDwGFjrJEX2E6Mps768LzDGh+dXC5k5wyCC9rjHQrd9P9vosaleOp7C9AsMGOA7FdIN3jSyVt6AAA"
+   },
+   {
+    "baza": "/zdjecia/p/bransoletki-mamy-i-corki/02",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAABQAgCdASoMABAAA4BaJbACdAYvNn1TcLXd1NQA/vNAtACGePOamPZDFr68E138Qiq+g8KLVMijHW8YFd+Kx9xhfyDmSd1JsG7JKoDAsi5H+NysAEg7V41Lx8iZLmkFSa6gQM8OUzVAAA=="
+   }
+  ]
+ },
+ {
+  "slug": "granat-i-zloto",
+  "nazwa": "Granat i złoto",
+  "typ": "bransoletka",
+  "typEtykieta": "Dwie bransoletki",
+  "opis": "Granat i złoty łańcuszek - dwie bransoletki do noszenia razem.",
+  "alt": "Dwie bransoletki: złoty łańcuszek i koraliki z granatem",
+  "naGlownej": false,
+  "kolejnoscGlowna": 0,
+  "wyrozniona": false,
+  "zdjecia": [
+   {
+    "baza": "/zdjecia/p/granat-i-zloto/01",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAACwAQCdASoMABAAA4BaJaQAArPuD6FAAP4Kwxh4010mXYfP0FH5A/EnSttsw71NmLVJh7NxDryylR1DxM6K0C++j7AAAA=="
+   }
+  ]
+ },
+ {
+  "slug": "czarny-turmalin",
+  "nazwa": "Czarny turmalin",
+  "typ": "naszyjnik",
+  "opis": "Czarny turmalin i małe serduszko.",
+  "alt": "Naszyjnik z czarnego turmalinu z zawieszką-serduszkiem",
+  "naGlownej": false,
+  "kolejnoscGlowna": 0,
+  "wyrozniona": false,
+  "zdjecia": [
+   {
+    "baza": "/zdjecia/p/czarny-turmalin/01",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQAgCdASoMABAAA4BaJZACdADbaToc4y3wAPc75GOB4LoCnqk6HnVHFQUg50KYiuW/nPDDcSG9tecik2zBgJzB/EFUjYCzryeGs/VcDpAu50Y6oEsOZOAA"
+   }
+  ]
+ },
+ {
+  "slug": "zielone-kamienie",
+  "nazwa": "Zielone kamienie",
+  "typ": "naszyjnik",
+  "opis": "Drobne zielone kamienie - lekko i naturalnie.",
+  "alt": "Naszyjnik z drobnych zielonych kamieni",
+  "naGlownej": false,
+  "kolejnoscGlowna": 0,
+  "wyrozniona": false,
+  "zdjecia": [
+   {
+    "baza": "/zdjecia/p/zielone-kamienie/01",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAAAwAgCdASoMABAAA4BaJYgCdAD2Ph1N1ijCwAD+6hZvjTeP8QXcifLFFuH8jLRkb2n6tkFqy1Lg8xzRqJffIx6A+cAAAA=="
+   }
+  ]
+ },
+ {
+  "slug": "zloto-i-kamienie",
+  "nazwa": "Złoto i kamienie",
+  "typ": "naszyjnik",
+  "opis": "Złote koraliki i drobne kamienie - subtelnie na co dzień.",
+  "alt": "Złoty naszyjnik z drobnymi kamieniami",
+  "naGlownej": false,
+  "kolejnoscGlowna": 0,
+  "wyrozniona": false,
+  "zdjecia": [
+   {
+    "baza": "/zdjecia/p/zloto-i-kamienie/01",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAQAgCdASoMABAAA4BaJbACdAEedIeQRh/AAM4wirV84Ngax0n5euooOEx53onmn0R8OEkoEVqvpadaM78/140dAFJ/N8ohFzEbf4qfvPkAAA=="
+   }
+  ]
+ },
+ {
   "slug": "poziomka",
   "nazwa": "Poziomka",
   "typ": "naszyjnik",
   "opis": "Perełki i czerwone poziomki - naszyjnik, który pachnie latem.",
   "alt": "Naszyjnik Poziomka z perełek z zawieszkami w kształcie truskawek",
   "naGlownej": true,
-  "kolejnoscGlowna": 2,
+  "kolejnoscGlowna": 6,
   "wyrozniona": true,
   "zdjecia": [
    {
@@ -70,7 +1345,7 @@
   "opis": "Klasyka w moim wydaniu - czerń i perła, które pasują do wszystkiego.",
   "alt": "Czarno-perłowy naszyjnik i bransoletka ręcznie robione",
   "naGlownej": true,
-  "kolejnoscGlowna": 1,
+  "kolejnoscGlowna": 5,
   "wyrozniona": false,
   "zdjecia": [
    {
@@ -264,7 +1539,7 @@
   "opis": "Znak zodiaku zamknięty w medalionie.",
   "alt": "Naszyjnik i bransoletka ze srebrnym medalionem ze znakiem Skorpiona",
   "naGlownej": true,
-  "kolejnoscGlowna": 8,
+  "kolejnoscGlowna": 12,
   "wyrozniona": false,
   "zdjecia": [
    {
@@ -329,7 +1604,7 @@
   "opis": "Zielenie, róże i brązy - bransoletki, które łatwo łączyć ze sobą.",
   "alt": "Bransoletki z koralików w kolorach zieleni, różu i brązu",
   "naGlownej": true,
-  "kolejnoscGlowna": 5,
+  "kolejnoscGlowna": 9,
   "wyrozniona": false,
   "zdjecia": [
    {
@@ -601,7 +1876,7 @@
   "opis": "Kolorowe koraliki i złoty półksiężyc - na co dzień i od święta.",
   "alt": "Kolorowy naszyjnik z półksiężycem i bransoletka",
   "naGlownej": true,
-  "kolejnoscGlowna": 3,
+  "kolejnoscGlowna": 7,
   "wyrozniona": false,
   "zdjecia": [
    {
@@ -717,7 +1992,7 @@
   "opis": "Delikatny róż i medalik, który nosi się blisko serca.",
   "alt": "Naszyjnik z różowych koralików ze złotym medalikiem z Maryją",
   "naGlownej": true,
-  "kolejnoscGlowna": 6,
+  "kolejnoscGlowna": 10,
   "wyrozniona": false,
   "zdjecia": [
    {
@@ -807,7 +2082,7 @@
   "opis": "Perełki, róż i serce z jaspisu dalmatyńskiego - słodko, ale z charakterem.",
   "alt": "Naszyjnik z perełek z zawieszką-sercem z jaspisu dalmatyńskiego",
   "naGlownej": true,
-  "kolejnoscGlowna": 4,
+  "kolejnoscGlowna": 8,
   "wyrozniona": false,
   "zdjecia": [
    {
@@ -1103,7 +2378,7 @@
   "opis": "Dużo koloru i złote detale - zestaw na dobry humor.",
   "alt": "Wielokolorowy naszyjnik ze złotym medalikiem oraz bransoletka",
   "naGlownej": true,
-  "kolejnoscGlowna": 7,
+  "kolejnoscGlowna": 11,
   "wyrozniona": false,
   "zdjecia": [
    {
