@@ -102,6 +102,18 @@
   display: none;
 }
 
+/* komputer: kontakt jest przyciskiem „Napisz do mnie” obok menu */
+@media (min-width: 981px) {
+  .menuKontakt {
+    display: none;
+  }
+}
+
+/* przycisk w nagłówku nigdy nie łamie się na kilka linii */
+.cta {
+  white-space: nowrap;
+}
+
 .actions {
   justify-self: end;
   display: flex;

@@ -98,9 +98,10 @@ linie.push(
   "",
   "## Strony",
   "",
-  `- [Strona główna](${adres("/")}): wybrane prace, moc kamieni, zdjęcia z Instagrama`,
+  `- [Strona główna](${adres("/")}): wybrane prace, moc kamieni, zdjęcia z Instagrama, pielęgnacja w skrócie`,
   `- [Moja pracownia](${adres("/pracownia")}): galeria wszystkich prac ze zdjęciami i opisami`,
   `- [Moc kamieni](${adres("/moc-kamieni")}): znaczenie kamieni i znaki zodiaku`,
+  `- [Pielęgnacja biżuterii](${adres("/pielegnacja")}): jak dbać o biżuterię z kamieni i pereł - zasady, co wolno, czego unikać`,
   `- [Napisz do mnie](${adres("/kontakt")}): kontakt i częste pytania`,
   "",
 );

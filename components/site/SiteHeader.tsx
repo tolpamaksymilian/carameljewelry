@@ -84,7 +84,8 @@ export function SiteHeader() {
         <nav className={styles.nav} aria-label="Menu główne">
           <ul id="menu-glowne" className={styles.menu}>
             {navItems.map((item) => (
-              <li key={item.href}>
+              // „Napisz do mnie” na komputerze jest przyciskiem obok menu - w samym menu tylko na telefonie i tablecie
+              <li key={item.href} className={item.href === "/kontakt" ? styles.menuKontakt : undefined}>
                 <Link
                   href={item.href}
                   className={styles.link}

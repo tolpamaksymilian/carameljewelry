@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Care } from "@/components/home/Care";
 import { DuoCards } from "@/components/home/DuoCards";
 import { Hero } from "@/components/home/Hero";
 import { Stones } from "@/components/home/Stones";
@@ -28,6 +29,8 @@ export default function HomePage() {
       <Stones />
       <SectionDivider pull />
       <Studio />
+      <SectionDivider pull />
+      <Care />
       <JsonLd data={listaPracLd(PRACE_NA_GLOWNEJ, { nazwa: "Ręcznie zrobione - wybrane prace", path: "/" })} />
     </>
   );

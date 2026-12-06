@@ -48,5 +48,6 @@ export const navItems = [
   { label: "Start", href: siteConfig.homeHref },
   { label: "Moja pracownia", href: "/pracownia" },
   { label: "Moc kamieni", href: "/moc-kamieni" },
+  { label: "Pielęgnacja", href: "/pielegnacja" },
   { label: "Napisz do mnie", href: "/kontakt" },
 ] as const;

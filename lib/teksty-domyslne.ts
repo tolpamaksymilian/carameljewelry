@@ -7,10 +7,11 @@
  */
 export type TekstDomyslny = { strona: string; etykieta: string; tresc: string };
 
-export const STRONY_TEKSTOW = ["Strona główna", "Moja pracownia", "Kontakt", "Wspólne"] as const;
+export const STRONY_TEKSTOW = ["Strona główna", "Moja pracownia", "Pielęgnacja", "Kontakt", "Wspólne"] as const;
 
 const GLOWNA = "Strona główna";
 const PRACOWNIA = "Moja pracownia";
+const PIELEGNACJA = "Pielęgnacja";
 const KONTAKT = "Kontakt";
 const WSPOLNE = "Wspólne";
 
@@ -48,6 +49,12 @@ export const TEKSTY_DOMYSLNE: Record<string, TekstDomyslny> = {
     tresc: "Każdy kamień ma swoją symbolikę i znaki zodiaku. Wybierz, czego szukasz, albo znajdź kamień dla swojego znaku.",
   },
   "glowna.instagram.tytul": { strona: GLOWNA, etykieta: "Sekcja Instagram - tytuł", tresc: "Zajrzyj do *mojej pracowni*" },
+  "glowna.pielegnacja.tytul": { strona: GLOWNA, etykieta: "Sekcja „Pielęgnacja” - tytuł", tresc: "Jak dbać o *swoją biżuterię?*" },
+  "glowna.pielegnacja.tekst": {
+    strona: GLOWNA,
+    etykieta: "Sekcja „Pielęgnacja” - tekst",
+    tresc: "Osiem prostych zasad, dzięki którym Twoja biżuteria dłużej będzie wyglądać jak nowa.",
+  },
 
   // ---------- Moja pracownia ----------
   "pracownia.tytul": { strona: PRACOWNIA, etykieta: "Tytuł strony (słowo w pigułce kursywą)", tresc: "Tu powstaje *Twoja* biżuteria" },
@@ -77,6 +84,63 @@ export const TEKSTY_DOMYSLNE: Record<string, TekstDomyslny> = {
   },
   "pracownia.cta.tytul": { strona: PRACOWNIA, etykieta: "Zachęta na dole - tytuł", tresc: "Podoba Ci się któraś praca? *Napisz do mnie*" },
   "pracownia.cta.tekst": { strona: PRACOWNIA, etykieta: "Zachęta na dole - tekst", tresc: "Zapytaj o dostępność albo o biżuterię zrobioną specjalnie dla Ciebie." },
+
+  // ---------- Pielęgnacja ----------
+  "pielegnacja.tytul": { strona: PIELEGNACJA, etykieta: "Tytuł strony", tresc: "Jak dbać o *swoją biżuterię?*" },
+  "pielegnacja.wstep": { strona: PIELEGNACJA, etykieta: "Tekst pod tytułem", tresc: "Ręcznie nawlekana biżuteria z kamieni naturalnych i pereł lubi odrobinę troski. Kilka prostych nawyków wystarczy, żeby długo cieszyła oko i wyglądała jak nowa." },
+  "pielegnacja.rolka.tytul": { strona: PIELEGNACJA, etykieta: "Rolka - tytuł obok filmiku", tresc: "Pielęgnacja *w 30 sekund*" },
+  "pielegnacja.rolka.tekst": { strona: PIELEGNACJA, etykieta: "Rolka - tekst obok filmiku", tresc: "Osiem zasad z mojej rolki. Kliknij zasadę, żeby do niej przejść, albo zatrzymaj filmik i przeczytaj spokojnie." },
+  "pielegnacja.zasada1.etykieta": { strona: PIELEGNACJA, etykieta: "Zasada 1 - mały napis", tresc: "Prysznic" },
+  "pielegnacja.zasada1.tytul": { strona: PIELEGNACJA, etykieta: "Zasada 1 - hasło (kursywa w gwiazdkach)", tresc: "Zdejmuj *pod prysznicem.*" },
+  "pielegnacja.zasada1.opis": { strona: PIELEGNACJA, etykieta: "Zasada 1 - opis", tresc: "Woda z mydłem, szamponem i żelem osadza się między koralikami i matowi metalowe elementy. Zdejmij biżuterię przed kąpielą i załóż ją, gdy skóra będzie sucha." },
+  "pielegnacja.zasada2.etykieta": { strona: PIELEGNACJA, etykieta: "Zasada 2 - mały napis", tresc: "Plaża i basen" },
+  "pielegnacja.zasada2.tytul": { strona: PIELEGNACJA, etykieta: "Zasada 2 - hasło (kursywa w gwiazdkach)", tresc: "Unikaj *wody morskiej.*" },
+  "pielegnacja.zasada2.opis": { strona: PIELEGNACJA, etykieta: "Zasada 2 - opis", tresc: "Sól z morza i chlor z basenu nie służą kamieniom, perłom ani zapięciom. Na plażę i na basen najlepiej wybrać się bez biżuterii." },
+  "pielegnacja.zasada3.etykieta": { strona: PIELEGNACJA, etykieta: "Zasada 3 - mały napis", tresc: "Na co dzień" },
+  "pielegnacja.zasada3.tytul": { strona: PIELEGNACJA, etykieta: "Zasada 3 - hasło (kursywa w gwiazdkach)", tresc: "Chroń *przed zarysowaniem.*" },
+  "pielegnacja.zasada3.opis": { strona: PIELEGNACJA, etykieta: "Zasada 3 - opis", tresc: "Kamienie i perły mogą się porysować albo obić o twarde przedmioty. Zdejmuj biżuterię do sprzątania, prac w ogrodzie i noszenia ciężkich rzeczy." },
+  "pielegnacja.zasada4.etykieta": { strona: PIELEGNACJA, etykieta: "Zasada 4 - mały napis", tresc: "Kosmetyki i perfumy" },
+  "pielegnacja.zasada4.tytul": { strona: PIELEGNACJA, etykieta: "Zasada 4 - hasło (kursywa w gwiazdkach)", tresc: "Unikaj kontaktu *z kosmetykami.*" },
+  "pielegnacja.zasada4.opis": { strona: PIELEGNACJA, etykieta: "Zasada 4 - opis", tresc: "Najpierw krem, balsam, perfumy i lakier do włosów - biżuteria na samym końcu, gdy wszystko wyschnie. Dzięki temu kamienie i perły nie stracą blasku." },
+  "pielegnacja.zasada5.etykieta": { strona: PIELEGNACJA, etykieta: "Zasada 5 - mały napis", tresc: "Trening" },
+  "pielegnacja.zasada5.tytul": { strona: PIELEGNACJA, etykieta: "Zasada 5 - hasło (kursywa w gwiazdkach)", tresc: "Zdejmuj *podczas ćwiczeń.*" },
+  "pielegnacja.zasada5.opis": { strona: PIELEGNACJA, etykieta: "Zasada 5 - opis", tresc: "Pot, gwałtowne ruchy i sprzęt do ćwiczeń to dla biżuterii za dużo. Na trening zostaw ją w domu - poczeka na Ciebie." },
+  "pielegnacja.zasada6.etykieta": { strona: PIELEGNACJA, etykieta: "Zasada 6 - mały napis", tresc: "Wieczorem" },
+  "pielegnacja.zasada6.tytul": { strona: PIELEGNACJA, etykieta: "Zasada 6 - hasło (kursywa w gwiazdkach)", tresc: "Zdejmuj *do snu.*" },
+  "pielegnacja.zasada6.opis": { strona: PIELEGNACJA, etykieta: "Zasada 6 - opis", tresc: "W nocy biżuteria łatwo się plącze, zaczepia o pościel i niepotrzebnie naciąga. Zdejmij ją przed snem i odłóż w jedno, stałe miejsce." },
+  "pielegnacja.zasada7.etykieta": { strona: PIELEGNACJA, etykieta: "Zasada 7 - mały napis", tresc: "Regulacja" },
+  "pielegnacja.zasada7.tytul": { strona: PIELEGNACJA, etykieta: "Zasada 7 - hasło (kursywa w gwiazdkach)", tresc: "Reguluj *delikatnie.*" },
+  "pielegnacja.zasada7.opis": { strona: PIELEGNACJA, etykieta: "Zasada 7 - opis", tresc: "Zakładając, zapinając i regulując biżuterię, trzymaj ją za zapięcie, a nie za koraliki. Nie ciągnij na siłę - spokojny ruch wystarczy." },
+  "pielegnacja.zasada8.etykieta": { strona: PIELEGNACJA, etykieta: "Zasada 8 - mały napis", tresc: "Przechowywanie" },
+  "pielegnacja.zasada8.tytul": { strona: PIELEGNACJA, etykieta: "Zasada 8 - hasło (kursywa w gwiazdkach)", tresc: "Przechowuj *w pudełku.*" },
+  "pielegnacja.zasada8.opis": { strona: PIELEGNACJA, etykieta: "Zasada 8 - opis", tresc: "Każdą pracę trzymaj osobno - w pudełku, woreczku albo przegródce szkatułki. Tak kamienie nie obijają się o siebie, a naszyjniki się nie plączą." },
+  "pielegnacja.koniec.nadtytul": { strona: PIELEGNACJA, etykieta: "Rolka, ostatni slajd - mały napis", tresc: "Dzięki temu" },
+  "pielegnacja.koniec.tytul": { strona: PIELEGNACJA, etykieta: "Rolka, ostatni slajd - hasło", tresc: "*dłużej lśni.*" },
+  "pielegnacja.tak.tytul": { strona: PIELEGNACJA, etykieta: "„Co wolno” - tytuł", tresc: "Co *wolno*" },
+  "pielegnacja.tak1": { strona: PIELEGNACJA, etykieta: "„Co wolno” - punkt 1", tresc: "Zakładaj biżuterię na końcu - po kremie, perfumach i lakierze do włosów." },
+  "pielegnacja.tak2": { strona: PIELEGNACJA, etykieta: "„Co wolno” - punkt 2", tresc: "Po noszeniu przetrzyj ją miękką, suchą ściereczką." },
+  "pielegnacja.tak3": { strona: PIELEGNACJA, etykieta: "„Co wolno” - punkt 3", tresc: "Przechowuj każdą pracę osobno, w pudełku lub woreczku." },
+  "pielegnacja.tak4": { strona: PIELEGNACJA, etykieta: "„Co wolno” - punkt 4", tresc: "Zapinaj i rozpinaj ją, trzymając za zapięcie." },
+  "pielegnacja.tak5": { strona: PIELEGNACJA, etykieta: "„Co wolno” - punkt 5", tresc: "Noś ją z przyjemnością - na co dzień i od święta." },
+  "pielegnacja.nie.tytul": { strona: PIELEGNACJA, etykieta: "„Czego unikać” - tytuł", tresc: "Czego *unikać*" },
+  "pielegnacja.nie1": { strona: PIELEGNACJA, etykieta: "„Czego unikać” - punkt 1", tresc: "Nie noś jej pod prysznicem, w basenie ani w morzu." },
+  "pielegnacja.nie2": { strona: PIELEGNACJA, etykieta: "„Czego unikać” - punkt 2", tresc: "Nie śpij i nie ćwicz w biżuterii." },
+  "pielegnacja.nie3": { strona: PIELEGNACJA, etykieta: "„Czego unikać” - punkt 3", tresc: "Nie psikaj perfum bezpośrednio na koraliki." },
+  "pielegnacja.nie4": { strona: PIELEGNACJA, etykieta: "„Czego unikać” - punkt 4", tresc: "Nie czyść jej detergentami ani środkami chemicznymi i nie zostawiaj jej długo w wodzie." },
+  "pielegnacja.nie5": { strona: PIELEGNACJA, etykieta: "„Czego unikać” - punkt 5", tresc: "Nie zostawiaj jej na długo w pełnym słońcu ani przy kaloryferze." },
+  "pielegnacja.kroki.tytul": { strona: PIELEGNACJA, etykieta: "Kroki - tytuł", tresc: "Codzienna *pielęgnacja*" },
+  "pielegnacja.krok1.tytul": { strona: PIELEGNACJA, etykieta: "Krok 1 - tytuł", tresc: "Zdejmij" },
+  "pielegnacja.krok1.tekst": { strona: PIELEGNACJA, etykieta: "Krok 1 - tekst", tresc: "Po całym dniu zdejmij biżuterię, trzymając ją za zapięcie." },
+  "pielegnacja.krok2.tytul": { strona: PIELEGNACJA, etykieta: "Krok 2 - tytuł", tresc: "Przetrzyj" },
+  "pielegnacja.krok2.tekst": { strona: PIELEGNACJA, etykieta: "Krok 2 - tekst", tresc: "Przetrzyj koraliki miękką, suchą ściereczką - zbierzesz kurz i ślady kosmetyków." },
+  "pielegnacja.krok3.tytul": { strona: PIELEGNACJA, etykieta: "Krok 3 - tytuł", tresc: "Osusz" },
+  "pielegnacja.krok3.tekst": { strona: PIELEGNACJA, etykieta: "Krok 3 - tekst", tresc: "Jeśli biżuteria się zamoczyła, osusz ją od razu i zostaw rozłożoną, aż całkiem wyschnie." },
+  "pielegnacja.krok4.tytul": { strona: PIELEGNACJA, etykieta: "Krok 4 - tytuł", tresc: "Odłóż" },
+  "pielegnacja.krok4.tekst": { strona: PIELEGNACJA, etykieta: "Krok 4 - tekst", tresc: "Odłóż ją do pudełka lub woreczka, osobno od innych prac." },
+  "pielegnacja.kamienie.tytul": { strona: PIELEGNACJA, etykieta: "Karta o kamieniach - tytuł", tresc: "Każdy kamień *ma swoje potrzeby*" },
+  "pielegnacja.kamienie.tekst": { strona: PIELEGNACJA, etykieta: "Karta o kamieniach - tekst", tresc: "Jedne kamienie nie lubią słońca, inne wody albo uderzeń. Na karcie każdego kamienia w Mocy kamieni znajdziesz osobną wskazówkę, jak o niego dbać." },
+  "pielegnacja.cta.tytul": { strona: PIELEGNACJA, etykieta: "Zachęta na dole - tytuł", tresc: "Masz pytanie o *swoją biżuterię?*" },
+  "pielegnacja.cta.tekst": { strona: PIELEGNACJA, etykieta: "Zachęta na dole - tekst", tresc: "Napisz do mnie - podpowiem, jak dbać o konkretną pracę." },
 
   // ---------- Kontakt ----------
   "kontakt.wstep": {

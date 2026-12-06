@@ -22,6 +22,8 @@ Treści (prace, zdjęcia, kamienie, teksty) zmienia się w panelu `/admin` - ins
 ## Przydatne
 
 - Zdjęcia dekoracyjne (hero, pasek Instagrama, pracownia): `node scripts/zdjecia.mjs` (z folderu źródłowego).
+- Strona `/pielegnacja`: zdjęcia to kadry z rolki `03_GOTOWE_FILMY/Pielegnacja` (`public/zdjecia/pielegnacja`,
+  `lib/pielegnacja-zdjecia.generated.ts`), teksty w panelu → Teksty → Pielęgnacja, ikony w `components/pielegnacja/Ikony.tsx`.
 - Sekcję „Jak pracuję” wyłącza `POKAZ_PRACOWNIE = false` w `lib/site.ts`.
 - Ukrycie strony przed wyszukiwarkami: `SITE_PUBLIC = false` (noindex, bez mapy strony).
 - Stare, nieużywane zdjęcia są w `_archiwum/` (poza `public/`, nie trafiają na serwer).

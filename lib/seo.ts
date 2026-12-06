@@ -109,6 +109,20 @@ export function listaPracLd(prace: Praca[], opcje: { nazwa: string; path: string
   };
 }
 
+/** /pielegnacja: HowTo - zasady pielęgnacji jako kolejne kroki. */
+export function instrukcjaLd(o: { nazwa: string; opis: string; path: string; kroki: { nazwa: string; tekst: string }[] }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: bez(o.nazwa),
+    description: bez(o.opis),
+    url: adres(o.path),
+    inLanguage: "pl-PL",
+    author: { "@id": ORG_ID },
+    step: o.kroki.map((k, i) => ({ "@type": "HowToStep", position: i + 1, name: bez(k.nazwa), text: bez(k.tekst) })),
+  };
+}
+
 /** FAQPage - tylko pytania, na które odpowiedź jest w projekcie. */
 export function faqLd(pytania: { pytanie: string; odpowiedz: string }[]) {
   return {
