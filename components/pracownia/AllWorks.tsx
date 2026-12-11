@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Lightbox } from "@/components/site/Lightbox";
 import { Foto } from "@/components/site/Foto";
 import ui from "@/components/site/ui.module.css";
+import { nbsp } from "@/lib/typografia";
 import { etykietaTypu, filtryZPracami, liczbaPrac, liczbaZdjec, pasujeDoFiltra, type FiltrPrac, type Praca } from "@/lib/prace-typy";
 import styles from "./AllWorks.module.css";
 
@@ -40,7 +41,7 @@ export function AllWorks({ prace, naglowek = true }: { prace: Praca[]; /** false
             <div className={styles.info}>
               <span className={ui.tag}>{etykietaTypu(p)}</span>
               <h3 className={styles.name}>{p.nazwa}</h3>
-              <p className={styles.desc}>{p.opis}</p>
+              <p className={styles.desc}>{nbsp(p.opis)}</p>
               <p className={styles.count}>{liczbaZdjec(p.zdjecia.length)}</p>
             </div>
             <ul className={`${styles.photos} ${p.zdjecia.length === 1 ? styles.single : ""}`}>

@@ -1,5 +1,443 @@
 [
  {
+  "slug": "trzy-naszyjniki",
+  "nazwa": "Trzy naszyjniki",
+  "typ": "naszyjnik",
+  "typEtykieta": "Trzy naszyjniki",
+  "opis": "Złote koraliki i kamienie w odcieniach wina - trzy naszyjniki do noszenia razem albo osobno.",
+  "alt": "Trzy naszyjniki ze złotych koralików i kamieni w odcieniach wina w czerwonym pudełku Caramel w gwiazdki",
+  "naGlownej": true,
+  "kolejnoscGlowna": 1,
+  "wyrozniona": false,
+  "zdjecia": [
+   {
+    "baza": "/zdjecia/p/trzy-naszyjniki/01",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAABQAgCdASoMABAAA4BaJbACdAYvXa746MjvXAAA/uMZ3wmJrjViPm9GNzTSnA29jrRwgJeRtlypj6XF32nMqyLQW0EpIjUsmHdDyVsB+uxupFvvDkM3z/3vSAt+T2fEK9TP2gAA"
+   },
+   {
+    "baza": "/zdjecia/p/trzy-naszyjniki/02",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAABQAgCdASoMABAAA4BaJZQCw7EQFFyF4HvQBwAA4n+1fnwreXwaJEv0Q0bBgjrsylIaYpFwXoAyzoXvtPhnNydlKMuYAPglhxCvdzgHAAA="
+   }
+  ]
+ },
+ {
+  "slug": "rozowy-komplet",
+  "nazwa": "Różowy komplet",
+  "typ": "zestaw",
+  "opis": "Różowe kamienie, perły i cętkowane koraliki - naszyjnik z bransoletką do kompletu.",
+  "alt": "Różowy naszyjnik z perłami w czerwonym pudełku Caramel i bransoletka do kompletu obok",
+  "naGlownej": true,
+  "kolejnoscGlowna": 2,
+  "wyrozniona": false,
+  "zdjecia": [
+   {
+    "baza": "/zdjecia/p/rozowy-komplet/01",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADQAQCdASoMABAAA4BaJbACdACSAeECgAD+3PSR+mfmpPo/daMx3RbFrIiIMFooXvMBM+jGThQhxejIQe0XXIQyRmjJwzLc9s3yOvell+j+kPg2hJw7EAAA"
+   },
+   {
+    "baza": "/zdjecia/p/rozowy-komplet/02",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAQAgCdASoMABAAA4BaJbACdADdhzbSD5cEAP7ar4Xh8necCvKfO41+YFyduRnnT6Ofml6smd6qLtikbz+k8Kp0jb+PgDbf4lRXgdrUwDFMDpeqqeca34zYAUbb8B4AAAA="
+   },
+   {
+    "baza": "/zdjecia/p/rozowy-komplet/03",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAwAgCdASoMABAAA4BaJbACdAECv0PqjVIw4AD+qNprfw8GxcOQqv54nbV6WOaX8t0Ec0nq8XrpfuYdSYZzcvLLjFhPZfy80LU2wR0AAAA="
+   },
+   {
+    "baza": "/zdjecia/p/rozowy-komplet/04",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAQAgCdASoMABAAA4BaJagCdADZvG0EgZ6AAP7QuVI/E2HPtKkmppKeHLEfxkzWHmxhPdOHtGF/4oVA2HVSGw/96Lo2HJqJk+ChzDH/3/gS1gAA"
+   }
+  ]
+ },
+ {
+  "slug": "dwa-ksiezyce",
+  "nazwa": "Dwa księżyce",
+  "typ": "naszyjnik",
+  "typEtykieta": "Dwa naszyjniki",
+  "opis": "Zielone kamienie, srebrne koraliki i półksiężyc - dwa naszyjniki do pary.",
+  "alt": "Dwa naszyjniki z zielonych kamieni i srebrnych koralików z zawieszkami-półksiężycami na dłoni",
+  "naGlownej": true,
+  "kolejnoscGlowna": 3,
+  "wyrozniona": false,
+  "zdjecia": [
+   {
+    "baza": "/zdjecia/p/dwa-ksiezyce/01",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADQAQCdASoMABAAA4BaJZACdADbgPb4AAD4RdSH82AvffcYBIxXtc3pyaxfJhSKpSAPL99tuMv04ZhHa22qDYeIjewKAXsfMg73asy2xVx3O1hdCAYAAA=="
+   },
+   {
+    "baza": "/zdjecia/p/dwa-ksiezyce/02",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADwAQCdASoMABAAA4BaJYgCdADOq75OlAAAzKLtBjRmEhk/fyow/Idun9HbUZCaqtcDnK0hnaHLdCtHnGwLn+l17xAg+jd8vofvmgAA"
+   },
+   {
+    "baza": "/zdjecia/p/dwa-ksiezyce/03",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADwAQCdASoMABAAA4BaJZACdAECpY1hamAAy04hULPjQcufYJ2h7djB37Eufy/eytnPOB+/+BZgo6Twb4WHZTtI1gTrqNQuAAA="
+   }
+  ]
+ },
+ {
+  "slug": "zloto-i-fiolet",
+  "nazwa": "Złoto i fiolet",
+  "typ": "naszyjnik",
+  "opis": "Złote i perłowe koraliki z fioletowymi kamieniami - ciepło i elegancko.",
+  "alt": "Naszyjnik ze złotych i perłowych koralików z fioletowymi kamieniami na świątecznych pudełkach",
+  "naGlownej": true,
+  "kolejnoscGlowna": 4,
+  "wyrozniona": false,
+  "zdjecia": [
+   {
+    "baza": "/zdjecia/p/zloto-i-fiolet/01",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAABQAgCdASoMABAAA4BaJagCdEf/gegvXVtsxYAA/vENr4nzpM6WrEXOY5pKQvF9YyheVeBmrlRYIdevI2d64njagChPFghDvONPEx6PjCojohL8y1BSp8qAAAA="
+   },
+   {
+    "baza": "/zdjecia/p/zloto-i-fiolet/02",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAwAgCdASoMABAAA4BaJagCdAEQ/jd6L8ycAAD+8Q03P1TBRgQa5ExCzR8POKRaJJWnVyqvM5KEI8JCski65wEiwr4/78NG2FoBEXazimAAAA=="
+   }
+  ]
+ },
+ {
+  "slug": "bransoletka-zloto-i-fiolet",
+  "nazwa": "Fiolet w złocie",
+  "typ": "bransoletka",
+  "opis": "Złote koraliki, perełki i fioletowy kamień - delikatna bransoletka na prezent.",
+  "alt": "Bransoletka ze złotych koralików, perełek i fioletowego kamienia w białym pudełku Caramel",
+  "naGlownej": false,
+  "kolejnoscGlowna": 0,
+  "wyrozniona": false,
+  "zdjecia": [
+   {
+    "baza": "/zdjecia/p/bransoletka-zloto-i-fiolet/01",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAAAQAgCdASoMABAAA4BaJbACdAEOPELAjuAAAP7xhMt7oheelkDSJHvd/reQn7Lk+AWOBFpAJylEou8MQUAIGCjjmDNgLDh5uXP827ptDHp4smAAAAA="
+   },
+   {
+    "baza": "/zdjecia/p/bransoletka-zloto-i-fiolet/02",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQAgCdASoMABAAA4BaJbACdAEO78nBQbXAAP7xfjVz7aDD79QD/ObKrgnWlwqKMf8pzexpfnAHiOY+j4gPwjtfdbyomjT0sbsQpRO34nOQQjnnmN9thQAA"
+   }
+  ]
+ },
+ {
+  "slug": "fioletowe-kamyki",
+  "nazwa": "Fioletowe kamyki",
+  "typ": "bransoletka",
+  "opis": "Złote koraliki i fioletowe kamienie - bransoletka zapakowana na prezent.",
+  "alt": "Bransoletka ze złotych koralików i fioletowych kamieni w czerwonym pudełku Caramel",
+  "naGlownej": false,
+  "kolejnoscGlowna": 0,
+  "wyrozniona": false,
+  "zdjecia": [
+   {
+    "baza": "/zdjecia/p/fioletowe-kamyki/01",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAwAgCdASoMABAAA4BaJbACdAYuHvQkE9ySXAD+zyREbQK0hRHLuKiMX2sOAR29wP1X/gv+jNZGSz+AsIMp3kVHxHlVdlCrfRcy0l0O9CvPffC9P6IpYZoutINhT4+AXAAAAA=="
+   }
+  ]
+ },
+ {
   "slug": "turmalin-arbuzowy",
   "nazwa": "Turmalin arbuzowy",
   "typ": "naszyjnik",
@@ -7,7 +445,7 @@
   "opis": "Turmalin arbuzowy i czerwony naszyjnik z cytrynką - do noszenia razem albo osobno.",
   "alt": "Naszyjnik z turmalinu arbuzowego i czerwony naszyjnik z zawieszką-cytrynką",
   "naGlownej": true,
-  "kolejnoscGlowna": 1,
+  "kolejnoscGlowna": 5,
   "wyrozniona": false,
   "zdjecia": [
    {
@@ -201,7 +639,7 @@
   "opis": "Jaspis, opal, kwarc i perły - naszyjnik i bransoletka dla mamy i córki.",
   "alt": "Naszyjnik i bransoletka z jaspisu, różowego opalu, kwarcu i pereł ze złotym medalikiem",
   "naGlownej": true,
-  "kolejnoscGlowna": 2,
+  "kolejnoscGlowna": 6,
   "wyrozniona": false,
   "zdjecia": [
    {
@@ -525,7 +963,7 @@
   "opis": "Perły i czerwone wisienki - słodko i z przymrużeniem oka.",
   "alt": "Naszyjnik z pereł z zawieszką w kształcie wisienek",
   "naGlownej": true,
-  "kolejnoscGlowna": 3,
+  "kolejnoscGlowna": 7,
   "wyrozniona": false,
   "zdjecia": [
    {
@@ -563,7 +1001,7 @@
   "opis": "Turmalin i złote koraliki - naszyjnik z bransoletką do kompletu.",
   "alt": "Naszyjnik i bransoletka z turmalinu i złotych koralików",
   "naGlownej": true,
-  "kolejnoscGlowna": 4,
+  "kolejnoscGlowna": 8,
   "wyrozniona": false,
   "zdjecia": [
    {
@@ -823,6 +1261,58 @@
      }
     ],
     "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADwAQCdASoMABAAA4BaJZACdADdYywfD2AA+7Gn2tOPP6ZNO1pgd+VW7525V/ckLw+ulRXnTsA6lJyNkPwAAA=="
+   },
+   {
+    "baza": "/zdjecia/p/perlowa-poziomka/03",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAQAgCdASoMABAAA4BaJbACdAEfbLHQjc8AAP71mOwDDIzKtKGHgPSqk6mFXhd6q+NeGd3xBeuAhn4U76en9tmHzbDe7m8MYWYUWGQ6QAA="
+   },
+   {
+    "baza": "/zdjecia/p/perlowa-poziomka/04",
+    "alt": null,
+    "pozycja": null,
+    "w": 1200,
+    "h": 1600,
+    "warianty": [
+     {
+      "dluzszy": 480,
+      "w": 360
+     },
+     {
+      "dluzszy": 800,
+      "w": 600
+     },
+     {
+      "dluzszy": 1200,
+      "w": 900
+     },
+     {
+      "dluzszy": 1600,
+      "w": 1200
+     }
+    ],
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADwAQCdASoMABAAA4BaJbACdAEPBooCTagA/u7Y/7qE+l+YE10M66XnEm/V1V+Ham6THnxbjQAqXSuwz/N/JWMzzb6pWlUsATme/ne0ejy19wnqBrJ/j0AA"
    }
   ]
  },
@@ -1281,7 +1771,7 @@
   "opis": "Perełki i czerwone poziomki - naszyjnik, który pachnie latem.",
   "alt": "Naszyjnik Poziomka z perełek z zawieszkami w kształcie truskawek",
   "naGlownej": true,
-  "kolejnoscGlowna": 6,
+  "kolejnoscGlowna": 10,
   "wyrozniona": true,
   "zdjecia": [
    {
@@ -1345,7 +1835,7 @@
   "opis": "Klasyka w moim wydaniu - czerń i perła, które pasują do wszystkiego.",
   "alt": "Czarno-perłowy naszyjnik i bransoletka ręcznie robione",
   "naGlownej": true,
-  "kolejnoscGlowna": 5,
+  "kolejnoscGlowna": 9,
   "wyrozniona": false,
   "zdjecia": [
    {
@@ -1539,7 +2029,7 @@
   "opis": "Znak zodiaku zamknięty w medalionie.",
   "alt": "Naszyjnik i bransoletka ze srebrnym medalionem ze znakiem Skorpiona",
   "naGlownej": true,
-  "kolejnoscGlowna": 12,
+  "kolejnoscGlowna": 16,
   "wyrozniona": false,
   "zdjecia": [
    {
@@ -1604,7 +2094,7 @@
   "opis": "Zielenie, róże i brązy - bransoletki, które łatwo łączyć ze sobą.",
   "alt": "Bransoletki z koralików w kolorach zieleni, różu i brązu",
   "naGlownej": true,
-  "kolejnoscGlowna": 9,
+  "kolejnoscGlowna": 13,
   "wyrozniona": false,
   "zdjecia": [
    {
@@ -1876,7 +2366,7 @@
   "opis": "Kolorowe koraliki i złoty półksiężyc - na co dzień i od święta.",
   "alt": "Kolorowy naszyjnik z półksiężycem i bransoletka",
   "naGlownej": true,
-  "kolejnoscGlowna": 7,
+  "kolejnoscGlowna": 11,
   "wyrozniona": false,
   "zdjecia": [
    {
@@ -1992,7 +2482,7 @@
   "opis": "Delikatny róż i medalik, który nosi się blisko serca.",
   "alt": "Naszyjnik z różowych koralików ze złotym medalikiem z Maryją",
   "naGlownej": true,
-  "kolejnoscGlowna": 10,
+  "kolejnoscGlowna": 14,
   "wyrozniona": false,
   "zdjecia": [
    {
@@ -2082,7 +2572,7 @@
   "opis": "Perełki, róż i serce z jaspisu dalmatyńskiego - słodko, ale z charakterem.",
   "alt": "Naszyjnik z perełek z zawieszką-sercem z jaspisu dalmatyńskiego",
   "naGlownej": true,
-  "kolejnoscGlowna": 8,
+  "kolejnoscGlowna": 12,
   "wyrozniona": false,
   "zdjecia": [
    {
@@ -2378,7 +2868,7 @@
   "opis": "Dużo koloru i złote detale - zestaw na dobry humor.",
   "alt": "Wielokolorowy naszyjnik ze złotym medalikiem oraz bransoletka",
   "naGlownej": true,
-  "kolejnoscGlowna": 11,
+  "kolejnoscGlowna": 15,
   "wyrozniona": false,
   "zdjecia": [
    {

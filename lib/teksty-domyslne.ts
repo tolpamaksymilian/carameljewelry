@@ -7,13 +7,14 @@
  */
 export type TekstDomyslny = { strona: string; etykieta: string; tresc: string };
 
-export const STRONY_TEKSTOW = ["Strona główna", "Moje prace", "Moja pracownia", "Pielęgnacja", "Kontakt", "Wspólne"] as const;
+export const STRONY_TEKSTOW = ["Strona główna", "Moje prace", "Moja pracownia", "Pielęgnacja", "Kontakt", "Święta", "Wspólne"] as const;
 
 const GLOWNA = "Strona główna";
 const PRACE = "Moje prace";
 const PRACOWNIA = "Moja pracownia";
 const PIELEGNACJA = "Pielęgnacja";
 const KONTAKT = "Kontakt";
+const SWIETA = "Święta";
 const WSPOLNE = "Wspólne";
 
 export const TEKSTY_DOMYSLNE: Record<string, TekstDomyslny> = {
@@ -209,6 +210,19 @@ export const TEKSTY_DOMYSLNE: Record<string, TekstDomyslny> = {
     etykieta: "Odpowiedź 6",
     tresc: "Na stronie Moje prace jest galeria wszystkich moich prac ze zdjęciami i opisami - osobno naszyjniki, bransoletki i zestawy. Nowe prace pokazuję też na Instagramie.",
   },
+
+  // ---------- Komunikat świąteczny (okno przy wejściu na stronę) ----------
+  "swieta.pokaz": { strona: SWIETA, etykieta: "Pokazywać komunikat? (tak / nie)", tresc: "tak" },
+  "swieta.do": { strona: SWIETA, etykieta: "Pokazuj do dnia (RRRR-MM-DD, włącznie)", tresc: "2026-12-24" },
+  "swieta.nadtytul": { strona: SWIETA, etykieta: "Mały napis nad tytułem", tresc: "Święta tuż-tuż" },
+  "swieta.tytul": { strona: SWIETA, etykieta: "Tytuł", tresc: "Biżuteria *na prezent* pod choinkę" },
+  "swieta.tekst": {
+    strona: SWIETA,
+    etykieta: "Tekst",
+    tresc:
+      "Przed świętami zamówień jest najwięcej, a każdą pracę robię ręcznie, więc czas realizacji może się wydłużyć. Jeśli chcesz zdążyć z prezentem, napisz do mnie jak najszybciej.",
+  },
+  "swieta.dopisek": { strona: SWIETA, etykieta: "Dopisek pod tekstem", tresc: "Im wcześniej napiszesz, tym większa szansa, że zdążę przed Wigilią." },
 
   // ---------- Wspólne ----------
   "wspolne.o_mnie": {

@@ -1,0 +1,220 @@
+/* Świąteczny komunikat przy wejściu na stronę (natywny <dialog>) */
+
+.okno {
+  width: min(780px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-card);
+  background: radial-gradient(120% 90% at 100% 0%, rgba(184, 142, 82, 0.16), transparent 60%), var(--card);
+  color: var(--chocolate);
+  box-shadow: 0 2px 6px rgba(53, 32, 25, 0.08), 0 40px 90px -30px rgba(43, 27, 19, 0.55);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.okno[open] {
+  animation: okno-wejscie 0.7s var(--ease-out) both;
+}
+.okno[open]::backdrop {
+  background: rgba(43, 27, 19, 0.42);
+  backdrop-filter: blur(3px);
+  animation: tlo-wejscie 0.5s ease both;
+}
+.okno[data-zamyka] {
+  animation: okno-wyjscie 0.26s ease-in both;
+}
+.okno[data-zamyka]::backdrop {
+  animation: tlo-wyjscie 0.26s ease-in both;
+}
+
+:global(html):has(.okno[open]) {
+  overflow: hidden;
+}
+
+@keyframes okno-wejscie {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+}
+@keyframes okno-wyjscie {
+  to {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+}
+@keyframes tlo-wejscie {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tlo-wyjscie {
+  to {
+    opacity: 0;
+  }
+}
+
+.uklad {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(20px, 3vw, 36px);
+  padding: 14px clamp(24px, 4vw, 44px) 14px 14px;
+}
+
+.zamknij {
+  --round: 44px;
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 1;
+}
+
+.foto {
+  align-self: stretch;
+  display: flex;
+}
+.foto > * {
+  flex: 1;
+  width: 100%;
+  min-height: 100%;
+}
+
+.tresc {
+  display: grid;
+  gap: 16px;
+  padding: 36px 0 28px;
+}
+
+.nadtytul {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+}
+
+.gwiazdka {
+  flex: none;
+  width: 1.7em;
+  height: 1.7em;
+  fill: var(--gold);
+}
+
+.tytul {
+  margin: 0;
+  font-family: var(--font-serif-stack);
+  font-weight: 400;
+  font-size: clamp(2rem, 1.5rem + 1.8vw, 2.9rem);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.tytul em {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--copper-deep);
+}
+
+.tekst {
+  margin: 0;
+  font-family: var(--font-serif-stack);
+  font-size: clamp(1.05rem, 1rem + 0.25vw, 1.2rem);
+  line-height: 1.55;
+  color: var(--caramel-dark);
+  text-wrap: pretty;
+}
+
+.dopisek {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65em;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(184, 142, 82, 0.12);
+  border: 1px solid var(--card-line);
+  font-family: var(--font-serif-stack);
+  font-style: italic;
+  font-size: 1.02rem;
+  line-height: 1.45;
+  color: var(--chocolate);
+}
+
+.klepsydra {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  margin-top: 0.1em;
+  fill: none;
+  stroke: var(--copper-deep);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.przyciski {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+/* Telefon: okno wysuwa się od dołu, zdjęcie jako szeroki pasek nad tekstem */
+@media (max-width: 640px) {
+  .okno {
+    width: 100%;
+    max-height: calc(100dvh - 24px);
+    margin: auto 0 0;
+    border-bottom: 0;
+    border-radius: 24px 24px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .okno[open] {
+    animation-name: okno-wejscie-dol;
+  }
+  .okno[data-zamyka] {
+    animation-name: okno-wyjscie-dol;
+  }
+
+  .uklad {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 12px 12px 20px;
+  }
+
+  .foto > * {
+    aspect-ratio: 16 / 10 !important;
+    max-height: 30dvh;
+  }
+  .foto img {
+    object-position: 50% 62%;
+  }
+
+  .zamknij {
+    top: 22px;
+    right: 22px;
+  }
+
+  .tresc {
+    gap: 12px;
+    padding: 20px 10px 0;
+  }
+
+  .przyciski > * {
+    flex: 1 1 100%;
+  }
+}
+
+@keyframes okno-wejscie-dol {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes okno-wyjscie-dol {
+  to {
+    transform: translateY(100%);
+  }
+}

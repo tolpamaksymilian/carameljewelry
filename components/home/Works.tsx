@@ -8,6 +8,7 @@ import { Lightbox } from "@/components/site/Lightbox";
 import { Foto } from "@/components/site/Foto";
 import ui from "@/components/site/ui.module.css";
 import { t } from "@/lib/teksty";
+import { nbsp } from "@/lib/typografia";
 import { etykietaTypu, filtryZPracami, liczbaZdjec, pasujeDoFiltra, type FiltrPrac, type Praca } from "@/lib/prace-typy";
 import styles from "./Works.module.css";
 
@@ -127,7 +128,7 @@ export function Works({ prace }: { prace: Praca[] }) {
               </div>
               <div className={styles.body}>
                 <h3 className={styles.name}>{p.nazwa}</h3>
-                <p className={styles.desc}>{p.opis}</p>
+                <p className={styles.desc}>{nbsp(p.opis)}</p>
                 <Link href="/kontakt" className={styles.ask}>
                   Zapytaj o dostępność <ArrowUpRightIcon />
                 </Link>

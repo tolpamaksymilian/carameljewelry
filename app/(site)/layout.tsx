@@ -4,6 +4,7 @@ import { RevealOnScroll } from "@/components/site/RevealOnScroll";
 import { SiteEnhancements } from "@/components/site/SiteEnhancements";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
+import { Swieta } from "@/components/site/Swieta";
 import { organizacjaLd, witrynaLd } from "@/lib/seo";
 import { OG_IMAGE, SITE_NAME, SITE_PUBLIC, SITE_URL } from "@/lib/site";
 import "./site.css";
@@ -45,6 +46,7 @@ export default function SiteLayout({ children }: Readonly<{ children: React.Reac
       </main>
       <SiteFooter />
       <SiteEnhancements />
+      <Swieta />
       <RevealOnScroll />
       <JsonLd data={[organizacjaLd(), witrynaLd()]} />
     </div>
