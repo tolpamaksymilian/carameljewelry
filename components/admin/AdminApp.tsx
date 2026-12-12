@@ -7,6 +7,7 @@ import styles from "./Admin.module.css";
 import { Kamienie } from "./Kamienie";
 import { Prace } from "./Prace";
 import { Publikacja } from "./Publikacja";
+import { Statystyki } from "./Statystyki";
 import { Teksty } from "./Teksty";
 import { PanelContext } from "./wspolne";
 
@@ -145,11 +146,12 @@ function Login() {
   );
 }
 
-type Zakladka = "prace" | "kamienie" | "teksty";
+type Zakladka = "prace" | "kamienie" | "teksty" | "statystyki";
 const ZAKLADKI: { id: Zakladka; nazwa: string }[] = [
   { id: "prace", nazwa: "Prace" },
   { id: "kamienie", nazwa: "Kamienie" },
   { id: "teksty", nazwa: "Teksty" },
+  { id: "statystyki", nazwa: "Statystyki" },
 ];
 
 /** Po zalogowaniu: sprawdzenie uprawnień, zakładki, komunikaty i pasek „Zapisz stronę”. */
@@ -220,6 +222,7 @@ function Panel({ userId, email }: { userId: string; email: string }) {
               {zakladka === "prace" && <Prace />}
               {zakladka === "kamienie" && <Kamienie />}
               {zakladka === "teksty" && <Teksty />}
+              {zakladka === "statystyki" && <Statystyki />}
             </main>
           </>
         )}

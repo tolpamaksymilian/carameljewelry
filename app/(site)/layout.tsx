@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { JsonLd } from "@/components/site/JsonLd";
+import { Licznik } from "@/components/site/Licznik";
 import { RevealOnScroll } from "@/components/site/RevealOnScroll";
 import { SiteEnhancements } from "@/components/site/SiteEnhancements";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -47,6 +48,7 @@ export default function SiteLayout({ children }: Readonly<{ children: React.Reac
       <SiteFooter />
       <SiteEnhancements />
       <Swieta />
+      <Licznik />
       <RevealOnScroll />
       <JsonLd data={[organizacjaLd(), witrynaLd()]} />
     </div>
