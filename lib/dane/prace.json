@@ -68,8 +68,8 @@
   "slug": "rozowy-komplet",
   "nazwa": "Różowy komplet",
   "typ": "zestaw",
-  "opis": "Różowe kamienie, perły i cętkowane koraliki - naszyjnik z bransoletką do kompletu.",
-  "alt": "Różowy naszyjnik z perłami w czerwonym pudełku Caramel i bransoletka do kompletu obok",
+  "opis": "Jaspis dalmatyński, różowy opal, kwarc i perła - naszyjnik z bransoletką do kompletu.",
+  "alt": "Naszyjnik z jaspisu dalmatyńskiego, różowego opalu, kwarcu i pereł w czerwonym pudełku Caramel i bransoletka do kompletu obok",
   "naGlownej": true,
   "kolejnoscGlowna": 2,
   "wyrozniona": false,
@@ -272,70 +272,6 @@
   ]
  },
  {
-  "slug": "zloto-i-fiolet",
-  "nazwa": "Złoto i fiolet",
-  "typ": "naszyjnik",
-  "opis": "Złote i perłowe koraliki z fioletowymi kamieniami - ciepło i elegancko.",
-  "alt": "Naszyjnik ze złotych i perłowych koralików z fioletowymi kamieniami na świątecznych pudełkach",
-  "naGlownej": true,
-  "kolejnoscGlowna": 4,
-  "wyrozniona": false,
-  "zdjecia": [
-   {
-    "baza": "/zdjecia/p/zloto-i-fiolet/01",
-    "alt": null,
-    "pozycja": null,
-    "w": 1200,
-    "h": 1600,
-    "warianty": [
-     {
-      "dluzszy": 480,
-      "w": 360
-     },
-     {
-      "dluzszy": 800,
-      "w": 600
-     },
-     {
-      "dluzszy": 1200,
-      "w": 900
-     },
-     {
-      "dluzszy": 1600,
-      "w": 1200
-     }
-    ],
-    "blur": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAABQAgCdASoMABAAA4BaJagCdEf/gegvXVtsxYAA/vENr4nzpM6WrEXOY5pKQvF9YyheVeBmrlRYIdevI2d64njagChPFghDvONPEx6PjCojohL8y1BSp8qAAAA="
-   },
-   {
-    "baza": "/zdjecia/p/zloto-i-fiolet/02",
-    "alt": null,
-    "pozycja": null,
-    "w": 1200,
-    "h": 1600,
-    "warianty": [
-     {
-      "dluzszy": 480,
-      "w": 360
-     },
-     {
-      "dluzszy": 800,
-      "w": 600
-     },
-     {
-      "dluzszy": 1200,
-      "w": 900
-     },
-     {
-      "dluzszy": 1600,
-      "w": 1200
-     }
-    ],
-    "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAwAgCdASoMABAAA4BaJagCdAEQ/jd6L8ycAAD+8Q03P1TBRgQa5ExCzR8POKRaJJWnVyqvM5KEI8JCski65wEiwr4/78NG2FoBEXazimAAAA=="
-   }
-  ]
- },
- {
   "slug": "bransoletka-zloto-i-fiolet",
   "nazwa": "Fiolet w złocie",
   "typ": "bransoletka",
@@ -396,44 +332,6 @@
      }
     ],
     "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQAgCdASoMABAAA4BaJbACdAEO78nBQbXAAP7xfjVz7aDD79QD/ObKrgnWlwqKMf8pzexpfnAHiOY+j4gPwjtfdbyomjT0sbsQpRO34nOQQjnnmN9thQAA"
-   }
-  ]
- },
- {
-  "slug": "fioletowe-kamyki",
-  "nazwa": "Fioletowe kamyki",
-  "typ": "bransoletka",
-  "opis": "Złote koraliki i fioletowe kamienie - bransoletka zapakowana na prezent.",
-  "alt": "Bransoletka ze złotych koralików i fioletowych kamieni w czerwonym pudełku Caramel",
-  "naGlownej": false,
-  "kolejnoscGlowna": 0,
-  "wyrozniona": false,
-  "zdjecia": [
-   {
-    "baza": "/zdjecia/p/fioletowe-kamyki/01",
-    "alt": null,
-    "pozycja": null,
-    "w": 1200,
-    "h": 1600,
-    "warianty": [
-     {
-      "dluzszy": 480,
-      "w": 360
-     },
-     {
-      "dluzszy": 800,
-      "w": 600
-     },
-     {
-      "dluzszy": 1200,
-      "w": 900
-     },
-     {
-      "dluzszy": 1600,
-      "w": 1200
-     }
-    ],
-    "blur": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAwAgCdASoMABAAA4BaJbACdAYuHvQkE9ySXAD+zyREbQK0hRHLuKiMX2sOAR29wP1X/gv+jNZGSz+AsIMp3kVHxHlVdlCrfRcy0l0O9CvPffC9P6IpYZoutINhT4+AXAAAAA=="
    }
   ]
  },
