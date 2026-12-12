@@ -3,8 +3,9 @@ import { PRACE } from "@/lib/prace";
 import { rich, surowy, t } from "@/lib/teksty";
 import { SwietaOkno } from "./SwietaOkno";
 
-/** Praca, której pierwsze zdjęcie stoi w oknie (czerwone, świąteczne pudełko). */
-const PRACA_W_OKNIE = "trzy-naszyjniki";
+/** Zdjęcie w oknie: różowy komplet w czerwonym pudełku (2. zdjęcie tej pracy). */
+const PRACA_W_OKNIE = "rozowy-komplet";
+const ZDJECIE_W_OKNIE = 1;
 
 /**
  * Świąteczny komunikat przy wejściu na stronę: zamówienia na prezent, im wcześniej, tym lepiej.
@@ -20,7 +21,7 @@ export function Swieta() {
   return (
     <SwietaOkno
       doDnia={doDnia}
-      zdjecie={<Foto zdjecie={praca.okladka} ratio="3 / 4" sizes="(max-width: 640px) 100vw, 320px" />}
+      zdjecie={<Foto zdjecie={praca.zdjecia[ZDJECIE_W_OKNIE] ?? praca.okladka} ratio="3 / 4" sizes="(max-width: 640px) 100vw, 320px" />}
       nadtytul={t("swieta.nadtytul")}
       tytul={rich("swieta.tytul")}
       tekst={t("swieta.tekst")}
