@@ -209,9 +209,9 @@ async function hero() {
     await sharp(mobile).resize({ width: w }).webp({ quality: HERO_QUALITY }).toFile(path.join(dir, `hero-czern-i-perla-mobile-${w}.webp`));
   }
 
-  // rozmyte podglądy wszystkich slajdów hero (także wcześniejszych hero-1..4)
+  // rozmyte podglądy wszystkich slajdów hero (także wcześniejszych hero-1..4 i hero-rozowy-komplet ze scripts/hero-rozowy-komplet.mjs)
   const out = {};
-  for (const name of ["hero-czern-i-perla", "hero-1", "hero-2", "hero-3", "hero-4"]) {
+  for (const name of ["hero-rozowy-komplet", "hero-czern-i-perla", "hero-1", "hero-2", "hero-3", "hero-4"]) {
     const wideFile = path.join(dir, `${name}-1440.webp`);
     const mobileFile = path.join(dir, `${name}-mobile.webp`);
     if (!fs.existsSync(wideFile) || !fs.existsSync(mobileFile)) continue;

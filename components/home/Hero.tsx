@@ -32,6 +32,21 @@ type Slide = {
  * Slajdy tła hero. Każde zdjęcie ma 3 wersje w public/zdjecia/hero:
  * -2400 i -1440 (poziome, 16:10) oraz -mobile (pionowy kadr wycięty wokół biżuterii).
  */
+/** Różowy komplet w świątecznym pudełku (kadry: scripts/hero-rozowy-komplet.mjs). */
+const ROZOWY_KOMPLET: Slide = {
+  file: "hero-rozowy-komplet",
+  mobileWidths: [520, 680],
+  alt: "Naszyjnik z jaspisu dalmatyńskiego, różowego opalu, kwarcu i pereł w czerwonym pudełku Caramel w gwiazdki, obok bransoletka do kompletu na białym pudełku z reniferami",
+  position: "100% 50%",
+  mobilePosition: "50% 100%",
+  eyebrow: "Różowy komplet",
+  title: (
+    <>
+      Komplet, który <em>ucieszy pod choinką</em>
+    </>
+  ),
+};
+
 const CZERN_I_PERLA: Slide = {
   file: "hero-czern-i-perla",
   mobileWidths: [520, 680],
@@ -83,14 +98,15 @@ const SLIDES_BEZ_PIERWSZEGO: Slide[] = [
   },
 ];
 
-/**
- * Pierwszy slajd hero. Żeby zacząć od Poziomki, ustaw "poziomka"
- * (slajd hero-1 z naszyjnikiem Poziomka przejdzie na początek).
- */
-const PIERWSZY_SLAJD: "czern-i-perla" | "poziomka" = "czern-i-perla";
+const WSZYSTKIE: Slide[] = [ROZOWY_KOMPLET, CZERN_I_PERLA, ...SLIDES_BEZ_PIERWSZEGO];
 
-const KOLEJNOSC: Slide[] =
-  PIERWSZY_SLAJD === "czern-i-perla" ? [CZERN_I_PERLA, ...SLIDES_BEZ_PIERWSZEGO] : [...SLIDES_BEZ_PIERWSZEGO, CZERN_I_PERLA];
+/**
+ * Pierwszy slajd hero (nazwa pliku): "hero-rozowy-komplet", "hero-czern-i-perla"
+ * albo np. "hero-1" (Poziomka). Wybrany slajd przechodzi na początek, reszta zostaje w tej samej kolejności.
+ */
+const PIERWSZY_SLAJD = "hero-rozowy-komplet";
+
+const KOLEJNOSC: Slide[] = [...WSZYSTKIE.filter((s) => s.file === PIERWSZY_SLAJD), ...WSZYSTKIE.filter((s) => s.file !== PIERWSZY_SLAJD)];
 
 /** Pierwszy slajd zawsze niesie główne hasło marki. */
 const SLIDES: Slide[] = KOLEJNOSC.map((s, i) =>

@@ -1601,6 +1601,10 @@ export const ZDJECIA: Record<string, ZdjecieGen[]> = {
 
 /** Rozmyte podglądy slajdów hero: [poziomy, pionowy na telefon]. */
 export const HERO_BLUR: Record<string, { wide: string; mobile: string }> = {
+  "hero-rozowy-komplet": {
+    "wide": "data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAADQAQCdASoQAAoAAwBSJaACdAELgpcwYAD6X+DYp2woVhNX6+yR07UtWb9XSFa0AAA=",
+    "mobile": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAADwAQCdASoIABAAAwBSJaACdAEOZk33UQAA/QzSVdjo37qdd69aWzmWaxF3pcet+st5DYAA"
+  },
   "hero-czern-i-perla": {
     "wide": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADQAQCdASoQAAoAAwBSJbACdAEf/kwJyAD+uoDh6EchWIsjfHiT6B4qu46AgP0NEVzfmsFx/cHUaWvq6DoAAA==",
     "mobile": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADQAQCdASoIABAAAwBSJbACdADze8ZLUAD+zuf4usPkU2gY5QMtavgmBfyobMTvQjufrxlrX57au1gA"
