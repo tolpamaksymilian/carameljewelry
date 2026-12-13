@@ -1,5 +1,5 @@
-import { KAMIENIE_KREATORA, KRYSZTAL } from "@/config/kreator-kamienie";
-import { ksztalt, TYPY, type Ksztalt, type Metal, type Miejsce, type Projekt, type Typ } from "@/lib/kreator";
+import { KAMIENIE_KREATORA, KAMIEN_MM, KAMYCZEK_MM, KAMYCZKI, ZAWIESZKI } from "@/config/kreator-kamienie";
+import { ksztalt, type Koralik, type Ksztalt, type Metal, type MiejsceZawieszki, type Projekt, type Typ } from "@/lib/kreator";
 
 /**
  * Scena 3D podglądu: kartka papieru, a na niej biżuteria w prawdziwej skali (świat w milimetrach).
@@ -9,14 +9,18 @@ import { ksztalt, TYPY, type Ksztalt, type Metal, type Miejsce, type Projekt, ty
  * perspektywa, kolejność rysowania, cień na kartce i cieniowanie bryły.
  */
 
-const KAMIEN = Object.fromEntries([...KAMIENIE_KREATORA, KRYSZTAL].map((k) => [k.slug, k]));
+const KAMIEN = Object.fromEntries(KAMIENIE_KREATORA.map((k) => [k.slug, k]));
+const ZAWIESZKA = Object.fromEntries(ZAWIESZKI.map((z) => [z.slug, z]));
+/** Zdjęcia kamieni i kamyczków są w jednej mapie, więc kamyczki mają przedrostek. */
+const DROBNY = "drobny-";
 
 /** Koralik wypełnia 96% kwadratu zdjęcia (scripts/przygotuj-kamienie.mjs). */
 const WYPELNIENIE = 0.96;
 
-const KARTKA: Record<Typ, { w: number; h: number; obrot: number }> = {
-  naszyjnik: { w: 178, h: 198, obrot: -1.8 },
-  bransoletka: { w: 86, h: 95, obrot: 2.2 },
+/** Kartka w mm; dol - o ile jest przesunięta w dół, żeby zmieściły się na niej zawieszki. */
+const KARTKA: Record<Typ, { w: number; h: number; obrot: number; dol: number }> = {
+  naszyjnik: { w: 184, h: 226, obrot: -1.8, dol: 12 },
+  bransoletka: { w: 98, h: 112, obrot: 2.2, dol: 6 },
 };
 
 /** Ile milimetrów szerokości widać w zbliżeniu. */
@@ -40,8 +44,9 @@ const USTAWIENIE: Record<Widok, { obrot: number; pochylenie: number }> = {
 };
 const MAX_POCHYLENIE = 74 * STOPIEN;
 
-type Kamera = { obrot: number; pochylenie: number; zoom: number; promien: number };
-type Dane = { projekt: Pick<Projekt, "typ" | "dlugosc" | "rozmiar" | "metal">; koraliki: string[] };
+/** promien i srodek: koło w świecie (mm), które ma się zmieścić w kadrze; wokół jego środka obraca się kamera */
+type Kamera = { obrot: number; pochylenie: number; zoom: number; promien: number; srodek: number };
+type Dane = { projekt: Projekt; koraliki: Koralik[] };
 type Punkt = { x: number; y: number; k: number; z: number };
 
 const ogranicz = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
@@ -49,25 +54,101 @@ const gladko = (a: number, b: number, v: number) => {
   const t = ogranicz((v - a) / (b - a), 0, 1);
   return t * t * (3 - 2 * t);
 };
-const promien = (m: Miejsce[]) => Math.max(...m.map(({ x, y }) => Math.hypot(x, y)));
 
-function plotno(bok: number) {
+/** Najmniejsze koło na osi naszyjnika, w którym mieszczą się koraliki i zawieszki. */
+function kadr({ miejsca, zawieszki }: Ksztalt) {
+  const punkty = [
+    ...miejsca.map(({ x, y }) => [x, y]),
+    ...zawieszki.map(({ slug, x, y, dx, dy }) => [x + dx * ZAWIESZKA[slug].mm, y + dy * ZAWIESZKA[slug].mm]),
+  ];
+  const ys = punkty.map(([, y]) => y);
+  const srodek = (Math.min(...ys) + Math.max(...ys)) / 2;
+  return { srodek, promien: Math.max(...punkty.map(([x, y]) => Math.hypot(x, y - srodek))) + KAMIEN_MM / 2 };
+}
+
+function plotno(w: number, h = w) {
   const c = document.createElement("canvas");
-  c.width = c.height = bok;
+  c.width = w;
+  c.height = h;
   return c;
 }
 
 /** Zdjęcie w kilku rozmiarach: pomniejszane po połowie, więc małe koraliki są gładkie w każdej przeglądarce. */
-function pomniejszenia(img: HTMLImageElement): HTMLCanvasElement[] {
+function pomniejszenia(img: HTMLImageElement | HTMLCanvasElement): HTMLCanvasElement[] {
   const wynik: HTMLCanvasElement[] = [];
+  const [w0, h0] = img instanceof HTMLImageElement ? [img.naturalWidth, img.naturalHeight] : [img.width, img.height];
   let zrodlo: CanvasImageSource = img;
-  for (let bok = img.naturalWidth; bok >= 24; bok /= 2) {
-    const c = plotno(bok);
-    c.getContext("2d")?.drawImage(zrodlo, 0, 0, bok, bok);
+  for (let d = 1; Math.min(w0, h0) / d >= 20; d *= 2) {
+    const c = plotno(Math.round(w0 / d), Math.round(h0 / d));
+    c.getContext("2d")?.drawImage(zrodlo, 0, 0, c.width, c.height);
     wynik.push(c);
     zrodlo = c;
   }
   return wynik;
+}
+
+/** Najmniejsza wersja, która wystarcza na tyle pikseli ekranu. */
+const dobierz = (wersje: HTMLCanvasElement[], szerokosc: number) =>
+  [...wersje].reverse().find((c) => c.width >= szerokosc * 0.9) ?? wersje[0];
+
+/** Drobny szklany albo metalowy kamyczek, narysowany z samego koloru. Światło z lewej góry. */
+function kamyczek(kolor: string, metal = false): HTMLCanvasElement {
+  const N = 96;
+  const c = plotno(N);
+  const g = c.getContext("2d");
+  if (!g) return c;
+  const R = (N / 2) * WYPELNIENIE;
+  g.translate(N / 2, N / 2);
+  g.beginPath();
+  g.arc(0, 0, R, 0, 2 * Math.PI);
+  g.clip();
+  g.fillStyle = kolor;
+  g.fillRect(-N, -N, 2 * N, 2 * N);
+  const plama = (x: number, y: number, r: number, kroki: [number, string][]) => {
+    const f = g.createRadialGradient(x * R, y * R, 0, x * R, y * R, r * R);
+    kroki.forEach(([gdzie, barwa]) => f.addColorStop(gdzie, barwa));
+    g.fillStyle = f;
+    g.fillRect(-N, -N, 2 * N, 2 * N);
+  };
+  const cien = metal ? 0.62 : 0.5;
+  plama(-0.28, -0.34, 1.5, [
+    [0, "rgba(255,255,255,0.3)"],
+    [0.4, "rgba(255,255,255,0)"],
+    [0.62, "rgba(20,10,4,0.08)"],
+    [1, `rgba(20,10,4,${cien})`],
+  ]);
+  if (metal)
+    plama(0.12, 0.2, 0.8, [
+      [0, "rgba(40,20,4,0.38)"],
+      [0.5, "rgba(40,20,4,0.2)"],
+      [1, "rgba(40,20,4,0)"],
+    ]);
+  // światło odbite od kartki i połysk
+  plama(0.3, 0.72, 0.6, [
+    [0, `rgba(255,240,215,${metal ? 0.75 : 0.28})`],
+    [1, "rgba(255,240,215,0)"],
+  ]);
+  plama(-0.34, -0.42, metal ? 0.42 : 0.34, [
+    [0, "rgba(255,255,255,0.95)"],
+    [0.35, "rgba(255,255,255,0.7)"],
+    [1, "rgba(255,255,255,0)"],
+  ]);
+  return c;
+}
+
+/** Rozmyta sylwetka zawieszki - jej cień na kartce. Rozmycie przez pomniejszenie, bo działa w każdej przeglądarce. */
+function sylwetka(img: HTMLCanvasElement): HTMLCanvasElement {
+  const h = 40;
+  const w = Math.round((h * img.width) / img.height);
+  const c = plotno(w + 8, h + 8);
+  const g = c.getContext("2d");
+  if (!g) return c;
+  g.imageSmoothingQuality = "high";
+  g.drawImage(img, 4, 4, w, h);
+  g.globalCompositeOperation = "source-in";
+  g.fillStyle = "rgb(50,26,12)";
+  g.fillRect(0, 0, c.width, c.height);
+  return c;
 }
 
 function gradient(kroki: [number, string][], cx = 0.5, cy = 0.5, r = 0.5) {
@@ -136,8 +217,10 @@ export class Scena {
   private dol = 0;
   private dane: Dane | null = null;
   private ksztalt: Ksztalt | null = null;
-  private zmiany: ({ z: string; od: number } | undefined)[] = [];
+  /** koraliki i zawieszki, które właśnie się pojawiły (klucz → kiedy) */
+  private nowe = new Map<string, number>();
   private zdjecia = new Map<string, HTMLCanvasElement[]>();
+  private cienieZawieszek = new Map<string, HTMLCanvasElement>();
   private cien = gradient([
     [0.3, "rgba(50,26,12,0.5)"],
     [0.68, "rgba(50,26,12,0.2)"],
@@ -158,8 +241,8 @@ export class Scena {
   private mini = false;
   /** kamera pochylona myszą - zmiana okna ma tego nie cofać */
   private recznie = false;
-  private teraz: Kamera = { obrot: -80 * STOPIEN, pochylenie: 12 * STOPIEN, zoom: 0.8, promien: 88 };
-  private cel: Kamera = { ...USTAWIENIE.skos, zoom: 1, promien: 88 };
+  private teraz: Kamera = { obrot: -80 * STOPIEN, pochylenie: 12 * STOPIEN, zoom: 0.8, promien: 88, srodek: 0 };
+  private cel: Kamera = { ...USTAWIENIE.skos, zoom: 1, promien: 88, srodek: 0 };
   private ped = 0;
   private klatka = 0;
   private poprzednio = 0;
@@ -174,23 +257,32 @@ export class Scena {
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("brak canvas 2d");
     this.ctx = ctx;
-    for (const { slug, zdjecie } of Object.values(KAMIEN)) {
-      const img = new Image();
-      img.src = zdjecie;
-      img
-        .decode()
-        .then(() => {
-          if (!this.zyje) return;
-          this.zdjecia.set(slug, pomniejszenia(img));
-          this.odswiez();
-        })
-        .catch(() => undefined); // bez zdjęcia zostaje kolor kamienia
+    for (const { slug, zdjecie } of KAMIENIE_KREATORA) this.wczytaj(slug, zdjecie);
+    for (const { slug, kolor, metal, zdjecie } of KAMYCZKI) {
+      this.zdjecia.set(DROBNY + slug, pomniejszenia(kamyczek(kolor, metal)));
+      if (zdjecie) this.wczytaj(DROBNY + slug, zdjecie);
     }
+    for (const { slug, zdjecie } of ZAWIESZKI) this.wczytaj(slug, zdjecie);
     fakturaPapieru().toBlob((blob) => {
       if (!blob || !this.zyje) return;
       this.papier = { url: URL.createObjectURL(blob), ppm: 0 };
       kartka.style.backgroundImage = `linear-gradient(135deg, rgba(255,255,255,0.35), rgba(226,200,166,0.22)), url(${this.papier.url})`;
     });
+  }
+
+  private wczytaj(klucz: string, adres: string) {
+    const img = new Image();
+    img.src = adres;
+    img
+      .decode()
+      .then(() => {
+        if (!this.zyje) return;
+        const wersje = pomniejszenia(img);
+        this.zdjecia.set(klucz, wersje);
+        if (ZAWIESZKA[klucz]) this.cienieZawieszek.set(klucz, sylwetka(wersje[Math.min(2, wersje.length - 1)]));
+        this.odswiez();
+      })
+      .catch(() => undefined); // bez zdjęcia zostaje kolor kamienia
   }
 
   zniszcz() {
@@ -216,38 +308,53 @@ export class Scena {
   }
 
   ustawDane(dane: Dane) {
-    const { typ, dlugosc, rozmiar } = dane.projekt;
-    const stare = this.dane;
-    this.dane = dane;
+    const stare = this.dane && this.ksztalt ? { dane: this.dane, ksztalt: this.ksztalt } : null;
+    const nowy = ksztalt(dane.projekt, dane.koraliki);
     const t = performance.now();
-    if (!stare || stare.projekt.typ !== typ || stare.projekt.dlugosc !== dlugosc || stare.projekt.rozmiar !== rozmiar) {
-      this.ksztalt = ksztalt({ typ, dlugosc, rozmiar });
-      this.zmiany = [];
-      // kadr w połowie drogi do najdłuższej wersji: dłuższy naszyjnik wygląda na dłuższy, a krótki nie ginie
-      const najdluzszy = promien(ksztalt({ typ, dlugosc: Math.max(...TYPY[typ].dlugosci), rozmiar }).miejsca);
-      this.cel.promien = (promien(this.ksztalt.miejsca) + najdluzszy) / 2 + rozmiar / 2;
-      if (stare?.projekt.typ !== typ) {
-        this.teraz.promien = this.cel.promien;
-        if (stare) this.teraz.zoom *= 0.86;
-      }
-      if (this.widok === "zblizenie") this.cel.zoom = this.zoomZblizenia();
-    } else {
-      dane.koraliki.forEach((slug, i) => {
-        const byl = stare.koraliki[i];
-        if (byl !== slug) this.zmiany[i] = { z: byl, od: t };
+    const { typ, dlugosc } = dane.projekt;
+    this.nowe.clear();
+    if (stare && stare.dane.projekt.typ === typ && stare.dane.projekt.dlugosc === dlugosc) {
+      // zostaje bez animacji to, co ma w pobliżu taki sam koralik jak poprzednio
+      const bylo = stare.dane.koraliki.map((k, i) => ({ ...k, ...stare.ksztalt.miejsca[i] }));
+      dane.koraliki.forEach((k, i) => {
+        const { x, y } = nowy.miejsca[i];
+        const blisko = k.drobny ? 3.2 : 1.6;
+        if (!bylo.some((b) => b.drobny === k.drobny && b.slug === k.slug && Math.hypot(b.x - x, b.y - y) < blisko))
+          this.nowe.set(`k${i}`, t);
+      });
+      nowy.zawieszki.forEach((z, i) => {
+        if (!stare.ksztalt.zawieszki.some((b) => b.slug === z.slug && Math.hypot(b.x - z.x, b.y - z.y) < 3)) this.nowe.set(`z${i}`, t);
       });
     }
+    this.dane = dane;
+    this.ksztalt = nowy;
+    Object.assign(this.cel, kadr(nowy));
+    if (stare?.dane.projekt.typ !== typ) {
+      Object.assign(this.teraz, { promien: this.cel.promien, srodek: this.cel.srodek });
+      if (stare) this.teraz.zoom *= 0.86;
+    }
+    if (this.widok === "zblizenie") {
+      this.cel.zoom = this.zoomZblizenia();
+      const wisi = (k?: Ksztalt) => k?.zawieszki.map((z) => `${z.slug}${Math.round(z.kat)}`).join();
+      if (wisi(stare?.ksztalt) !== wisi(nowy)) this.cel.obrot = this.najblizszyObrot("zblizenie");
+    }
     this.odswiez();
+  }
+
+  /** Obrót dla widoku, osiągany najkrótszą drogą. W zbliżeniu na wprost jest zawieszka najbliżej środka. */
+  private najblizszyObrot(widok: Widok) {
+    let { obrot } = USTAWIENIE[widok];
+    const zawieszki = this.ksztalt?.zawieszki ?? [];
+    if (widok === "zblizenie" && zawieszki.length)
+      obrot = -zawieszki.reduce((a, b) => (Math.abs(b.kat) < Math.abs(a.kat) ? b : a)).kat * STOPIEN;
+    return obrot + Math.round((this.teraz.obrot - obrot) / (2 * Math.PI)) * 2 * Math.PI;
   }
 
   ustawWidok(widok: Widok) {
     this.widok = widok;
     this.recznie = false;
     this.ped = 0;
-    const { obrot } = USTAWIENIE[widok];
-    // najkrótszą drogą, bez odkręcania pełnych obrotów
-    const pelne = Math.round((this.teraz.obrot - obrot) / (2 * Math.PI)) * 2 * Math.PI;
-    Object.assign(this.cel, { obrot: obrot + pelne, pochylenie: this.pochylenie(widok), zoom: widok === "zblizenie" ? this.zoomZblizenia() : 1 });
+    Object.assign(this.cel, { obrot: this.najblizszyObrot(widok), pochylenie: this.pochylenie(widok), zoom: widok === "zblizenie" ? this.zoomZblizenia() : 1 });
     this.odswiez();
   }
 
@@ -301,14 +408,18 @@ export class Scena {
   private zoomZblizenia() {
     if (!this.dane || !this.w) return 2.4;
     const { s } = this.uklad({ ...this.cel, ...USTAWIENIE.zblizenie, zoom: 1 });
-    return Math.max(1.5, this.w / ZBLIZENIE_MM[this.dane.projekt.typ] / s);
+    // najdłuższa zawieszka ma się zmieścić między nicią a przyciskami
+    const najdluzsza = Math.max(0, ...(this.ksztalt?.zawieszki ?? []).map((z) => ZAWIESZKA[z.slug].mm));
+    const naZawieszke = najdluzsza ? ((this.h - this.dol) * 0.56) / (najdluzsza * 0.9) : Infinity;
+    return Math.max(1.5, Math.min(this.w / ZBLIZENIE_MM[this.dane.projekt.typ], naZawieszke) / s);
   }
 
   /** Skala (px/mm), punkt na ekranie odpowiadający środkowi kartki i rzut punktu ze świata na ekran. */
   private uklad(kam: Kamera) {
     const D = kam.promien * 5;
     const [ca, sa, ct, st] = [Math.cos(kam.obrot), Math.sin(kam.obrot), Math.cos(kam.pochylenie), Math.sin(kam.pochylenie)];
-    const surowy = (x: number, y: number, z: number): Punkt => {
+    const surowy = (x: number, y0: number, z: number): Punkt => {
+      const y = y0 - kam.srodek;
       const x1 = x * ca - y * sa;
       const y1 = x * sa + y * ca;
       const gl = y1 * st + z * ct;
@@ -329,7 +440,7 @@ export class Scena {
     // w zbliżeniu kamera patrzy na koraliki z przodu, a obracanie przesuwa kolejne pod obiektyw
     const f = gladko(1, 1.7, kam.zoom);
     if (f > 0 && this.ksztalt) {
-      const r = (this.dane?.projekt.rozmiar ?? 6) / 2;
+      const r = KAMIEN_MM / 2;
       const rzuty = this.ksztalt.miejsca.map((m) => surowy(m.x, m.y, r));
       const najblizej = Math.max(...rzuty.map((p) => p.z));
       let [waga, x, y] = [0, 0, 0];
@@ -339,8 +450,9 @@ export class Scena {
         x += p.x * g;
         y += p.y * g;
       }
-      // bransoletka niżej, bo w kadrze mieści się też jej tył; naszyjnik bliżej środka
-      const naWysokosci = margines + wys * (0.5 + (this.dane?.projekt.typ === "bransoletka" ? 0.28 : 0.1) * Math.sin(kam.pochylenie));
+      // bransoletka niżej, bo w kadrze mieści się też jej tył; z zawieszkami wyżej, żeby były widoczne w całości
+      const naDole = this.ksztalt.zawieszki.length ? -0.12 : this.dane?.projekt.typ === "bransoletka" ? 0.28 : 0.1;
+      const naWysokosci = margines + wys * (0.5 + naDole * Math.sin(kam.pochylenie));
       ox += (this.w / 2 - (x / waga) * s - ox) * f;
       oy += (naWysokosci - (y / waga) * s - oy) * f;
     }
@@ -348,7 +460,7 @@ export class Scena {
       const p = surowy(x, y, z);
       return { x: ox + p.x * s, y: oy + p.y * s, k: p.k * s, z: p.z };
     };
-    return { s, ox, oy, D, rzut, ca, sa, ct };
+    return { s, ox, oy, D, rzut, ca, sa, ct, srodek: kam.srodek };
   }
 
   // ---------- rysowanie ----------
@@ -372,9 +484,9 @@ export class Scena {
     }
     const ile = this.bezRuchu.matches ? 1 : 1 - Math.exp(-dt * 6);
     let ruch = this.ped !== 0;
-    for (const klucz of ["obrot", "pochylenie", "zoom", "promien"] as const) {
+    for (const klucz of ["obrot", "pochylenie", "zoom", "promien", "srodek"] as const) {
       const roznica = cel[klucz] - teraz[klucz];
-      if (Math.abs(roznica) < (klucz === "promien" ? 0.02 : 0.0006)) teraz[klucz] = cel[klucz];
+      if (Math.abs(roznica) < (klucz === "promien" || klucz === "srodek" ? 0.02 : 0.0006)) teraz[klucz] = cel[klucz];
       else {
         teraz[klucz] += roznica * ile;
         ruch = true;
@@ -387,12 +499,11 @@ export class Scena {
     }
   }
 
-  /** Jedna klatka. Zwraca true, gdy któryś koralik jest jeszcze w trakcie podmiany. */
+  /** Jedna klatka. Zwraca true, gdy coś jest jeszcze w trakcie pojawiania się. */
   private rysuj(t: number): boolean {
     const { ctx, dane, ksztalt: kszt, w, h } = this;
     if (!dane || !kszt || !w) return false;
-    const { rozmiar, metal, typ } = dane.projekt;
-    const r = rozmiar / 2;
+    const { metal, typ } = dane.projekt;
     const u = this.uklad(this.teraz);
 
     this.ustawKartke(u, typ);
@@ -402,58 +513,102 @@ export class Scena {
     ctx.lineJoin = ctx.lineCap = "round";
 
     const widac = (p: Punkt, zapas: number) => p.x > -zapas && p.x < w + zapas && p.y > -zapas && p.y < h + zapas;
+    // nić leży na wysokości środka kamienia, więc drobne kamyczki wiszą na niej między kamieniami
+    const osNici = KAMIEN_MM * 0.42;
 
     // cienie leżą na kartce, zawsze lekko w prawo i w stronę widza
+    const cienWPrawo = (x: number, y: number, dx: number, dy: number) =>
+      u.rzut(x + dx * u.ca + dy * u.sa, y - dx * u.sa + dy * u.ca, 0);
     const splaszcz = 0.12 + 0.88 * u.ct;
     kszt.miejsca.forEach((m, i) => {
-      const [dx, dy] = [r * 0.24, r * 0.42];
-      const p = u.rzut(m.x + dx * u.ca + dy * u.sa, m.y - dx * u.sa + dy * u.ca, 0);
+      const { drobny, slug } = dane.koraliki[i];
+      const r = (drobny ? KAMYCZEK_MM.srednica : KAMIEN_MM) / 2;
+      const p = cienWPrawo(m.x, m.y, r * 0.24 + (drobny ? 0.5 : 0), r * 0.42 + (drobny ? 0.7 : 0));
       const pr = r * 1.3 * p.k;
       if (!widac(p, pr)) return;
-      ctx.globalAlpha = dane.koraliki[i] === KRYSZTAL.slug ? 0.5 : 1;
+      ctx.globalAlpha = drobny && slug === "przezroczyste" ? 0.45 : drobny ? 0.8 : 1;
       ctx.drawImage(this.cien, p.x - pr, p.y - pr * splaszcz, 2 * pr, 2 * pr * splaszcz);
     });
+    for (const z of kszt.zawieszki) this.zawieszka(z, u, 1, true);
     ctx.globalAlpha = 1;
 
-    this.linia(kszt.nic.map((m) => u.rzut(m.x, m.y, r)), 0.5, "#a88a68");
+    this.linia(kszt.nic.map((m) => u.rzut(m.x, m.y, osNici)), 0.5, "#a88a68");
 
-    // koraliki od najdalszego; zapięcie wchodzi w kolejkę jak jeden z nich
-    const kolejka = kszt.miejsca.map((m, i) => ({ i, m, p: u.rzut(m.x, m.y, r) }));
-    const zap = kszt.zapiecie;
-    const yz = zap ? (zap.lewy.y + zap.prawy.y) / 2 : 0;
-    if (zap) kolejka.push({ i: -1, m: zap.lewy, p: u.rzut(0, yz, r) });
-    kolejka.sort((a, b) => a.p.z - b.p.z || a.i - b.i);
+    let trwa = false;
+    /** 0-1: jak daleko jest pojawianie się (1 = już stoi) */
+    const postep = (klucz: string) => {
+      const od = this.nowe.get(klucz);
+      if (od === undefined || this.bezRuchu.matches) return 1;
+      const e = ogranicz((t - od) / 340, 0, 1);
+      if (e < 1) trwa = true;
+      else this.nowe.delete(klucz);
+      return 1 - (1 - e) ** 3;
+    };
 
-    let podmiany = false;
-    for (const { i, m, p } of kolejka) {
-      if (i < 0) {
-        if (zap) this.zapiecie(u.rzut, zap.lewy.x, zap.prawy.x, yz, r, metal);
-        continue;
-      }
-      const pr = r * p.k;
-      if (!widac(p, pr)) continue;
-      // oś otworu (nić) po obrocie kamery
-      const kat = m.kat * STOPIEN + this.teraz.obrot;
-      const [tx, ty] = [Math.cos(kat), Math.sin(kat) * u.ct];
-      const osia = Math.atan2(ty, tx);
-      const skrot = Math.hypot(tx, ty);
-      const zmiana = this.zmiany[i];
-      const postep = zmiana && !this.bezRuchu.matches ? ogranicz((t - zmiana.od) / 320, 0, 1) : 1;
-      if (zmiana && postep < 1) {
-        podmiany = true;
-        this.koralik(zmiana.z, i, p, pr, osia, skrot, 1 - postep);
-        const e = 1 - (1 - postep) ** 3;
-        this.koralik(dane.koraliki[i], i, p, pr * (0.82 + 0.18 * e), osia, skrot, e);
-      } else {
-        if (zmiana) this.zmiany[i] = undefined;
-        this.koralik(dane.koraliki[i], i, p, pr, osia, skrot, 1);
-      }
+    // od najdalszego; zapięcie i zawieszki wchodzą w kolejkę jak koraliki
+    const kolejka: { z: number; rysuj: () => void }[] = kszt.miejsca.map((m, i) => {
+      const koralik = dane.koraliki[i];
+      const p = u.rzut(m.x, m.y, osNici);
+      return {
+        z: p.z,
+        rysuj: () => {
+          const pr = ((koralik.drobny ? KAMYCZEK_MM.srednica : KAMIEN_MM) / 2) * p.k;
+          const e = postep(`k${i}`);
+          if (!widac(p, pr)) return;
+          // oś otworu (nić) po obrocie kamery
+          const kat = m.kat * STOPIEN + this.teraz.obrot;
+          const [tx, ty] = [Math.cos(kat), Math.sin(kat) * u.ct];
+          this.koralik(koralik, i, p, pr * (0.7 + 0.3 * e), Math.atan2(ty, tx), Math.hypot(tx, ty), e);
+        },
+      };
+    });
+    const { lewy, prawy } = kszt.zapiecie;
+    const yz = (lewy.y + prawy.y) / 2;
+    kolejka.push({ z: u.rzut(0, yz, osNici).z, rysuj: () => this.zapiecie(u.rzut, lewy.x, prawy.x, yz, KAMIEN_MM / 2, metal) });
+    kszt.zawieszki.forEach((z, i) => {
+      const { mm } = ZAWIESZKA[z.slug];
+      const p = u.rzut(z.x + z.dx * mm * 0.3, z.y + z.dy * mm * 0.3, osNici);
+      kolejka.push({ z: p.z, rysuj: () => this.zawieszka(z, u, postep(`z${i}`), false) });
+    });
+    kolejka.sort((a, b) => a.z - b.z);
+    for (const { rysuj } of kolejka) rysuj();
+    return trwa;
+  }
+
+  /**
+   * Zawieszka leży na kartce, ale jest wypukła, więc na skos spłaszczam ją tylko częściowo -
+   * inaczej owoce wyglądałyby jak naklejki. Jej cień leży już zupełnie płasko.
+   */
+  private zawieszka(m: MiejsceZawieszki, u: ReturnType<Scena["uklad"]>, postep: number, cien: boolean) {
+    const { ctx } = this;
+    const { mm, proporcje, kolko } = ZAWIESZKA[m.slug];
+    const wersje = this.zdjecia.get(m.slug);
+    const sylwetka = this.cienieZawieszek.get(m.slug);
+    if (!wersje || !sylwetka) return;
+    const punkt = cien ? u.rzut(m.x + 1.1 * u.ca + 1.6 * u.sa, m.y - 1.1 * u.sa + 1.6 * u.ca, 0) : u.rzut(m.x, m.y, KAMIEN_MM * 0.42);
+    const { k } = u.rzut(m.x + m.dx * mm * 0.5, m.y + m.dy * mm * 0.5, 0);
+    const splaszcz = cien ? u.ct : Math.cos(this.teraz.pochylenie * 0.5);
+    // kierunek zwisania i prostopadły do niego, po obrocie kamery
+    const [vx, vy] = [m.dx * u.ca - m.dy * u.sa, m.dx * u.sa + m.dy * u.ca];
+    const [w, h] = [mm * proporcje, mm];
+    ctx.save();
+    ctx.transform(vy * k, -vx * splaszcz * k, vx * k, vy * splaszcz * k, punkt.x, punkt.y);
+    const skala = 0.75 + 0.25 * postep;
+    ctx.scale(skala, skala);
+    if (cien) {
+      ctx.globalAlpha = 0.34;
+      // sylwetka ma margines 4 px na rozmycie
+      const px = h / (sylwetka.height - 8);
+      ctx.drawImage(sylwetka, -kolko[0] * w - 4 * px, -kolko[1] * h - 4 * px, sylwetka.width * px, sylwetka.height * px);
+    } else {
+      ctx.globalAlpha = postep;
+      ctx.drawImage(dobierz(wersje, w * k * this.dpr), -kolko[0] * w, -kolko[1] * h, w, h);
     }
-    return podmiany;
+    ctx.restore();
   }
 
   private ustawKartke(u: ReturnType<Scena["uklad"]>, typ: Typ) {
-    const { w, h, obrot } = KARTKA[typ];
+    const { w, h, obrot, dol } = KARTKA[typ];
     // gęstość kartki w px na mm: ostra w zbliżeniu, a nie za duża dla pamięci telefonu
     const ppm = (typ === "naszyjnik" ? 1 : 2) * (this.dpr >= 2 ? 4.5 : 7);
     const styl = this.kartka.style;
@@ -469,21 +624,32 @@ export class Scena {
     const { obrot: a, pochylenie: p } = this.teraz;
     styl.transform =
       `translate(${u.ox}px, ${u.oy}px) perspective(${u.D * u.s}px) ` +
-      `rotateX(${p}rad) rotateZ(${a + obrot * STOPIEN}rad) scale(${u.s / ppm})`;
+      `rotateX(${p}rad) rotateZ(${a}rad) translateY(${(dol - u.srodek) * u.s}px) rotateZ(${obrot}deg) scale(${u.s / ppm})`;
   }
 
-  private koralik(slug: string, i: number, p: Punkt, pr: number, osia: number, skrot: number, krycie: number) {
+  private koralik({ slug, drobny }: Koralik, i: number, p: Punkt, pr: number, osia: number, skrot: number, krycie: number) {
     const { ctx } = this;
-    const kamien = KAMIEN[slug] ?? KRYSZTAL;
-    const wersje = this.zdjecia.get(kamien.slug);
+    const wersje = this.zdjecia.get(drobny ? DROBNY + slug : slug);
+    const bok = (2 * pr) / WYPELNIENIE;
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.globalAlpha = krycie;
+    if (drobny) {
+      // spłaszczony wzdłuż nici, jak prawdziwe drobne koraliki; połysk zostaje z lewej góry
+      if (wersje) {
+        ctx.rotate(osia);
+        ctx.scale(1 - 0.14 * skrot, 1);
+        if (slug !== "przezroczyste") ctx.rotate(-osia);
+        ctx.drawImage(dobierz(wersje, bok * this.dpr), -bok / 2, -bok / 2, bok, bok);
+      }
+      ctx.restore();
+      return;
+    }
+    const kamien = KAMIEN[slug];
     if (wersje) {
-      const bok = (2 * pr) / WYPELNIENIE;
-      const obraz = [...wersje].reverse().find((c) => c.width >= bok * this.dpr * 0.9) ?? wersje[0];
+      const obraz = dobierz(wersje, bok * this.dpr);
       // Zdjęcia mają światło z prawej, więc z dwóch możliwych ułożeń biorę to, w którym pada z góry.
-      // Przy obracaniu jedno przechodzi płynnie w drugie. Co drugi-trzeci koralik jest lustrzany,
+      // Przy obracaniu jedno przechodzi płynnie w drugie. Co drugi-trzeci kamień jest lustrzany,
       // żeby takie same zdjęcia nie wyglądały jak powielone.
       const swiatlo = gladko(-0.22, 0.22, -0.45 * Math.cos(osia) - 0.9 * Math.sin(osia));
       const lustro = (i * 7) % 5 < 2 ? -1 : 1;
@@ -497,7 +663,7 @@ export class Scena {
         ctx.drawImage(obraz, -bok / 2, -bok / 2, bok, bok);
         ctx.restore();
       };
-      if (swiatlo < 1) rysuj(osia + Math.PI, slug === KRYSZTAL.slug ? 1 - swiatlo : 1);
+      if (swiatlo < 1) rysuj(osia + Math.PI, 1);
       rysuj(osia, swiatlo);
     } else {
       ctx.fillStyle = kamien.kolor;
@@ -505,10 +671,7 @@ export class Scena {
       ctx.arc(0, 0, pr, 0, 2 * Math.PI);
       ctx.fill();
     }
-    if (!kamien.kostka) {
-      ctx.globalAlpha = krycie * (kamien === KRYSZTAL ? 0.35 : 1);
-      ctx.drawImage(this.bryla, -pr, -pr, 2 * pr, 2 * pr);
-    }
+    if (!kamien.kostka) ctx.drawImage(this.bryla, -pr, -pr, 2 * pr, 2 * pr);
     ctx.restore();
   }
 

@@ -1,42 +1,50 @@
 "use client";
 
+import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
-import { CloseIcon } from "@/components/icons";
+import { PlusIcon } from "@/components/icons";
 import ui from "@/components/site/ui.module.css";
-import { KAMIENIE_KREATORA, KRYSZTAL, ZESTAWY } from "@/config/kreator-kamienie";
+import { KAMIENIE_KREATORA, KAMYCZKI, LIMITY, MAX_KOLOROW, PERLA, ZAWIESZKI, ZESTAWY } from "@/config/kreator-kamienie";
 import {
-  dodajKamien,
+  dodaj,
   doLinku,
-  limit,
   METALE,
+  MIEJSCA,
   policz,
   poRowno,
   PROJEKT_DOMYSLNY,
-  ROZMIARY,
   suma,
   TYPY,
   ulozKoraliki,
   ULOZENIA,
-  ustawProcent,
-  usunKamien,
+  ustawSztuki,
+  usun,
+  WYPELNIENIA,
   zLinku,
+  zmienTyp,
+  zmienWypelnienie,
+  zZestawu,
+  type Gdzie,
   type Metal,
-  type Procenty,
   type Projekt,
+  type Sztuki,
   type Typ,
   type Ulozenie,
+  type Wypelnienie,
 } from "@/lib/kreator";
 import { nbsp } from "@/lib/typografia";
 import styles from "./Kreator.module.css";
-import { Wizualizacja } from "./Wizualizacja";
+import { MinusIcon, Wizualizacja } from "./Wizualizacja";
 
 const PAMIEC = "caramel-kreator";
-const KAMIEN = Object.fromEntries([...KAMIENIE_KREATORA, KRYSZTAL].map((k) => [k.slug, k]));
+const KAMIEN = Object.fromEntries(KAMIENIE_KREATORA.map((k) => [k.slug, k]));
+const ZAWIESZKA = Object.fromEntries(ZAWIESZKI.map((z) => [z.slug, z]));
+const KAMYCZEK = Object.fromEntries(KAMYCZKI.map((k) => [k.slug, k]));
 
-/** „koralik / koraliki / koralików”. */
-const koralikow = (n: number) => {
+/** Polska odmiana po liczbie: odmiana(5, "kamień", "kamienie", "kamieni"). */
+const odmiana = (n: number, jeden: string, kilka: string, wiele: string) => {
   const [r10, r100] = [n % 10, n % 100];
-  return n === 1 ? "koralik" : r10 >= 2 && r10 <= 4 && (r100 < 12 || r100 > 14) ? "koraliki" : "koralików";
+  return n === 1 ? jeden : r10 >= 2 && r10 <= 4 && (r100 < 12 || r100 > 14) ? kilka : wiele;
 };
 
 function zPamieci(): Projekt | null {
@@ -78,16 +86,39 @@ export function Kreator() {
   }, [projekt, odczytany]);
 
   const koraliki = useMemo(() => ulozKoraliki(projekt), [projekt]);
-  const sztuki = useMemo(() => policz(koraliki), [koraliki]);
-  const wykorzystano = suma(projekt.procenty);
+  const podsumowanie = useMemo(() => policz(projekt, koraliki), [projekt, koraliki]);
+  const limit = LIMITY[projekt.typ];
+  const kamieni = suma(projekt.kamienie);
+  const zawieszek = suma(projekt.zawieszki);
+  const zPerel = projekt.wypelnienie === "perly";
+  // przy wypełnieniu perłami: ile ich jest na całej nici
+  const perel = zPerel ? koraliki.length - kamieni : 0;
+  const zPerlami = `${perel} ${odmiana(perel, "duża perła naturalna", "duże perły naturalne", "dużych pereł naturalnych")}`;
+
   const zmien = (zmiany: Partial<Projekt>) => setProjekt((p) => ({ ...p, ...zmiany }));
+  const zmienKamienie = (jak: (s: Sztuki) => Sztuki) => setProjekt((p) => ({ ...p, kamienie: jak(p.kamienie) }));
+  const zmienZawieszki = (jak: (s: Sztuki) => Sztuki) => setProjekt((p) => ({ ...p, zawieszki: jak(p.zawieszki) }));
+  const wypelnij = (wypelnienie: Wypelnienie) => setProjekt((p) => zmienWypelnienie(p, wypelnienie));
+  const losujPonownie = () => setProjekt((p) => ({ ...p, ziarno: ((p.ziarno + Math.ceil(Math.random() * 99998)) % 99999) || 1 }));
 
-  const zmienProcenty = (jak: (p: Procenty) => Procenty) => setProjekt((p) => ({ ...p, procenty: jak(p.procenty) }));
-  const wybrane = Object.keys(projekt.procenty).map((slug) => KAMIEN[slug]);
+  const przelaczKolor = (slug: string) =>
+    setProjekt((p) => {
+      if (!p.kamyczki.includes(slug)) return p.kamyczki.length < MAX_KOLOROW ? { ...p, kamyczki: [...p.kamyczki, slug] } : p;
+      return p.kamyczki.length > 1 ? { ...p, kamyczki: p.kamyczki.filter((k) => k !== slug) } : p;
+    });
 
-  const opis = `${TYPY[projekt.typ].nazwa} ${projekt.dlugosc} cm, kolor zapięcia ${METALE[projekt.metal].toLowerCase()}, ${koraliki.length} ${koralikow(koraliki.length)}: ${sztuki
-    .map((s) => `${s.nazwa} ${s.sztuk} szt.`)
-    .join(", ")}`;
+  const tytul = `${TYPY[projekt.typ].nazwa} ${projekt.dlugosc} cm`;
+  const kolory = projekt.kamyczki.map((k) => KAMYCZEK[k].nazwa.toLowerCase()).join(", ");
+  const opis = [
+    `${tytul}, kolor zapięcia ${METALE[projekt.metal].toLowerCase()}`,
+    kamieni
+      ? `${kamieni} ${odmiana(kamieni, "kamień naturalny", "kamienie naturalne", "kamieni naturalnych")}: ${Object.entries(projekt.kamienie).map(([slug, n]) => `${KAMIEN[slug].nazwa} ${n}`).join(", ")}`
+      : zPerel
+        ? "całość z pereł"
+        : "bez kamieni naturalnych",
+    zPerel ? `${kamieni ? "reszta nici: " : ""}${zPerlami}` : `drobne kamyczki: ${kolory}`,
+    zawieszek ? `zawieszki: ${podsumowanie.zawieszki.map((z) => `${z.nazwa} ${z.sztuk}`).join(", ")}` : "bez zawieszek",
+  ].join("; ");
 
   // czytnik ekranu dostaje podsumowanie dopiero, gdy zmiany na chwilę ustaną
   useEffect(() => {
@@ -111,19 +142,17 @@ export function Kreator() {
     }
   }
 
-  // suwak reaguje od razu, a wizualizacja dogania go w wolnej chwili (płynność na telefonie)
-  const wiz = useDeferredValue(
-    useMemo(
-      () => ({
-        projekt,
-        koraliki,
-        opis,
-        tytul: `${TYPY[projekt.typ].nazwa} ${projekt.dlugosc} cm`,
-        podpis: `${koraliki.length} ${koralikow(koraliki.length)}`,
-      }),
-      [projekt, koraliki, opis],
-    ),
-  );
+  const podpis =
+    [
+      (kamieni || !zPerel) && `${kamieni} ${odmiana(kamieni, "kamień", "kamienie", "kamieni")}`,
+      zPerel && `${perel} ${odmiana(perel, "perła", "perły", "pereł")}`,
+    ]
+      .filter(Boolean)
+      .join(", ") +
+    (zawieszek ? `, ${zawieszek} ${odmiana(zawieszek, "zawieszka", "zawieszki", "zawieszek")}` : "");
+
+  // przyciski reagują od razu, a wizualizacja dogania je w wolnej chwili (płynność na telefonie)
+  const wiz = useDeferredValue(useMemo(() => ({ projekt, koraliki, opis, tytul, podpis }), [projekt, koraliki, opis, tytul, podpis]));
 
   return (
     <div className={styles.kreator}>
@@ -138,7 +167,7 @@ export function Kreator() {
             nazwa="typ"
             wartosc={projekt.typ}
             opcje={(Object.keys(TYPY) as Typ[]).map((t) => [t, TYPY[t].nazwa])}
-            onZmiana={(typ) => zmien({ typ, dlugosc: TYPY[typ].domyslna })}
+            onZmiana={(typ) => setProjekt((p) => zmienTyp(p, typ))}
           />
           <Wybor
             etykieta="Długość"
@@ -147,15 +176,6 @@ export function Kreator() {
             opcje={TYPY[projekt.typ].dlugosci.map((d) => [d, `${d} cm`])}
             onZmiana={(dlugosc) => zmien({ dlugosc })}
           />
-          {ROZMIARY.length > 1 && (
-            <Wybor
-              etykieta="Rozmiar koralika"
-              nazwa="rozmiar"
-              wartosc={projekt.rozmiar}
-              opcje={ROZMIARY.map((r) => [r, `${r} mm`])}
-              onZmiana={(rozmiar) => zmien({ rozmiar })}
-            />
-          )}
           <Wybor<Metal>
             etykieta="Kolor zapięcia"
             nazwa="metal"
@@ -164,141 +184,159 @@ export function Kreator() {
             klasa={(m) => styles[m]}
             onZmiana={(metal) => zmien({ metal })}
           />
+          <div className={styles.wybor} role="group" aria-labelledby="kr-zestawy">
+            <p id="kr-zestawy" className={styles.etykieta}>
+              Zacznij od gotowego zestawu
+            </p>
+            <div className={styles.opcje}>
+              {ZESTAWY.map((z) => (
+                <button key={z.nazwa} type="button" className={styles.zestaw} onClick={() => setProjekt((p) => zZestawu(p, z))}>
+                  {nbsp(z.nazwa)}
+                </button>
+              ))}
+            </div>
+          </div>
         </section>
 
         <section className={`${ui.card} ${styles.karta}`} aria-labelledby="kr-kamienie">
-          <div className={styles.naglowek}>
-            <h2 id="kr-kamienie" className={ui.cardTitle}>
-              Kamienie
-            </h2>
-            <button type="button" className={styles.tekstowy} onClick={() => zmien({ procenty: {} })} disabled={!wybrane.length}>
-              Wyczyść
-            </button>
-          </div>
-
-          <div className={styles.zestawy} role="group" aria-label="Gotowe zestawy">
-            {ZESTAWY.map((z) => (
-              <button key={z.nazwa} type="button" className={styles.zestaw} onClick={() => zmien({ procenty: z.procenty })}>
-                {z.nazwa}
-              </button>
-            ))}
-          </div>
-
-          <ul className={styles.paleta} aria-label="Wybierz kamienie">
-            {KAMIENIE_KREATORA.map((k) => {
-              const v = projekt.procenty[k.slug];
-              const wybrany = v !== undefined;
-              return (
-                <li key={k.slug}>
-                  <button
-                    type="button"
-                    className={styles.kafel}
-                    aria-pressed={wybrany}
-                    onClick={() => zmienProcenty((p) => (k.slug in p ? usunKamien(p, k.slug) : dodajKamien(p, k.slug)))}
-                  >
-                    <span className={styles.kafelZdjecie}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={k.zdjecie} alt="" width={56} height={56} />
-                      {wybrany && <span className={styles.znaczek}>{v}%</span>}
-                    </span>
-                    {nbsp(k.nazwa)}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-
+          <Naglowek id="kr-kamienie" tytul="Kamienie naturalne" pusty={!kamieni && !zPerel} onWyczysc={() => zmien({ kamienie: {}, wypelnienie: "kamyczki" })} />
+          <Paleta
+            etykieta="Wybierz kamienie"
+            pozycje={KAMIENIE_KREATORA}
+            sztuki={zPerel ? { ...projekt.kamienie, [PERLA]: perel } : projekt.kamienie}
+            onKlik={(slug) =>
+              zPerel && slug === PERLA
+                ? zmien({ wypelnienie: "kamyczki" })
+                : zmienKamienie((s) => (slug in s ? usun(s, slug) : dodaj(s, slug, limit.kamienie / 4, limit.kamienie)))
+            }
+          />
           <div className={styles.wskaznik}>
             <p>
-              Wykorzystano <strong>{wykorzystano}%</strong>
-              {wykorzystano < 100 ? ` - pozostałe ${100 - wykorzystano}% to kryształ` : " - komplet"}
+              Wybrane kamienie: <strong>{kamieni}</strong> z{"\u00a0"}
+              {limit.kamienie}
             </p>
             <div className={styles.pasek} aria-hidden="true">
-              {wybrane.map((k) => (
-                <span key={k.slug} style={{ flexGrow: projekt.procenty[k.slug], background: k.kolor }} />
+              {Object.entries(projekt.kamienie).map(([slug, n]) => (
+                <span key={slug} style={{ flexGrow: n, background: KAMIEN[slug].kolor }} />
               ))}
-              <span className={styles.pasekKrysztal} style={{ flexGrow: 100 - wykorzystano }} />
+              <span style={{ flexGrow: limit.kamienie - kamieni }} />
             </div>
           </div>
-
-          {wybrane.length > 0 ? (
-            <ul className={styles.kamienie}>
-              {wybrane.map((k) => {
-                const v = projekt.procenty[k.slug];
-                const max = limit(projekt.procenty, k.slug);
-                const ustaw = (w: number) => zmienProcenty((p) => ustawProcent(p, k.slug, w));
-                return (
-                  <li key={k.slug} className={styles.kamien}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={k.zdjecie} alt="" width={40} height={40} />
-                    <label htmlFor={`kr-${k.slug}`} className={styles.kamienNazwa}>
-                      {nbsp(k.nazwa)}
-                    </label>
-                    <span className={styles.liczba}>
-                      <input
-                        type="number"
-                        inputMode="numeric"
-                        min={0}
-                        max={max}
-                        step={1}
-                        value={String(v)}
-                        aria-label={`${k.nazwa} - udział w procentach`}
-                        onFocus={(e) => e.currentTarget.select()}
-                        onChange={(e) => ustaw(e.currentTarget.valueAsNumber)}
-                      />
-                      <span aria-hidden="true">%</span>
-                    </span>
-                    <button
-                      type="button"
-                      className={styles.usun}
-                      aria-label={`Usuń: ${k.nazwa}`}
-                      onClick={() => zmienProcenty((p) => usunKamien(p, k.slug))}
-                    >
-                      <CloseIcon />
-                    </button>
-                    <input
-                      id={`kr-${k.slug}`}
-                      type="range"
-                      className={styles.suwak}
-                      min={0}
-                      max={100}
-                      step={1}
-                      value={v}
-                      aria-valuetext={`${v}%, najwyżej ${max}%`}
-                      style={{ "--v": v, "--max": max, "--kolor": k.kolor } as React.CSSProperties}
-                      onChange={(e) => ustaw(e.currentTarget.valueAsNumber)}
-                    />
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <p className={styles.uwaga}>Dotknij kamienia powyżej, żeby go dodać. Na razie wszystkie koraliki to{"\u00a0"}kryształ.</p>
+          <ListaSztuk
+            sztuki={projekt.kamienie}
+            pozycja={KAMIEN}
+            pelno={kamieni >= limit.kamienie}
+            onZmiana={(slug, n) => zmienKamienie((s) => ustawSztuki(s, slug, n, limit.kamienie))}
+          />
+          {PERLA in projekt.kamienie && (
+            <button
+              type="button"
+              className={`${ui.pill} ${ui.pillOutline}`}
+              onClick={() => setProjekt((p) => ({ ...p, wypelnienie: "perly", kamienie: {} }))}
+            >
+              {projekt.typ === "naszyjnik" ? "Cały naszyjnik z pereł" : "Cała bransoletka z pereł"}
+            </button>
           )}
-          {wybrane.length > 1 && (
-            <button type="button" className={styles.tekstowy} onClick={() => zmienProcenty(poRowno)}>
+          {Object.keys(projekt.kamienie).length > 1 && (
+            <button type="button" className={styles.tekstowy} onClick={() => zmienKamienie((s) => poRowno(s, limit.kamienie))}>
               Rozdziel po{"\u00a0"}równo
             </button>
           )}
-        </section>
-
-        <section className={`${ui.card} ${styles.karta}`} aria-label="Ułożenie">
           <Wybor<Ulozenie>
-            etykieta="Ułożenie"
+            etykieta="Ułożenie kamieni"
             nazwa="ulozenie"
             wartosc={projekt.ulozenie}
             opcje={(Object.keys(ULOZENIA) as Ulozenie[]).map((u) => [u, ULOZENIA[u]])}
             onZmiana={(ulozenie) => zmien({ ulozenie })}
           />
           {projekt.ulozenie === "losowo" && (
-            <button
-              type="button"
-              className={`${ui.pill} ${ui.pillOutline}`}
-              onClick={() => zmien({ ziarno: (projekt.ziarno + Math.ceil(Math.random() * 99998)) % 99999 || 1 })}
-            >
+            <button type="button" className={`${ui.pill} ${ui.pillOutline}`} onClick={losujPonownie}>
               Wylosuj ponownie
             </button>
           )}
+          <p className={styles.uwaga}>
+            {zPerel
+              ? nbsp(`Reszta nici: ${zPerlami}. `)
+              : nbsp("Resztę nici wypełniają drobne kamyczki. Tylko z pereł można zrobić całość. ")}
+            {nbsp("Chcesz całość z innych kamieni naturalnych? ")}
+            <Link href="/kontakt">Napisz do{"\u00a0"}mnie</Link>
+            {nbsp(", wycenię ją osobno.")}
+          </p>
+        </section>
+
+        <section className={`${ui.card} ${styles.karta}`} aria-labelledby="kr-kamyczki">
+          <div className={styles.naglowek}>
+            <h2 id="kr-kamyczki" className={ui.cardTitle}>
+              Reszta nici
+            </h2>
+            {!zPerel && (
+              <p className={styles.razem}>
+                <strong>{projekt.kamyczki.length}</strong> z{"\u00a0"}
+                {MAX_KOLOROW} kolorów
+              </p>
+            )}
+          </div>
+          <Wybor<Wypelnienie>
+            etykieta="Czym ją wypełnić"
+            nazwa="wypelnienie"
+            wartosc={projekt.wypelnienie}
+            opcje={(Object.keys(WYPELNIENIA) as Wypelnienie[]).map((w) => [w, nbsp(WYPELNIENIA[w])])}
+            onZmiana={wypelnij}
+          />
+          <ul hidden={zPerel} className={styles.kolory} aria-label={`Wybierz od 1 do ${MAX_KOLOROW} kolorów`}>
+            {KAMYCZKI.map((k) => {
+              const wybrany = projekt.kamyczki.includes(k.slug);
+              const zablokowany = wybrany ? projekt.kamyczki.length === 1 : projekt.kamyczki.length >= MAX_KOLOROW;
+              return (
+                <li key={k.slug}>
+                  <button
+                    type="button"
+                    className={styles.kolor}
+                    aria-pressed={wybrany}
+                    aria-disabled={zablokowany}
+                    onClick={() => przelaczKolor(k.slug)}
+                  >
+                    <span style={{ "--kolor": k.kolor } as React.CSSProperties} />
+                    {k.nazwa}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <section className={`${ui.card} ${styles.karta}`} aria-labelledby="kr-zawieszki">
+          <Naglowek id="kr-zawieszki" tytul="Zawieszki" pusty={!zawieszek} onWyczysc={() => zmien({ zawieszki: {} })} />
+          <Paleta
+            etykieta="Wybierz zawieszki"
+            pozycje={ZAWIESZKI}
+            sztuki={projekt.zawieszki}
+            duze
+            onKlik={(slug) => zmienZawieszki((s) => (slug in s ? usun(s, slug) : dodaj(s, slug, 1, limit.zawieszki)))}
+          />
+          <ListaSztuk
+            sztuki={projekt.zawieszki}
+            pozycja={ZAWIESZKA}
+            pelno={zawieszek >= limit.zawieszki}
+            onZmiana={(slug, n) => zmienZawieszki((s) => ustawSztuki(s, slug, n, limit.zawieszki))}
+          />
+          {zawieszek > 0 && (
+            <Wybor<Gdzie>
+              etykieta="Gdzie mają wisieć"
+              nazwa="gdzie"
+              wartosc={projekt.gdzie}
+              opcje={(Object.keys(MIEJSCA) as Gdzie[]).map((g) => [g, MIEJSCA[g]])}
+              onZmiana={(gdzie) => zmien({ gdzie })}
+            />
+          )}
+          {zawieszek > 0 && projekt.gdzie === "roznie" && (
+            <button type="button" className={`${ui.pill} ${ui.pillOutline}`} onClick={losujPonownie}>
+              Inne miejsca
+            </button>
+          )}
+          <p className={styles.uwaga}>
+            Najwyżej {limit.zawieszki} {odmiana(limit.zawieszki, "zawieszka", "zawieszki", "zawieszek")}.
+          </p>
         </section>
 
         <section className={`${ui.card} ${styles.karta}`} aria-labelledby="kr-podsumowanie">
@@ -306,25 +344,38 @@ export function Kreator() {
             <h2 id="kr-podsumowanie" className={ui.cardTitle}>
               Twój projekt
             </h2>
-            <p className={styles.razem}>
-              <strong>{koraliki.length}</strong> {koralikow(koraliki.length)} po {projekt.rozmiar} mm
-            </p>
+            <p className={styles.razem}>{tytul}</p>
           </div>
           <ul className={styles.sztuki}>
-            {sztuki.map((s) => (
+            {podsumowanie.kamienie.map((s) => (
               <li key={s.slug}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={KAMIEN[s.slug].zdjecie} alt="" width={26} height={26} />
                 {s.nazwa} - {s.sztuk} szt.
               </li>
             ))}
+            {podsumowanie.zawieszki.map((s) => (
+              <li key={s.slug}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={ZAWIESZKA[s.slug].zdjecie} alt="" width={26} height={26} />
+                {s.nazwa} - {s.sztuk} szt.
+              </li>
+            ))}
+            {!zPerel && (
+              <li className={styles.drobne}>
+                <span aria-hidden="true">
+                  {projekt.kamyczki.map((k) => (
+                    <i key={k} style={{ "--kolor": KAMYCZEK[k].kolor } as React.CSSProperties} />
+                  ))}
+                </span>
+                Drobne kamyczki - ok. {Math.round(podsumowanie.kamyczki / 5) * 5} szt. ({kolory})
+              </li>
+            )}
           </ul>
           <button type="button" className={ui.pill} onClick={kopiuj}>
             {skopiowano === "ok" ? "Skopiowano link" : skopiowano === "blad" ? "Skopiuj adres strony" : "Skopiuj link do projektu"}
           </button>
-          <p className={styles.uwaga}>
-            Podgląd jest orientacyjny - każdy kamień ma swój własny rysunek i{" "}odcień.
-          </p>
+          <p className={styles.uwaga}>{nbsp("Podgląd jest orientacyjny - każdy kamień ma swój własny rysunek i odcień.")}</p>
         </section>
 
         <p className="visually-hidden" role="status" aria-live="polite">
@@ -332,6 +383,92 @@ export function Kreator() {
         </p>
       </div>
     </div>
+  );
+}
+
+type Pozycja = { slug: string; nazwa: string; zdjecie: string };
+
+function Naglowek({ id, tytul, pusty, onWyczysc }: { id: string; tytul: string; pusty: boolean; onWyczysc: () => void }) {
+  return (
+    <div className={styles.naglowek}>
+      <h2 id={id} className={ui.cardTitle}>
+        {tytul}
+      </h2>
+      <button type="button" className={styles.tekstowy} onClick={onWyczysc} disabled={pusty}>
+        Wyczyść<span className="visually-hidden">: {tytul.toLowerCase()}</span>
+      </button>
+    </div>
+  );
+}
+
+/** Wszystko do wyboru naraz: dotknięcie dodaje, drugie usuwa; wybrane mają liczbę sztuk. */
+function Paleta({
+  etykieta,
+  pozycje,
+  sztuki,
+  duze,
+  onKlik,
+}: {
+  etykieta: string;
+  pozycje: Pozycja[];
+  sztuki: Sztuki;
+  duze?: boolean;
+  onKlik: (slug: string) => void;
+}) {
+  return (
+    <ul className={styles.paleta} data-duze={duze || undefined} aria-label={etykieta}>
+      {pozycje.map((k) => (
+        <li key={k.slug}>
+          <button type="button" className={styles.kafel} aria-pressed={k.slug in sztuki} onClick={() => onKlik(k.slug)}>
+            <span className={styles.kafelZdjecie}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={k.zdjecie} alt="" width={56} height={56} />
+              {k.slug in sztuki && <span className={styles.znaczek}>{sztuki[k.slug]}</span>}
+            </span>
+            {nbsp(k.nazwa)}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Wybrane pozycje z przyciskami minus i plus; minus przy jednej sztuce usuwa. */
+function ListaSztuk({
+  sztuki,
+  pozycja,
+  pelno,
+  onZmiana,
+}: {
+  sztuki: Sztuki;
+  pozycja: Record<string, Pozycja>;
+  pelno: boolean;
+  onZmiana: (slug: string, ile: number) => void;
+}) {
+  const wpisy = Object.entries(sztuki);
+  if (!wpisy.length) return null;
+  return (
+    <ul className={styles.lista}>
+      {wpisy.map(([slug, n]) => {
+        const { nazwa, zdjecie } = pozycja[slug];
+        return (
+          <li key={slug}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={zdjecie} alt="" width={36} height={36} />
+            <span className={styles.nazwa}>{nbsp(nazwa)}</span>
+            <span className={styles.licznik}>
+              <button type="button" aria-label={n === 1 ? `Usuń: ${nazwa}` : `Mniej: ${nazwa}`} onClick={() => onZmiana(slug, n - 1)}>
+                <MinusIcon />
+              </button>
+              <output aria-label={`${nazwa}: liczba sztuk`}>{n}</output>
+              <button type="button" aria-label={`Więcej: ${nazwa}`} aria-disabled={pelno} onClick={() => onZmiana(slug, n + 1)}>
+                <PlusIcon />
+              </button>
+            </span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

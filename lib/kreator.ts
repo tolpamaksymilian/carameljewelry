@@ -1,152 +1,169 @@
-/** Logika kreatora biżuterii (/kreator): liczba koralików, podział na kamienie, ułożenie i zapis w linku. */
-import { KAMIENIE_KREATORA, KRYSZTAL, ZESTAWY } from "@/config/kreator-kamienie";
+/** Logika kreatora biżuterii (/kreator): wybór sztuk, ułożenie na nici, miejsca zawieszek i zapis w linku. */
+import {
+  KAMIENIE_KREATORA,
+  KAMIEN_MM,
+  KAMYCZEK_MM,
+  KAMYCZKI,
+  LIMITY,
+  MAX_KOLOROW,
+  PERLA,
+  ZAWIESZKI,
+  ZESTAWY,
+} from "@/config/kreator-kamienie";
 
 export type Typ = "naszyjnik" | "bransoletka";
-export type Ulozenie = "rownomiernie" | "symetrycznie" | "losowo";
+export type Ulozenie = "srodek" | "rownomiernie" | "losowo";
+export type Gdzie = "srodek" | "boki" | "roznie";
+/** czym jest wypełniona nić poza wybranymi kamieniami */
+export type Wypelnienie = "kamyczki" | "perly";
 export type Metal = "zloto" | "srebro";
-/** Wybrane kamienie i ich udział; klucz z wartością 0 = kamień wybrany, ale jeszcze bez udziału. */
-export type Procenty = Record<string, number>;
+/** slug → liczba sztuk (zawsze co najmniej 1); kolejność = kolejność wybierania */
+export type Sztuki = Record<string, number>;
 export type Projekt = {
   typ: Typ;
   /** cm */
   dlugosc: number;
-  /** średnica koralika w mm */
-  rozmiar: number;
   metal: Metal;
-  procenty: Procenty;
+  kamienie: Sztuki;
   ulozenie: Ulozenie;
+  /** przy „perly” pereł nie ma w `kamienie` - są wszędzie tam, gdzie nie ma innego kamienia */
+  wypelnienie: Wypelnienie;
+  /** kolory drobnych kamyczków, co najmniej jeden */
+  kamyczki: string[];
+  zawieszki: Sztuki;
+  gdzie: Gdzie;
   /** ziarno losowania - to samo ziarno daje ten sam układ */
   ziarno: number;
 };
 
-export const TYPY: Record<Typ, { nazwa: string; dlugosci: number[]; domyslna: number; zapiecie: number }> = {
-  // zapiecie: miejsce w mm bez koralików
-  naszyjnik: { nazwa: "Naszyjnik", dlugosci: [40, 45, 50], domyslna: 45, zapiecie: 20 },
-  bransoletka: { nazwa: "Bransoletka", dlugosci: [16, 17, 18, 19], domyslna: 17, zapiecie: 20 },
+export const TYPY: Record<Typ, { nazwa: string; dlugosci: number[]; domyslna: number }> = {
+  naszyjnik: { nazwa: "Naszyjnik", dlugosci: [40, 45, 50], domyslna: 45 },
+  bransoletka: { nazwa: "Bransoletka", dlugosci: [16, 17, 18, 19], domyslna: 17 },
 };
-/** Na razie tylko najmniejsze koraliki; po dopisaniu kolejnych rozmiarów wybór sam wróci do panelu. */
-export const ROZMIARY = [6];
+/** Miejsce na zapięcie w mm (bez koralików). */
+const ZAPIECIE = 20;
 export const METALE: Record<Metal, string> = { zloto: "Złoty", srebro: "Srebrny" };
-export const ULOZENIA: Record<Ulozenie, string> = {
-  rownomiernie: "Równomiernie",
-  symetrycznie: "Symetrycznie",
-  losowo: "Losowo",
-};
+export const ULOZENIA: Record<Ulozenie, string> = { srodek: "Na środku", rownomiernie: "Równomiernie", losowo: "Losowo" };
+export const MIEJSCA: Record<Gdzie, string> = { srodek: "Na środku", boki: "Po bokach", roznie: "Różnie" };
 
-const SLUGI = KAMIENIE_KREATORA.map((k) => k.slug);
-/** Wszystkie rodzaje koralików w stałej kolejności, kryształ na końcu. */
-const WSZYSTKIE = [...SLUGI, KRYSZTAL.slug];
+export const WYPELNIENIA: Record<Wypelnienie, string> = { kamyczki: "Drobne kamyczki", perly: "Duże perły naturalne" };
+
+const KAMIENIE_SLUGI = KAMIENIE_KREATORA.map((k) => k.slug);
+const KAMYCZKI_SLUGI = KAMYCZKI.map((k) => k.slug);
+const ZAWIESZKI_SLUGI = ZAWIESZKI.map((z) => z.slug);
 
 export const PROJEKT_DOMYSLNY: Projekt = {
   typ: "naszyjnik",
   dlugosc: TYPY.naszyjnik.domyslna,
-  rozmiar: ROZMIARY[0],
   metal: "zloto",
-  procenty: ZESTAWY[0].procenty,
-  ulozenie: "rownomiernie",
+  kamienie: ZESTAWY[0].kamienie,
+  ulozenie: "srodek",
+  wypelnienie: "kamyczki",
+  kamyczki: ZESTAWY[0].kamyczki,
+  zawieszki: ZESTAWY[0].zawieszki,
+  gdzie: "srodek",
   ziarno: 1,
 };
 
-// ---------- procenty ----------
+// ---------- sztuki ----------
 
-export const suma = (p: Procenty) => SLUGI.reduce((a, s) => a + (p[s] ?? 0), 0);
+export const suma = (s: Sztuki) => Object.values(s).reduce((a, b) => a + b, 0);
 
-/** Ile najwyżej może mieć ten kamień, żeby wszystkie razem nie przekroczyły 100%. */
-export const limit = (p: Procenty, slug: string) => 100 - (suma(p) - (p[slug] ?? 0));
+/** Zmiana liczby sztuk w granicach limitu; zero usuwa pozycję. */
+export function ustawSztuki(s: Sztuki, slug: string, ile: number, max: number): Sztuki {
+  const wolne = max - suma(s) + (s[slug] ?? 0);
+  const n = Math.max(0, Math.min(wolne, Math.round(ile)));
+  return n ? { ...s, [slug]: n } : usun(s, slug);
+}
 
-export function ustawProcent(p: Procenty, slug: string, wartosc: number): Procenty {
-  const v = Math.max(0, Math.min(limit(p, slug), Math.round(Number.isFinite(wartosc) ? wartosc : 0)));
-  return { ...p, [slug]: v };
+export function usun(s: Sztuki, slug: string): Sztuki {
+  return Object.fromEntries(Object.entries(s).filter(([k]) => k !== slug));
 }
 
 /**
- * Dodanie kamienia z palety: dostaje 20% (albo tyle, ile zostało). Gdy wszystko jest już rozdane,
- * robię mu miejsce - dostaje równą część, a pozostałe zmniejszają się proporcjonalnie.
+ * Dodanie z palety: `ile` sztuk albo tyle, ile zostało. Gdy limit jest pełny, robię miejsce na równą część,
+ * zabierając po jednej sztuce temu, czego jest najwięcej (nic nie znika całkiem).
  */
-export function dodajKamien(p: Procenty, slug: string): Procenty {
-  const wolne = 100 - suma(p);
-  if (wolne > 0) return { ...p, [slug]: Math.min(20, wolne) };
-  const inne = Object.keys(p).filter((s) => s !== slug);
-  const czesc = Math.floor(100 / (inne.filter((s) => p[s] > 0).length + 1));
-  const reszta = najwiekszaReszta(
-    inne.map((s) => (p[s] * (100 - czesc)) / 100),
-    100 - czesc,
-  );
-  return { ...Object.fromEntries(inne.map((s, i) => [s, reszta[i]])), [slug]: czesc };
+export function dodaj(s: Sztuki, slug: string, ile: number, max: number): Sztuki {
+  const wolne = max - suma(s);
+  if (wolne > 0) return { ...s, [slug]: (s[slug] ?? 0) + Math.min(ile, wolne) };
+  const nowe = { ...s };
+  const czesc = Math.min(ile, Math.max(1, Math.floor(max / (Object.keys(s).length + 1))));
+  let zabrane = 0;
+  while (zabrane < czesc) {
+    const najwiecej = Object.keys(nowe).reduce((a, b) => (nowe[b] > nowe[a] ? b : a));
+    if (nowe[najwiecej] < 2) break;
+    nowe[najwiecej]--;
+    zabrane++;
+  }
+  return zabrane ? { ...nowe, [slug]: zabrane } : s;
 }
 
-export function usunKamien(p: Procenty, slug: string): Procenty {
-  return Object.fromEntries(Object.entries(p).filter(([s]) => s !== slug));
+/** Tyle samo każdego kamienia, razem dokładnie `n` sztuk. */
+export function poRowno(s: Sztuki, n: number): Sztuki {
+  const slugi = Object.keys(s);
+  return Object.fromEntries(slugi.map((slug, i) => [slug, Math.floor(n / slugi.length) + (i < n % slugi.length ? 1 : 0)]));
 }
 
-/** Wszystkie wybrane kamienie po równo, razem dokładnie 100%. */
-export function poRowno(p: Procenty): Procenty {
-  const slugi = Object.keys(p);
-  const czesci = najwiekszaReszta(
-    slugi.map(() => 100 / slugi.length),
-    100,
-  );
-  return Object.fromEntries(slugi.map((s, i) => [s, czesci[i]]));
-}
-
-// ---------- liczba koralików ----------
-
-export const liczbaKoralikow = ({ typ, dlugosc, rozmiar }: Pick<Projekt, "typ" | "dlugosc" | "rozmiar">) =>
-  Math.floor((dlugosc * 10 - TYPY[typ].zapiecie) / rozmiar);
-
-/** Metoda największej reszty: dokładnie `n` sztuk, każda liczba najwyżej o ułamek od swojego udziału. */
-function najwiekszaReszta(udzialy: number[], n: number): number[] {
-  const sztuki = udzialy.map((u) => Math.floor(u + 1e-9));
-  const brakuje = n - sztuki.reduce((a, b) => a + b, 0);
-  udzialy
-    .map((u, i) => ({ i, reszta: u - sztuki[i] }))
-    .filter(({ i }) => udzialy[i] > 0)
-    .sort((a, b) => b.reszta - a.reszta || a.i - b.i)
+/** Te same proporcje przy innym limicie (naszyjnik ↔ bransoletka): metoda największej reszty. */
+export function przelicz(s: Sztuki, zMax: number, naMax: number): Sztuki {
+  const n = Math.min(naMax, Math.round((suma(s) * naMax) / zMax));
+  const razem = suma(s);
+  if (!razem || !n) return {};
+  const czesci = Object.entries(s).map(([slug, v], i) => ({ slug, i, dokladnie: (v * n) / razem }));
+  const wynik = czesci.map((c) => Math.floor(c.dokladnie + 1e-9));
+  const brakuje = n - wynik.reduce((a, b) => a + b, 0);
+  [...czesci]
+    .sort((a, b) => b.dokladnie - Math.floor(b.dokladnie + 1e-9) - (a.dokladnie - Math.floor(a.dokladnie + 1e-9)) || a.i - b.i)
     .slice(0, brakuje)
-    .forEach(({ i }) => sztuki[i]++);
-  return sztuki;
+    .forEach(({ i }) => wynik[i]++);
+  return Object.fromEntries(czesci.map(({ slug }, i) => [slug, wynik[i]] as const).filter(([, v]) => v > 0));
 }
 
-/** Udziały w sztukach (ułamkowe), w kolejności WSZYSTKIE; kryształ dostaje brakujące procenty. */
-const udzialy = (p: Procenty, n: number) => [...SLUGI.map((s) => p[s] ?? 0), 100 - suma(p)].map((v) => (v * n) / 100);
-
-// ---------- ułożenie ----------
-
-/** Płynne przeplatanie (ważony round-robin): każdy rodzaj wraca w równych odstępach, liczby sztuk zgadzają się co do jednej. */
-function przeplec(sztuki: number[]): number[] {
-  const n = sztuki.reduce((a, b) => a + b, 0);
-  const stan = sztuki.map(() => 0);
-  return Array.from({ length: n }, () => {
-    sztuki.forEach((s, i) => (stan[i] += s));
-    const i = stan.indexOf(Math.max(...stan));
-    stan[i] -= n;
-    return i;
-  });
+/** Pierwsze sztuki, które mieszczą się w limicie. */
+function przytnij(s: Sztuki, max: number): Sztuki {
+  let wolne = max;
+  return Object.fromEntries(
+    Object.entries(s)
+      .map(([slug, v]) => {
+        const n = Math.min(v, wolne);
+        wolne -= n;
+        return [slug, n] as const;
+      })
+      .filter(([, n]) => n > 0),
+  );
 }
 
-/**
- * Lustrzane odbicie od środka. Pary po obu stronach muszą być takie same, więc dzielę na sztuki same pary
- * (i środkowy koralik, gdy liczba jest nieparzysta), wybierając środek, przy którym udziały są najbliższe ustawionym.
- */
-function symetrycznie(u: number[], n: number): number[] {
-  const pary = Math.floor(n / 2);
-  const bok = (srodek: number | null) => najwiekszaReszta(u.map((v, i) => (v - (i === srodek ? 1 : 0)) / 2), pary);
-  const zlozone = (polowa: number[], srodek: number[]) => {
-    const odSrodka = przeplec(polowa);
-    return [...[...odSrodka].reverse(), ...srodek, ...odSrodka];
+export function zmienTyp(p: Projekt, typ: Typ): Projekt {
+  if (p.typ === typ) return p;
+  return {
+    ...p,
+    typ,
+    dlugosc: TYPY[typ].domyslna,
+    kamienie: przelicz(p.kamienie, LIMITY[p.typ].kamienie, LIMITY[typ].kamienie),
+    zawieszki: przytnij(p.zawieszki, LIMITY[typ].zawieszki),
   };
-  if (n % 2 === 0) return zlozone(bok(null), []);
-
-  const kandydaci = u
-    .map((v, i) => ({ v, i }))
-    .filter(({ v }) => v >= 1)
-    .map(({ i }) => {
-      const polowa = bok(i);
-      return { i, polowa, blad: u.reduce((a, v, j) => a + (v - 2 * polowa[j] - (j === i ? 1 : 0)) ** 2, 0) };
-    })
-    .sort((a, b) => a.blad - b.blad || u[b.i] - u[a.i]);
-  return zlozone(kandydaci[0].polowa, [kandydaci[0].i]);
 }
+
+export function zZestawu(p: Projekt, z: (typeof ZESTAWY)[number]): Projekt {
+  return {
+    ...p,
+    kamienie: przelicz(z.kamienie, LIMITY.naszyjnik.kamienie, LIMITY[p.typ].kamienie),
+    wypelnienie: z.perly ? "perly" : "kamyczki",
+    kamyczki: z.kamyczki,
+    zawieszki: przytnij(z.zawieszki, LIMITY[p.typ].zawieszki),
+  };
+}
+
+/** Zmiana wypełnienia. Perły wybrane na sztuki wtapiają się w całość, a po powrocie do kamyczków nić nie zostaje bez kamieni. */
+export function zmienWypelnienie(p: Projekt, wypelnienie: Wypelnienie): Projekt {
+  if (p.wypelnienie === wypelnienie) return p;
+  const reszta = usun(p.kamienie, PERLA);
+  const kamienie = wypelnienie === "perly" || suma(reszta) ? reszta : { [PERLA]: LIMITY[p.typ].kamienie };
+  return { ...p, wypelnienie, kamienie };
+}
+
+// ---------- ułożenie na nici ----------
 
 /** Generator liczb losowych z ziarnem (mulberry32). */
 function losowe(ziarno: number) {
@@ -159,72 +176,153 @@ function losowe(ziarno: number) {
   };
 }
 
-/** Losowa kolejność miejsc zależy tylko od ziarna i liczby koralików, więc zmiana procentów podmienia pojedyncze koraliki. */
-function losowo(sztuki: number[], ziarno: number): number[] {
-  const n = sztuki.reduce((a, b) => a + b, 0);
+/** Płynne przeplatanie (ważony round-robin): każdy rodzaj wraca w równych odstępach, liczby sztuk zgadzają się co do jednej. */
+function przeplec(sztuki: Sztuki): string[] {
+  const rodzaje = Object.entries(sztuki).filter(([, n]) => n > 0);
+  const n = rodzaje.reduce((a, [, v]) => a + v, 0);
+  const stan = rodzaje.map(() => 0);
+  return Array.from({ length: n }, () => {
+    rodzaje.forEach(([, v], i) => (stan[i] += v));
+    const i = stan.indexOf(Math.max(...stan));
+    stan[i] -= n;
+    return rodzaje[i][0];
+  });
+}
+
+/** Lustrzane odbicie od środka; sztuki bez pary trafiają na sam środek. */
+function lustrzanie(sztuki: Sztuki): string[] {
+  const pary = Object.fromEntries(Object.entries(sztuki).map(([s, n]) => [s, Math.floor(n / 2)]));
+  const bezPary = Object.keys(sztuki).filter((s) => sztuki[s] % 2);
+  const odSrodka = przeplec(pary);
+  return [...[...odSrodka].reverse(), ...bezPary, ...odSrodka];
+}
+
+export type Koralik = { slug: string; drobny: boolean };
+
+/** Ile kamyczków albo pereł mieści się na nici obok wybranych kamieni. */
+function ileWypelnienia({ dlugosc, kamienie, wypelnienie, zawieszki, gdzie }: Projekt): number {
+  const k = suma(kamienie);
+  const wolne = dlugosc * 10 - ZAPIECIE - k * KAMIEN_MM;
+  if (wypelnienie === "kamyczki") return Math.floor(wolne / KAMYCZEK_MM.naNici);
+  const n = Math.floor(wolne / KAMIEN_MM);
+  // zawieszka wisi między perłami, więc przy parzystej liczbie trafia dokładnie w środek
+  return !k && n % 2 && gdzie === "srodek" && suma(zawieszki) % 2 ? n - 1 : n;
+}
+
+/** Kolejne koraliki od zapięcia do zapięcia: kamienie naturalne, a między nimi drobne kamyczki. */
+export function ulozKoraliki(projekt: Projekt): Koralik[] {
+  const { kamienie, ulozenie, wypelnienie, kamyczki, ziarno } = projekt;
+  const k = suma(kamienie);
+  const m = ileWypelnienia(projekt);
   const los = losowe(ziarno);
-  const miejsca = Array.from({ length: n }, (_, i) => i);
-  for (let i = n - 1; i > 0; i--) {
-    const j = Math.floor(los() * (i + 1));
-    [miejsca[i], miejsca[j]] = [miejsca[j], miejsca[i]];
+
+  // ile kamyczków jest przed każdym kamieniem, licząc od początku nici
+  let przed: number[];
+  let kolejnosc: string[];
+  if (ulozenie === "losowo") {
+    kolejnosc = przeplec(kamienie);
+    const klucze = kolejnosc.map(() => [los(), los()]);
+    przed = klucze.map(([u]) => Math.floor((0.04 + 0.92 * u) * m)).sort((a, b) => a - b);
+    kolejnosc = kolejnosc
+      .map((slug, i) => ({ slug, klucz: klucze[i][1] }))
+      .sort((a, b) => a.klucz - b.klucz)
+      .map(({ slug }) => slug);
+  } else {
+    kolejnosc = lustrzanie(kamienie);
+    przed = kolejnosc.map((_, j) =>
+      ulozenie === "srodek" ? Math.floor((m - k + 1) / 2) + j : Math.round(((j + 1) * m) / (k + 1) + (j < k / 2 ? -1e-6 : 1e-6)),
+    );
   }
-  const wynik = new Array<number>(n);
-  sztuki.flatMap((s, i) => new Array<number>(s).fill(i)).forEach((rodzaj, k) => (wynik[miejsca[k]] = rodzaj));
+
+  const wynik: Koralik[] = [];
+  let polozone = 0;
+  const dosyp = (ile: number) => {
+    for (; polozone < ile; polozone++) {
+      if (wypelnienie === "perly") {
+        wynik.push({ slug: PERLA, drobny: false });
+        continue;
+      }
+      // wzór z kolorów biegnie w obie strony od środka, a przy losowym układzie jest wymieszany
+      const i = ulozenie === "losowo" ? Math.floor(los() * kamyczki.length) : Math.floor(Math.abs(polozone - (m - 1) / 2)) % kamyczki.length;
+      wynik.push({ slug: kamyczki[i], drobny: true });
+    }
+  };
+  kolejnosc.forEach((slug, j) => {
+    dosyp(przed[j]);
+    wynik.push({ slug, drobny: false });
+  });
+  dosyp(m);
   return wynik;
 }
 
-/** Kolejne koraliki na nici (slugi), od zapięcia do zapięcia. */
-export function ulozKoraliki(projekt: Projekt): string[] {
-  const n = liczbaKoralikow(projekt);
-  const u = udzialy(projekt.procenty, n);
-  const uklad =
-    projekt.ulozenie === "symetrycznie"
-      ? symetrycznie(u, n)
-      : projekt.ulozenie === "losowo"
-        ? losowo(najwiekszaReszta(u, n), projekt.ziarno)
-        : przeplec(najwiekszaReszta(u, n));
-  return uklad.map((i) => WSZYSTKIE[i]);
-}
+export type Pozycja = { slug: string; nazwa: string; sztuk: number };
 
-/** Podsumowanie: liczba sztuk każdego użytego kamienia, od największej. */
-export function policz(koraliki: string[]): { slug: string; nazwa: string; sztuk: number }[] {
-  return [...KAMIENIE_KREATORA, KRYSZTAL]
-    .map(({ slug, nazwa }) => ({ slug, nazwa, sztuk: koraliki.filter((k) => k === slug).length }))
-    .filter((k) => k.sztuk > 0)
-    .sort((a, b) => b.sztuk - a.sztuk);
+/** Podsumowanie: kamienie od największej liczby, drobne kamyczki razem i zawieszki. */
+export function policz(p: Projekt, koraliki: Koralik[]): { kamienie: Pozycja[]; kamyczki: number; zawieszki: Pozycja[] } {
+  return {
+    kamienie: KAMIENIE_KREATORA.map(({ slug, nazwa }) => ({
+      slug,
+      nazwa,
+      sztuk: koraliki.filter((k) => !k.drobny && k.slug === slug).length,
+    }))
+      .filter((k) => k.sztuk > 0)
+      .sort((a, b) => b.sztuk - a.sztuk),
+    kamyczki: koraliki.filter((k) => k.drobny).length,
+    zawieszki: ZAWIESZKI.filter((z) => p.zawieszki[z.slug]).map(({ slug, nazwa }) => ({ slug, nazwa, sztuk: p.zawieszki[slug] })),
+  };
 }
 
 // ---------- link do projektu ----------
 
-/** Np. „typ=naszyjnik&dl=45&mm=6&m=zloto&k=lawa-wulkaniczna:60,perla:15&u=losowo&z=7”. */
-export function doLinku(p: Projekt): string {
-  const k = Object.entries(p.procenty)
-    .map(([slug, ile]) => `${slug}:${ile}`)
+const doListy = (s: Sztuki) =>
+  Object.entries(s)
+    .map(([slug, n]) => `${slug}:${n}`)
     .join(",");
-  return `typ=${p.typ}&dl=${p.dlugosc}&mm=${p.rozmiar}&m=${p.metal}&k=${k}&u=${p.ulozenie}${p.ulozenie === "losowo" ? `&z=${p.ziarno}` : ""}`;
+
+function zListy(tekst: string | null, znane: string[], max: number): Sztuki {
+  let s: Sztuki = {};
+  for (const wpis of (tekst ?? "").split(",")) {
+    const [slug, ile] = wpis.split(":");
+    const n = Number(ile);
+    if (znane.includes(slug) && Number.isFinite(n) && n >= 1) s = ustawSztuki(s, slug, n, max);
+  }
+  return s;
+}
+
+/** Np. „typ=naszyjnik&dl=45&m=zloto&s=granat:9,perla:8&u=srodek&d=zlote,perlowe&w=truskawka:1&g=boki&z=7”. */
+export function doLinku(p: Projekt): string {
+  return (
+    `typ=${p.typ}&dl=${p.dlugosc}&m=${p.metal}&s=${doListy(p.kamienie)}&u=${p.ulozenie}` +
+    `${p.wypelnienie === "perly" ? "&f=perly" : ""}&d=${p.kamyczki.join(",")}&w=${doListy(p.zawieszki)}&g=${p.gdzie}&z=${p.ziarno}`
+  );
 }
 
 /** Odczyt z linku; nieznane i błędne wartości zamienia na domyślne. Null, gdy w linku nie ma projektu. */
 export function zLinku(tekst: string): Projekt | null {
   const q = new URLSearchParams(tekst);
-  if (!["typ", "dl", "mm", "k", "u"].some((klucz) => q.has(klucz))) return null;
+  if (!["typ", "dl", "s", "w", "d"].some((klucz) => q.has(klucz))) return null;
   const typ: Typ = q.get("typ") === "bransoletka" ? "bransoletka" : "naszyjnik";
+  const limit = LIMITY[typ];
   const dlugosc = Number(q.get("dl"));
-  const rozmiar = Number(q.get("mm"));
   const ulozenie = q.get("u") as Ulozenie;
+  const gdzie = q.get("g") as Gdzie;
   const ziarno = Number(q.get("z"));
-  let procenty: Procenty = {};
-  for (const wpis of (q.get("k") ?? "").split(",")) {
-    const [slug, ile] = wpis.split(":");
-    if (SLUGI.includes(slug)) procenty = ustawProcent(procenty, slug, Number(ile));
-  }
+  const kamyczki = [...new Set((q.get("d") ?? "").split(","))].filter((s) => KAMYCZKI_SLUGI.includes(s)).slice(0, MAX_KOLOROW);
+  // pierwsza wersja kreatora zapisywała udziały w procentach („k=granat:40”)
+  const kamienie = q.has("s")
+    ? zListy(q.get("s"), KAMIENIE_SLUGI, limit.kamienie)
+    : przelicz(zListy(q.get("k"), KAMIENIE_SLUGI, 100), 100, limit.kamienie);
+  const perly = q.get("f") === "perly";
   return {
     typ,
     dlugosc: TYPY[typ].dlugosci.includes(dlugosc) ? dlugosc : TYPY[typ].domyslna,
-    rozmiar: ROZMIARY.includes(rozmiar) ? rozmiar : PROJEKT_DOMYSLNY.rozmiar,
     metal: q.get("m") === "srebro" ? "srebro" : "zloto",
-    procenty,
+    kamienie: perly ? usun(kamienie, PERLA) : kamienie,
     ulozenie: Object.hasOwn(ULOZENIA, ulozenie) ? ulozenie : PROJEKT_DOMYSLNY.ulozenie,
+    wypelnienie: perly ? "perly" : "kamyczki",
+    kamyczki: kamyczki.length ? kamyczki : PROJEKT_DOMYSLNY.kamyczki,
+    zawieszki: zListy(q.get("w"), ZAWIESZKI_SLUGI, limit.zawieszki),
+    gdzie: Object.hasOwn(MIEJSCA, gdzie) ? gdzie : PROJEKT_DOMYSLNY.gdzie,
     ziarno: Number.isInteger(ziarno) && ziarno > 0 && ziarno < 1e6 ? ziarno : PROJEKT_DOMYSLNY.ziarno,
   };
 }
@@ -232,15 +330,21 @@ export function zLinku(tekst: string): Projekt | null {
 // ---------- kształt na kartce ----------
 
 export type Miejsce = { x: number; y: number; kat: number };
-export type Ksztalt = { miejsca: Miejsce[]; nic: Miejsce[]; zapiecie: { lewy: Miejsce; prawy: Miejsce } | null };
-
-const zaokr = (v: number) => Math.round(v * 100) / 100;
+/** Zawieszka: punkt na nici (kat jak w Miejsce) i kierunek (wektor jednostkowy), w którym zwisa. */
+export type MiejsceZawieszki = Miejsce & { slug: string; dx: number; dy: number };
+export type Ksztalt = {
+  miejsca: Miejsce[];
+  nic: Miejsce[];
+  zapiecie: { lewy: Miejsce; prawy: Miejsce };
+  zawieszki: MiejsceZawieszki[];
+};
 
 /**
- * Krzywa biżuterii w milimetrach (środek ramki = 0,0), o długości dokładnie takiej jak wybrana.
+ * Krzywa biżuterii w milimetrach (środek = 0,0), o długości dokładnie takiej jak wybrana.
  * Naszyjnik: miękka łezka, węższa przy zapięciu. Bransoletka: lekki owal. Start u góry, w lewo i w dół.
  */
-export function ksztalt({ typ, dlugosc, rozmiar }: Pick<Projekt, "typ" | "dlugosc" | "rozmiar">): Ksztalt {
+export function ksztalt(projekt: Projekt, koraliki: Koralik[]): Ksztalt {
+  const { typ, dlugosc } = projekt;
   const PROBEK = 1440;
   const punkt = (t: number): [number, number] =>
     typ === "naszyjnik" ? [-0.84 * Math.sin(t) * (1 - 0.24 * Math.cos(t)), -Math.cos(t)] : [-Math.sin(t), -0.95 * Math.cos(t)];
@@ -262,19 +366,66 @@ export function ksztalt({ typ, dlugosc, rozmiar }: Pick<Projekt, "typ" | "dlugos
     const f = (cel - droga[a]) / (droga[b] - droga[a]);
     const [p, q] = [surowe[a], surowe[b]];
     return {
-      x: zaokr((p[0] + (q[0] - p[0]) * f) * skala),
-      y: zaokr((p[1] + (q[1] - p[1]) * f) * skala),
-      kat: zaokr((Math.atan2(q[1] - p[1], q[0] - p[0]) * 180) / Math.PI),
+      x: (p[0] + (q[0] - p[0]) * f) * skala,
+      y: (p[1] + (q[1] - p[1]) * f) * skala,
+      kat: (Math.atan2(q[1] - p[1], q[0] - p[0]) * 180) / Math.PI,
     };
   };
 
-  const n = liczbaKoralikow({ typ, dlugosc, rozmiar });
-  const start = TYPY[typ].zapiecie / 2;
-  const odstep = (L - 2 * start) / n;
-  const linia = Array.from({ length: 181 }, (_, i) => naDrodze(start + ((L - 2 * start) * i) / 180));
+  const start = ZAPIECIE / 2;
+  const dostepne = L - ZAPIECIE;
+  const rozmiary = koraliki.map((k) => (k.drobny ? KAMYCZEK_MM.naNici : KAMIEN_MM));
+  // resztka krótsza niż jeden kamyczek rozkłada się niewidocznie po całej nici
+  const luz = dostepne / rozmiary.reduce((a, b) => a + b, 0);
+  const srodki: number[] = [];
+  let s = start;
+  for (const mm of rozmiary) {
+    srodki.push(s + (mm * luz) / 2);
+    s += mm * luz;
+  }
+
+  const linia = Array.from({ length: 181 }, (_, i) => naDrodze(start + (dostepne * i) / 180));
   return {
-    miejsca: Array.from({ length: n }, (_, i) => naDrodze(start + (i + 0.5) * odstep)),
+    miejsca: srodki.map(naDrodze),
     nic: linia,
-    zapiecie: start ? { lewy: linia[0], prawy: linia[180] } : null,
+    zapiecie: { lewy: linia[0], prawy: linia[180] },
+    zawieszki: rozwies(projekt, koraliki, srodki).map(({ slug, s: gdzie }) => {
+      const { x, y, kat } = naDrodze(gdzie);
+      // na zewnątrz od nici, ale trochę w dół - tak układa się na stole
+      const rad = (kat * Math.PI) / 180;
+      const [dx, dy] = [-Math.sin(rad), Math.cos(rad) + 0.5];
+      const d = Math.hypot(dx, dy) || 1;
+      return { slug, x, y, kat, dx: dx / d, dy: dy / d };
+    }),
   };
+}
+
+/** Na której długości nici (mm) wisi każda zawieszka. Kółko trafia na drobny kamyczek albo między perły, żeby nie zasłaniać kamienia. */
+function rozwies({ typ, dlugosc, zawieszki, gdzie, ziarno }: Projekt, koraliki: Koralik[], srodki: number[]) {
+  const lista = przeplec(zawieszki);
+  const n = lista.length;
+  const L = dlugosc * 10;
+  const krok = typ === "naszyjnik" ? 19 : 17;
+  const bok = L * (typ === "naszyjnik" ? 0.17 : 0.2);
+  const los = losowe(ziarno + 977);
+  const cele = lista.map((_, j) => {
+    if (gdzie === "srodek") return L / 2 + (j - (n - 1) / 2) * krok;
+    if (gdzie === "boki") return L / 2 + (j % 2 ? -1 : 1) * (bok + Math.floor(j / 2) * krok);
+    // różnie: każda w swoim przedziale, więc się nie zderzają
+    return L * (0.17 + (0.66 * (j + 0.2 + 0.6 * los())) / n);
+  });
+  // bez drobnych kamyczków (całość z pereł) kółko wchodzi między dwa koraliki
+  const naKamyczkach = srodki.filter((_, i) => koraliki[i].drobny);
+  const punkty = naKamyczkach.length ? naKamyczkach : srodki.slice(1).map((s, i) => (s + srodki[i]) / 2);
+  const zajete: number[] = [];
+  return lista.map((slug, j) => {
+    const najblizszy = (odstep: number) => {
+      const wolne = punkty.filter((s) => zajete.every((z) => Math.abs(z - s) >= odstep));
+      return wolne.length ? wolne.reduce((a, b) => (Math.abs(b - cele[j]) < Math.abs(a - cele[j]) ? b : a)) : undefined;
+    };
+    // najpierw z odstępem, żeby sąsiednie zawieszki na siebie nie zachodziły
+    const s = najblizszy(krok * 0.8) ?? najblizszy(1) ?? cele[j];
+    zajete.push(s);
+    return { slug, s };
+  });
 }

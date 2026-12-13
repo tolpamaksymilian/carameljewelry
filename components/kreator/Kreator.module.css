@@ -71,7 +71,10 @@
   opacity: 1;
 }
 
-/* w środku naszyjnika, gdzie nie ma koralików */
+.stol[data-zawieszki] .glebia {
+  bottom: 74%;
+}
+
 .podpowiedz {
   position: absolute;
   top: calc(50% - 24px);
@@ -185,8 +188,9 @@
   padding: 0;
   border: 0;
 }
-.wybor legend {
-  margin-bottom: 0.5rem;
+.wybor legend,
+.etykieta {
+  margin: 0 0 0.5rem;
   padding: 0;
   font-size: 0.92rem;
   color: var(--caramel-dark);
@@ -271,11 +275,6 @@
   cursor: default;
 }
 
-.zestawy {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-}
 .zestaw {
   min-height: 44px;
   padding: 0 1em;
@@ -295,7 +294,7 @@
   background: rgba(170, 104, 52, 0.1);
 }
 
-/* ---------- wskaźnik 0-100% ---------- */
+/* ---------- ile kamieni z limitu ---------- */
 
 .wskaznik {
   display: flex;
@@ -321,9 +320,6 @@
 .pasek span {
   flex-basis: 0;
   transition: flex-grow 0.3s var(--ease-out);
-}
-.pasekKrysztal {
-  background: repeating-linear-gradient(120deg, #eef2f3 0 5px, #d9e0e3 5px 10px);
 }
 
 /* ---------- paleta: wszystkie kamienie naraz, wybrane zaznaczone ---------- */
@@ -391,131 +387,130 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- wybrane kamienie ---------- */
+/* zawieszki są większe i nie są kwadratowe */
+.paleta[data-duze] {
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+}
+.paleta[data-duze] img {
+  width: 72px;
+  height: 84px;
+  object-fit: contain;
+}
 
-.kamienie {
-  display: flex;
-  flex-direction: column;
+/* ---------- wybrane: minus, liczba, plus ---------- */
+
+.lista {
   width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.kamien {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) auto 44px;
+.lista li {
+  display: flex;
   align-items: center;
-  column-gap: 0.9rem;
-  padding: 0.7rem 0;
+  gap: 0.8rem;
+  padding: 0.45rem 0;
 }
-.kamien + .kamien {
+.lista li + li {
   border-top: 1px solid var(--card-line);
 }
-.kamien img {
-  grid-row: span 2;
+.lista img {
+  object-fit: contain;
 }
-.kamienNazwa {
+.nazwa {
+  flex: 1;
+  min-width: 0;
   color: var(--chocolate);
 }
-
-.liczba {
+.licznik {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  color: var(--caramel-dark);
-}
-.liczba input {
-  width: 4rem;
-  min-height: 44px;
-  padding: 0 0.6rem;
   border: 1px solid var(--hairline);
-  border-radius: 12px;
+  border-radius: 999px;
   background: #fff;
-  font: inherit;
-  font-size: 1rem;
-  text-align: right;
-  color: var(--chocolate);
-  font-variant-numeric: tabular-nums;
-  appearance: textfield;
-  -moz-appearance: textfield;
 }
-.liczba input::-webkit-inner-spin-button,
-.liczba input::-webkit-outer-spin-button {
-  margin: 0;
-  -webkit-appearance: none;
-}
-
-.usun {
+.licznik button {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  margin-left: -0.4rem;
   border: 0;
   border-radius: 50%;
   background: none;
   color: var(--caramel-dark);
   cursor: pointer;
+  touch-action: manipulation;
 }
-.usun:hover {
+.licznik button:hover {
   color: var(--chocolate);
   background: rgba(170, 104, 52, 0.1);
 }
-.usun svg {
+.licznik button[aria-disabled="true"] {
+  opacity: 0.35;
+  cursor: default;
+}
+.licznik svg {
   width: 18px;
   height: 18px;
 }
+.licznik output {
+  min-width: 1.6em;
+  text-align: center;
+  font-weight: 500;
+  color: var(--chocolate);
+  font-variant-numeric: tabular-nums;
+}
 
-/* suwak: wypełnienie do wartości, jaśniej - ile jeszcze można, potem tor niedostępny */
-.suwak {
-  grid-column: 2 / -1;
-  width: 100%;
-  height: 32px;
+/* ---------- kolory drobnych kamyczków ---------- */
+
+.kolory {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
   margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kolory[hidden] {
+  display: none;
+}
+.kolor {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  min-height: 44px;
+  padding: 0 1em 0 0.7em;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
   background: none;
-  appearance: none;
-  -webkit-appearance: none;
+  font: inherit;
+  font-size: 0.92rem;
+  color: var(--chocolate);
   cursor: pointer;
-  touch-action: pan-y;
-  --galka: 24px;
-  --x: calc(var(--galka) / 2 + (100% - var(--galka)) * var(--v) / 100);
-  --m: calc(var(--galka) / 2 + (100% - var(--galka)) * var(--max) / 100);
-  --tor: linear-gradient(
-    90deg,
-    var(--kolor) 0 var(--x),
-    rgba(170, 104, 52, 0.34) var(--x) var(--m),
-    rgba(170, 104, 52, 0.12) var(--m)
-  );
+  transition:
+    background-color 0.3s var(--ease-out),
+    border-color 0.3s var(--ease-out);
 }
-.suwak::-webkit-slider-runnable-track {
-  height: 6px;
-  border-radius: 999px;
-  background: var(--tor);
-  box-shadow: inset 0 0 0 1px rgba(43, 27, 19, 0.12);
+.kolor:hover {
+  border-color: var(--copper);
 }
-.suwak::-moz-range-track {
-  height: 6px;
-  border-radius: 999px;
-  background: var(--tor);
-  box-shadow: inset 0 0 0 1px rgba(43, 27, 19, 0.12);
+.kolor[aria-pressed="true"] {
+  border-color: var(--copper);
+  background: rgba(170, 104, 52, 0.14);
+  box-shadow: inset 0 0 0 1px var(--copper);
 }
-.suwak::-webkit-slider-thumb {
-  width: var(--galka);
-  height: var(--galka);
-  margin-top: -9px;
-  border: 2px solid #fffaf4;
-  border-radius: 50%;
-  background: var(--copper);
-  box-shadow: 0 1px 5px rgba(43, 27, 19, 0.4);
-  -webkit-appearance: none;
+.kolor[aria-disabled="true"]:not([aria-pressed="true"]) {
+  opacity: 0.45;
+  cursor: default;
 }
-.suwak::-moz-range-thumb {
+.kolor span,
+.drobne i {
   width: 20px;
   height: 20px;
-  border: 2px solid #fffaf4;
   border-radius: 50%;
-  background: var(--copper);
-  box-shadow: 0 1px 5px rgba(43, 27, 19, 0.4);
+  background:
+    radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.95) 0 8%, rgba(255, 255, 255, 0) 34%),
+    radial-gradient(circle at 36% 32%, rgba(255, 255, 255, 0.25), rgba(20, 10, 4, 0.42)), var(--kolor);
 }
 
 /* ---------- podsumowanie ---------- */
@@ -543,6 +538,29 @@
   display: flex;
   align-items: center;
   gap: 0.6rem;
+}
+.drobne {
+  grid-column: 1 / -1;
+}
+.drobne > span {
+  display: inline-flex;
+  min-width: 26px;
+  justify-content: center;
+}
+.drobne i {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.drobne i + i {
+  margin-left: -4px;
+}
+.sztuki img {
+  object-fit: contain;
+}
+.uwaga a {
+  color: var(--copper-deep);
+  text-underline-offset: 0.2em;
 }
 .uwaga {
   margin: 0;
@@ -664,6 +682,9 @@
   .kafelZdjecie img {
     width: 50px;
     height: 50px;
+  }
+  .paleta[data-duze] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

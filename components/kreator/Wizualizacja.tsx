@@ -2,18 +2,17 @@
 
 import { memo, useEffect, useRef, useState } from "react";
 import { PlusIcon } from "@/components/icons";
-import type { Projekt } from "@/lib/kreator";
+import type { Koralik, Projekt } from "@/lib/kreator";
 import styles from "./Kreator.module.css";
 import { Scena, WIDOKI, type Widok } from "./scena";
 
-type Props = { projekt: Projekt; koraliki: string[]; opis: string; tytul: string; podpis: string };
+type Props = { projekt: Projekt; koraliki: Koralik[]; opis: string; tytul: string; podpis: string };
 
 /**
  * Podgląd biżuterii: scena 3D, którą można obracać palcem albo myszą, i przyciski widoków.
  * Na telefonie jest przyklejony u góry, więc da się go zwinąć do wąskiego paska z miniaturą.
  */
 export const Wizualizacja = memo(function Wizualizacja({ projekt, koraliki, opis, tytul, podpis }: Props) {
-  const { typ, dlugosc, rozmiar, metal } = projekt;
   const plotnoRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const kartkaRef = useRef<HTMLDivElement>(null);
@@ -43,8 +42,8 @@ export const Wizualizacja = memo(function Wizualizacja({ projekt, koraliki, opis
   }, []);
 
   useEffect(() => {
-    scenaRef.current?.ustawDane({ projekt: { typ, dlugosc, rozmiar, metal }, koraliki });
-  }, [typ, dlugosc, rozmiar, metal, koraliki]);
+    scenaRef.current?.ustawDane({ projekt, koraliki });
+  }, [projekt, koraliki]);
 
   useEffect(() => {
     scenaRef.current?.ustawMini(zwiniety);
@@ -61,7 +60,7 @@ export const Wizualizacja = memo(function Wizualizacja({ projekt, koraliki, opis
   };
 
   return (
-    <div className={styles.stol} data-zwiniety={zwiniety || undefined} data-widok={widok}>
+    <div className={styles.stol} data-zwiniety={zwiniety || undefined} data-widok={widok} data-zawieszki={Object.keys(projekt.zawieszki).length > 0 || undefined}>
       <div className={styles.plotno} ref={plotnoRef} role="img" aria-label={opis}>
         <div className={styles.kartka} ref={kartkaRef} />
         <canvas ref={canvasRef} className={styles.koraliki} />
@@ -199,7 +198,7 @@ const ObrotIcon = () => (
     <path d="M20.5 3.5v4.2h-4.2" />
   </svg>
 );
-const MinusIcon = () => (
+export const MinusIcon = () => (
   <svg {...ikona}>
     <path d="M5 12h14" />
   </svg>
