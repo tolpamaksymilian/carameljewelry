@@ -26,7 +26,7 @@
   box-shadow: var(--card-shadow);
 }
 
-/* scena 3D: kartka (CSS 3D) i koraliki (canvas) rysowane tą samą kamerą - patrz scena.ts */
+/* płótno: manekin z biżuterią (manekin.ts) albo kartka w CSS 3D i koraliki na niej (kartka.ts) */
 .plotno {
   position: absolute;
   inset: 0;
@@ -39,6 +39,10 @@
 }
 .plotno:active {
   cursor: grabbing;
+}
+/* w zbliżeniu palec obraca w bok i przesuwa w pionie */
+.stol[data-widok="zblizenie"] .plotno {
+  touch-action: none;
 }
 .kartka {
   position: absolute;
@@ -55,31 +59,16 @@
   width: 100%;
   height: 100%;
 }
-/* zbliżenie: dalszy plan lekko nieostry, jak w obiektywie */
-.glebia {
-  position: absolute;
-  inset: 0 0 58%;
-  opacity: 0;
-  pointer-events: none;
-  -webkit-backdrop-filter: blur(5px);
-  backdrop-filter: blur(5px);
-  -webkit-mask-image: linear-gradient(#000 35%, transparent);
-  mask-image: linear-gradient(#000 35%, transparent);
-  transition: opacity 0.5s var(--ease-out);
-}
-.stol[data-widok="zblizenie"]:not([data-zwiniety]) .glebia {
-  opacity: 1;
+.kartka[hidden] {
+  display: none;
 }
 
-.stol[data-zawieszki] .glebia {
-  bottom: 74%;
-}
-
+/* pod szyją jest pusta skóra, a w zbliżeniu i na kartce - dół podglądu */
 .podpowiedz {
   position: absolute;
-  top: calc(50% - 24px);
+  top: 84px;
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translateX(-50%);
   white-space: nowrap;
   margin: 0;
   padding: 0.35rem 0.85rem;
@@ -91,7 +80,11 @@
   pointer-events: none;
   transition: opacity 0.5s var(--ease-out);
 }
-.stol:not([data-widok="zblizenie"]) .podpowiedz[data-widac] {
+.stol:not([data-widok="manekin"]) .podpowiedz {
+  top: auto;
+  bottom: 76px;
+}
+.podpowiedz[data-widac] {
   opacity: 1;
 }
 
@@ -123,6 +116,7 @@
   min-width: 44px;
   min-height: 44px;
   padding: 0 1.05em;
+  white-space: nowrap;
   border: 0;
   border-radius: 999px;
   background: none;
@@ -134,13 +128,74 @@
     background-color 0.25s var(--ease-out),
     color 0.25s var(--ease-out);
 }
-.sterowanie button:hover {
+.sterowanie button:hover,
+.ujecia button:hover:not(:disabled) {
   color: var(--chocolate);
   background: rgba(170, 104, 52, 0.12);
 }
 .sterowanie button[aria-pressed="true"] {
   color: var(--cream);
   background: var(--chocolate);
+}
+/* z której strony patrzę: strzałki i nazwa ujęcia */
+.ujecia {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  display: flex;
+  transform: translateX(-50%);
+  padding: 3px;
+  border: 1px solid var(--card-line);
+  border-radius: 999px;
+  background: rgba(255, 250, 244, 0.92);
+  box-shadow: 0 6px 20px -10px rgba(74, 44, 24, 0.55);
+}
+.ujecia button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-size: 0.92rem;
+  line-height: 1.1;
+  color: var(--caramel-dark);
+  cursor: pointer;
+  transition: background-color 0.25s var(--ease-out);
+}
+.ujecia button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.ujecia svg {
+  width: 19px;
+  height: 19px;
+}
+.ujecia button:last-child svg {
+  transform: scaleX(-1);
+}
+.ujecia .ujecie {
+  align-content: center;
+  gap: 5px;
+  min-width: 5.6rem;
+  color: var(--chocolate);
+}
+.kropki {
+  display: flex;
+  gap: 4px;
+}
+.kropki i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--caramel-dark);
+  opacity: 0.3;
+}
+.kropki i[data-jest] {
+  opacity: 1;
 }
 .lupa button {
   padding: 0;
@@ -239,6 +294,129 @@
 .opcja input:focus-visible + span {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
+}
+
+/* długość: rodzaje i suwak */
+.rodzaje {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+.rodzaje[data-typ="bransoletka"] {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.rodzaje button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  padding: 0.4rem 0.2rem;
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  background: none;
+  font: inherit;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: var(--caramel-dark);
+  cursor: pointer;
+  transition:
+    background-color 0.3s var(--ease-out),
+    color 0.3s var(--ease-out),
+    border-color 0.3s var(--ease-out);
+}
+.rodzaje strong {
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--chocolate);
+}
+.rodzaje button:hover {
+  border-color: var(--copper);
+}
+.rodzaje button[aria-pressed="true"],
+.rodzaje button[aria-pressed="true"] strong {
+  color: var(--cream);
+}
+.rodzaje button[aria-pressed="true"] {
+  background: var(--chocolate);
+  border-color: var(--chocolate);
+}
+.miara {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0.6rem 0 0.5rem;
+}
+.miara button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--hairline);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--caramel-dark);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.miara button:hover {
+  color: var(--chocolate);
+  border-color: var(--copper);
+}
+.miara button[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+.miara svg {
+  width: 18px;
+  height: 18px;
+}
+.miara output {
+  flex: none;
+  min-width: 3.6em;
+  text-align: right;
+  font-size: 1.1rem;
+  color: var(--chocolate);
+  font-variant-numeric: tabular-nums;
+}
+.miara input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin: 0 0.3rem;
+  background: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.miara input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--copper) var(--ile), var(--hairline) var(--ile));
+}
+.miara input::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--copper) var(--ile), var(--hairline) var(--ile));
+}
+.miara input::-webkit-slider-thumb {
+  width: 26px;
+  height: 26px;
+  margin-top: -10px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--copper);
+  box-shadow: 0 2px 8px rgba(74, 44, 24, 0.4);
+  -webkit-appearance: none;
+}
+.miara input::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--copper);
+  box-shadow: 0 2px 8px rgba(74, 44, 24, 0.4);
 }
 
 /* próbka metalu w opcji */
@@ -503,14 +681,9 @@
   opacity: 0.45;
   cursor: default;
 }
-.kolor span,
-.drobne i {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.95) 0 8%, rgba(255, 255, 255, 0) 34%),
-    radial-gradient(circle at 36% 32%, rgba(255, 255, 255, 0.25), rgba(20, 10, 4, 0.42)), var(--kolor);
+.probka {
+  flex: none;
+  height: 17px;
 }
 
 /* ---------- podsumowanie ---------- */
@@ -542,19 +715,6 @@
 .drobne {
   grid-column: 1 / -1;
 }
-.drobne > span {
-  display: inline-flex;
-  min-width: 26px;
-  justify-content: center;
-}
-.drobne i {
-  flex: none;
-  width: 14px;
-  height: 14px;
-}
-.drobne i + i {
-  margin-left: -4px;
-}
 .sztuki img {
   object-fit: contain;
 }
@@ -583,15 +743,36 @@
     height: clamp(232px, 31svh, 420px);
     box-shadow: 0 16px 30px -22px rgba(74, 44, 24, 0.7);
   }
-  .tylkoKomputer {
+  .tylkoKomputer,
+  .lupa:not([data-obrot]) {
     display: none !important;
   }
-  .podpowiedz {
+  .stol .podpowiedz {
+    top: 62px;
+    bottom: auto;
     font-size: 0.8rem;
   }
   .sterowanie {
     bottom: 8px;
     gap: 6px;
+  }
+  .ujecia {
+    top: 6px;
+    left: 6px;
+    transform: none;
+    padding: 0;
+  }
+  /* same kropki - nazwa zasłaniałaby naszyjnik */
+  .ujecia .ujecie {
+    min-width: 0;
+  }
+  .ujecia .ujecie > span:first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   /* ukryj / pokaż podgląd */
@@ -636,7 +817,7 @@
     background: #e6d0b4;
     pointer-events: none;
   }
-  .stol[data-zwiniety] :is(.sterowanie, .podpowiedz) {
+  .stol[data-zwiniety] :is(.sterowanie, .podpowiedz, .ujecia) {
     display: none;
   }
   .stol[data-zwiniety] .zwin {
@@ -672,6 +853,12 @@
 }
 
 @media (max-width: 480px) {
+  .rodzaje button {
+    font-size: 0.76rem;
+  }
+  .rodzaje strong {
+    font-size: 0.95rem;
+  }
   .paleta {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.2rem;
@@ -685,6 +872,13 @@
   }
   .paleta[data-duze] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 360px) {
+  .widoki button {
+    padding: 0 0.6em;
+    font-size: 0.86rem;
   }
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { PlusIcon } from "@/components/icons";
 import ui from "@/components/site/ui.module.css";
 import { KAMIENIE_KREATORA, KAMYCZKI, LIMITY, MAX_KOLOROW, PERLA, ZAWIESZKI, ZESTAWY } from "@/config/kreator-kamienie";
@@ -13,6 +13,7 @@ import {
   policz,
   poRowno,
   PROJEKT_DOMYSLNY,
+  rodzajDlugosci,
   suma,
   TYPY,
   ulozKoraliki,
@@ -33,6 +34,7 @@ import {
   type Wypelnienie,
 } from "@/lib/kreator";
 import { nbsp } from "@/lib/typografia";
+import { kamyczek } from "./kamyczki";
 import styles from "./Kreator.module.css";
 import { MinusIcon, Wizualizacja } from "./Wizualizacja";
 
@@ -169,13 +171,7 @@ export function Kreator() {
             opcje={(Object.keys(TYPY) as Typ[]).map((t) => [t, TYPY[t].nazwa])}
             onZmiana={(typ) => setProjekt((p) => zmienTyp(p, typ))}
           />
-          <Wybor
-            etykieta="Długość"
-            nazwa="dlugosc"
-            wartosc={projekt.dlugosc}
-            opcje={TYPY[projekt.typ].dlugosci.map((d) => [d, `${d} cm`])}
-            onZmiana={(dlugosc) => zmien({ dlugosc })}
-          />
+          <Dlugosc typ={projekt.typ} wartosc={projekt.dlugosc} onZmiana={(dlugosc) => zmien({ dlugosc })} />
           <Wybor<Metal>
             etykieta="Kolor zapięcia"
             nazwa="metal"
@@ -184,6 +180,7 @@ export function Kreator() {
             klasa={(m) => styles[m]}
             onZmiana={(metal) => zmien({ metal })}
           />
+          <p className={styles.uwaga}>{nbsp("Zapięcie jest z tyłu, więc zobaczysz je w widoku „Na kartce”.")}</p>
           <div className={styles.wybor} role="group" aria-labelledby="kr-zestawy">
             <p id="kr-zestawy" className={styles.etykieta}>
               Zacznij od gotowego zestawu
@@ -296,7 +293,7 @@ export function Kreator() {
                     aria-disabled={zablokowany}
                     onClick={() => przelaczKolor(k.slug)}
                   >
-                    <span style={{ "--kolor": k.kolor } as React.CSSProperties} />
+                    <Kamyczki slugi={[k.slug, k.slug, k.slug]} />
                     {k.nazwa}
                   </button>
                 </li>
@@ -363,11 +360,7 @@ export function Kreator() {
             ))}
             {!zPerel && (
               <li className={styles.drobne}>
-                <span aria-hidden="true">
-                  {projekt.kamyczki.map((k) => (
-                    <i key={k} style={{ "--kolor": KAMYCZEK[k].kolor } as React.CSSProperties} />
-                  ))}
-                </span>
+                <Kamyczki slugi={projekt.kamyczki} />
                 Drobne kamyczki - ok. {Math.round(podsumowanie.kamyczki / 5) * 5} szt. ({kolory})
               </li>
             )}
@@ -386,7 +379,74 @@ export function Kreator() {
   );
 }
 
+/** Długość: najpierw rodzaj (jak układa się na szyi albo do jakiego nadgarstka pasuje), potem suwak co do centymetra. */
+function Dlugosc({ typ, wartosc, onZmiana }: { typ: Typ; wartosc: number; onZmiana: (cm: number) => void }) {
+  const { min, max, rodzaje } = TYPY[typ];
+  const wybrany = rodzajDlugosci(typ, wartosc);
+  const ustaw = (cm: number) => onZmiana(Math.min(max, Math.max(min, cm)));
+  return (
+    <div className={styles.wybor} role="group" aria-labelledby="kr-dlugosc">
+      <p id="kr-dlugosc" className={styles.etykieta}>
+        Długość
+      </p>
+      <div className={styles.rodzaje} data-typ={typ}>
+        {rodzaje.map((r) => (
+          <button key={r.nazwa} type="button" aria-pressed={r === wybrany} onClick={() => ustaw(r.typowa)}>
+            <strong>{r.nazwa}</strong>
+            {r.zakres}
+          </button>
+        ))}
+      </div>
+      <div className={styles.miara}>
+        <button type="button" aria-label="Krócej o 1 cm" aria-disabled={wartosc <= min} onClick={() => ustaw(wartosc - 1)}>
+          <MinusIcon />
+        </button>
+        <input
+          type="range"
+          min={min}
+          max={max}
+          step={1}
+          value={wartosc}
+          aria-label="Długość w centymetrach"
+          aria-valuetext={`${wartosc} cm, ${wybrany.nazwa}`}
+          style={{ "--ile": `${((wartosc - min) / (max - min)) * 100}%` } as React.CSSProperties}
+          onChange={(e) => ustaw(Number(e.target.value))}
+        />
+        <button type="button" aria-label="Dłużej o 1 cm" aria-disabled={wartosc >= max} onClick={() => ustaw(wartosc + 1)}>
+          <PlusIcon />
+        </button>
+        <output>{wartosc} cm</output>
+      </div>
+      <p className={styles.uwaga}>
+        {nbsp(
+          typ === "naszyjnik"
+            ? `${wybrany.opis} Manekin ma przeciętne wymiary, więc na Tobie naszyjnik może leżeć trochę inaczej.`
+            : `${wybrany.opis} Zmierz nadgarstek na styk, zapas jest już wliczony.`,
+        )}
+      </p>
+    </div>
+  );
+}
+
 type Pozycja = { slug: string; nazwa: string; zdjecie: string };
+
+/** Próbka drobnych kamyczków: kilka obok siebie na nici, takich samych jak na podglądzie. */
+function Kamyczki({ slugi }: { slugi: string[] }) {
+  const [srednica, naNici] = [17 * 3, 13.5 * 3];
+  const lista = slugi.join();
+  const rysuj = useCallback(
+    (c: HTMLCanvasElement | null) => {
+      const g = c?.getContext("2d");
+      if (!g) return;
+      g.clearRect(0, 0, c!.width, c!.height);
+      g.imageSmoothingQuality = "high";
+      lista.split(",").forEach((slug, i) => g.drawImage(kamyczek(slug, 0, 1), i * naNici, 0, srednica, srednica));
+    },
+    [lista, naNici, srednica],
+  );
+  const w = naNici * (slugi.length - 1) + srednica;
+  return <canvas ref={rysuj} className={styles.probka} width={w} height={srednica} style={{ width: w / 3 }} aria-hidden="true" />;
+}
 
 function Naglowek({ id, tytul, pusty, onWyczysc }: { id: string; tytul: string; pusty: boolean; onWyczysc: () => void }) {
   return (

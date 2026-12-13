@@ -4,12 +4,16 @@ import { memo, useEffect, useRef, useState } from "react";
 import { PlusIcon } from "@/components/icons";
 import type { Koralik, Projekt } from "@/lib/kreator";
 import styles from "./Kreator.module.css";
-import { Scena, WIDOKI, type Widok } from "./scena";
+import { Kartka } from "./kartka";
+import { Manekin, NA_WPROST, UJECIA } from "./manekin";
+
+type Widok = "manekin" | "zblizenie" | "kartka";
+const WIDOKI: Record<Widok, string> = { manekin: "Na manekinie", zblizenie: "Zbliżenie", kartka: "Na kartce" };
 
 type Props = { projekt: Projekt; koraliki: Koralik[]; opis: string; tytul: string; podpis: string };
 
 /**
- * Podgląd biżuterii: scena 3D, którą można obracać palcem albo myszą, i przyciski widoków.
+ * Podgląd biżuterii na obracanym manekinie (całość albo zbliżenie) i na kartce, gdzie widać zapięcie.
  * Na telefonie jest przyklejony u góry, więc da się go zwinąć do wąskiego paska z miniaturą.
  */
 export const Wizualizacja = memo(function Wizualizacja({ projekt, koraliki, opis, tytul, podpis }: Props) {
@@ -17,16 +21,26 @@ export const Wizualizacja = memo(function Wizualizacja({ projekt, koraliki, opis
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const kartkaRef = useRef<HTMLDivElement>(null);
   const przyciskiRef = useRef<HTMLDivElement>(null);
-  const scenaRef = useRef<Scena | null>(null);
-  const [widok, setWidok] = useState<Widok>("skos");
+  const scenaRef = useRef<Manekin | Kartka | null>(null);
+  const [widok, setWidok] = useState<Widok>("manekin");
   const [zwiniety, setZwiniety] = useState(false);
   const [podpowiedz, setPodpowiedz] = useState(true);
+  const [ujecie, setUjecie] = useState(NA_WPROST);
+  /** bez WebGL jest tylko zdjęcie z przodu */
+  const [obracalny, setObracalny] = useState(false);
+  const naKartce = widok === "kartka";
 
+  // efekty idą po kolei: najpierw scena dla widoku, potem dane, zbliżenie i zwinięcie
   useEffect(() => {
     const [box, canvas, kartka] = [plotnoRef.current, canvasRef.current, kartkaRef.current];
     if (!box || !canvas || !kartka) return;
-    const scena = new Scena(canvas, kartka);
+    const scena = naKartce ? new Kartka(canvas, kartka) : new Manekin(canvas, setUjecie);
     scenaRef.current = scena;
+    if (scena instanceof Manekin)
+      queueMicrotask(() => {
+        setObracalny(scena.obracalny);
+        setUjecie(NA_WPROST);
+      });
     const obserwator = new ResizeObserver(() => {
       const przyciski = przyciskiRef.current;
       scena.ustawRozmiar(box.clientWidth, box.clientHeight, przyciski?.offsetParent ? przyciski.offsetHeight + 10 : 0);
@@ -39,37 +53,74 @@ export const Wizualizacja = memo(function Wizualizacja({ projekt, koraliki, opis
       scena.zniszcz();
       scenaRef.current = null;
     };
-  }, []);
+  }, [naKartce]);
 
   useEffect(() => {
     scenaRef.current?.ustawDane({ projekt, koraliki });
-  }, [projekt, koraliki]);
+  }, [projekt, koraliki, naKartce]);
+
+  useEffect(() => {
+    const scena = scenaRef.current;
+    if (scena instanceof Manekin) scena.ustawZblizenie(widok === "zblizenie", false);
+  }, [widok]);
 
   useEffect(() => {
     scenaRef.current?.ustawMini(zwiniety);
-  }, [zwiniety]);
+  }, [zwiniety, naKartce]);
 
   useEffect(() => {
-    const t = window.setTimeout(() => setPodpowiedz(false), 6000);
+    const t = window.setTimeout(() => setPodpowiedz(false), 7000);
     return () => window.clearTimeout(t);
   }, []);
 
+  const pokazUjecie = (i: number) => {
+    setPodpowiedz(false);
+    if (scenaRef.current instanceof Manekin) scenaRef.current.ustawUjecie(i);
+  };
+
   const pokaz = (w: Widok) => {
     setWidok(w);
-    scenaRef.current?.ustawWidok(w);
+    if (w !== widok) return;
+    // drugie kliknięcie cofa ręczne obroty i przesunięcia
+    const scena = scenaRef.current;
+    if (scena instanceof Manekin) scena.ustawZblizenie(w === "zblizenie");
+    else scena?.wyjsciowy();
   };
 
   return (
-    <div className={styles.stol} data-zwiniety={zwiniety || undefined} data-widok={widok} data-zawieszki={Object.keys(projekt.zawieszki).length > 0 || undefined}>
+    <div className={styles.stol} data-zwiniety={zwiniety || undefined} data-widok={widok}>
       <div className={styles.plotno} ref={plotnoRef} role="img" aria-label={opis}>
-        <div className={styles.kartka} ref={kartkaRef} />
+        <div className={styles.kartka} ref={kartkaRef} hidden={!naKartce} />
         <canvas ref={canvasRef} className={styles.koraliki} />
-        <div className={styles.glebia} />
       </div>
 
-      <p className={styles.podpowiedz} data-widac={podpowiedz || undefined} aria-hidden="true">
+      <p className={styles.podpowiedz} data-widac={((naKartce || obracalny) && podpowiedz) || undefined} aria-hidden="true">
         Przeciągnij, żeby obrócić
       </p>
+
+      {!naKartce && obracalny && (
+        <div className={styles.ujecia} role="group" aria-label="Strona, z której patrzysz">
+          <button type="button" aria-label="Pokaż bardziej z lewej" disabled={ujecie === 0} onClick={() => pokazUjecie(ujecie - 1)}>
+            <BokIcon />
+          </button>
+          <button type="button" className={styles.ujecie} aria-label="Wróć na wprost" onClick={() => pokazUjecie(NA_WPROST)}>
+            <span aria-live="polite">{UJECIA[ujecie].nazwa}</span>
+            <span className={styles.kropki} aria-hidden="true">
+              {UJECIA.map((u, i) => (
+                <i key={u.nazwa} data-jest={i === ujecie || undefined} />
+              ))}
+            </span>
+          </button>
+          <button
+            type="button"
+            aria-label="Pokaż bardziej z prawej"
+            disabled={ujecie === UJECIA.length - 1}
+            onClick={() => pokazUjecie(ujecie + 1)}
+          >
+            <BokIcon />
+          </button>
+        </div>
+      )}
 
       <div className={styles.sterowanie} ref={przyciskiRef}>
         <div className={styles.widoki} role="group" aria-label="Widok">
@@ -79,10 +130,17 @@ export const Wizualizacja = memo(function Wizualizacja({ projekt, koraliki, opis
             </button>
           ))}
         </div>
-        <div className={styles.lupa}>
-          <button type="button" aria-label="Obróć" title="Obróć" onClick={() => scenaRef.current?.obroc(45)}>
-            <ObrotIcon />
-          </button>
+        <div className={styles.lupa} data-obrot={naKartce || undefined}>
+          {naKartce && (
+            <button
+              type="button"
+              aria-label="Obróć"
+              title="Obróć"
+              onClick={() => scenaRef.current instanceof Kartka && scenaRef.current.obroc(45)}
+            >
+              <ObrotIcon />
+            </button>
+          )}
           <button
             type="button"
             className={styles.tylkoKomputer}
@@ -127,8 +185,8 @@ export const Wizualizacja = memo(function Wizualizacja({ projekt, koraliki, opis
   );
 });
 
-/** Jeden palec albo mysz obraca, dwa palce przybliżają; przewijanie strony w pionie działa jak zwykle. */
-function podepnijGesty(el: HTMLElement, scena: Scena, naPoczatku: () => void) {
+/** Jeden palec albo mysz obraca, dwa palce przybliżają. */
+function podepnijGesty(el: HTMLElement, scena: Manekin | Kartka, naPoczatku: () => void) {
   const palce = new Map<number, { x: number; y: number }>();
   let rozstaw = 0;
   let predkosc = 0;
@@ -157,8 +215,8 @@ function podepnijGesty(el: HTMLElement, scena: Scena, naPoczatku: () => void) {
       if (rozstaw > 0) scena.przybliz(teraz / rozstaw);
       rozstaw = teraz;
     } else if (palce.size === 1 && (dx || dy)) {
-      // dotyk w pionie przewija stronę, więc pochylanie zostaje dla myszy
-      scena.przeciagnij(dx, e.pointerType === "touch" ? 0 : dy);
+      // tam, gdzie dotyk w pionie przewija stronę, ruch w górę i w dół zostaje dla myszy
+      scena.przeciagnij(dx, e.pointerType === "touch" && getComputedStyle(el).touchAction !== "none" ? 0 : dy);
       predkosc = predkosc * 0.6 + (dx / Math.max(1, e.timeStamp - ostatnio)) * 0.4;
       ostatnio = e.timeStamp;
     }
@@ -201,6 +259,11 @@ const ObrotIcon = () => (
 export const MinusIcon = () => (
   <svg {...ikona}>
     <path d="M5 12h14" />
+  </svg>
+);
+const BokIcon = () => (
+  <svg {...ikona}>
+    <path d="m14.5 6-6 6 6 6" />
   </svg>
 );
 const StrzalkaIcon = () => (

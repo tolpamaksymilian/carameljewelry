@@ -16,7 +16,7 @@ export const LIMITY = {
 
 /** Średnica kamienia i drobnego kamyczka w mm. Kamyczek jest spłaszczony, więc na nici zajmuje mniej. */
 export const KAMIEN_MM = 6;
-export const KAMYCZEK_MM = { srednica: 3, naNici: 2.6 };
+export const KAMYCZEK_MM = { srednica: 3.4, naNici: 2.6 };
 
 /** Jedyny kamień bez limitu sztuk: perłami można wypełnić całą nić zamiast drobnych kamyczków. */
 export const PERLA = "perla";
@@ -60,25 +60,23 @@ export type Kamyczek = {
   slug: string;
   nazwa: string;
   kolor: string;
-  /** metal ma mocniejszy kontrast i jaśniejszy połysk */
-  metal?: boolean;
-  /** bez zdjęcia koralik rysuje się sam z koloru */
-  zdjecie?: string;
+  /** z czego jest: od tego zależy połysk i odbicia na podglądzie */
+  rodzaj: "metal" | "perla" | "szklo" | "krysztal";
 };
 
 /** Drobne kamyczki między kamieniami. */
 export const KAMYCZKI: Kamyczek[] = [
-  { slug: "zlote", nazwa: "Złote", kolor: "#e0b04f", metal: true },
-  { slug: "srebrne", nazwa: "Srebrne", kolor: "#cbd0d6", metal: true },
-  { slug: "perlowe", nazwa: "Perłowe", kolor: "#f1ebdf" },
-  { slug: "przezroczyste", nazwa: "Przezroczyste", kolor: "#dbe3e6", zdjecie: zdjecie("krysztal") },
-  { slug: "miodowe", nazwa: "Miodowe", kolor: "#d98a1f" },
-  { slug: "czerwone", nazwa: "Czerwone", kolor: "#c2202b" },
-  { slug: "rozowe", nazwa: "Różowe", kolor: "#ea8fa8" },
-  { slug: "granatowe", nazwa: "Granatowe", kolor: "#20357f" },
-  { slug: "zielone", nazwa: "Zielone", kolor: "#1f7a4d" },
-  { slug: "brazowe", nazwa: "Brązowe", kolor: "#5d3a22" },
-  { slug: "czarne", nazwa: "Czarne", kolor: "#232124" },
+  { slug: "zlote", nazwa: "Złote", kolor: "#e0b04f", rodzaj: "metal" },
+  { slug: "srebrne", nazwa: "Srebrne", kolor: "#cbd0d6", rodzaj: "metal" },
+  { slug: "perlowe", nazwa: "Perłowe", kolor: "#f1ebdf", rodzaj: "perla" },
+  { slug: "przezroczyste", nazwa: "Przezroczyste", kolor: "#dbe3e6", rodzaj: "krysztal" },
+  { slug: "miodowe", nazwa: "Miodowe", kolor: "#d98a1f", rodzaj: "krysztal" },
+  { slug: "czerwone", nazwa: "Czerwone", kolor: "#c2202b", rodzaj: "szklo" },
+  { slug: "rozowe", nazwa: "Różowe", kolor: "#ea8fa8", rodzaj: "szklo" },
+  { slug: "granatowe", nazwa: "Granatowe", kolor: "#20357f", rodzaj: "krysztal" },
+  { slug: "zielone", nazwa: "Zielone", kolor: "#1f7a4d", rodzaj: "krysztal" },
+  { slug: "brazowe", nazwa: "Brązowe", kolor: "#5d3a22", rodzaj: "szklo" },
+  { slug: "czarne", nazwa: "Czarne", kolor: "#232124", rodzaj: "krysztal" },
 ];
 export const MAX_KOLOROW = 3;
 
@@ -92,6 +90,10 @@ export type Zawieszka = {
   proporcje: number;
   /** gdzie przechodzi nić: ułamek szerokości i wysokości zdjęcia */
   kolko: [number, number];
+  /** grubość względem szerokości: owoce są pękate, półksiężyce płaskie */
+  grubosc: number;
+  /** kolor metalu kółka, na którym wisi */
+  metal: "zloto" | "czern";
   /** cena za sztukę w zł - na razie nieużywana */
   cena?: number;
 };
@@ -99,10 +101,46 @@ export type Zawieszka = {
 const zawieszka = (slug: string) => `/kreator/zawieszki/${slug}.webp`;
 
 export const ZAWIESZKI: Zawieszka[] = [
-  { slug: "truskawka", nazwa: "Truskawka", zdjecie: zawieszka("truskawka"), mm: 18, proporcje: 0.639, kolko: [0.514, 0.129] },
-  { slug: "wisienki", nazwa: "Wisienki", zdjecie: zawieszka("wisienki"), mm: 21, proporcje: 0.706, kolko: [0.503, 0.091] },
-  { slug: "cytrynka", nazwa: "Cytrynka", zdjecie: zawieszka("cytrynka"), mm: 19, proporcje: 0.611, kolko: [0.496, 0.095] },
-  { slug: "pomarancza", nazwa: "Pomarańcza", zdjecie: zawieszka("pomarancza"), mm: 19, proporcje: 0.676, kolko: [0.463, 0.114] },
+  {
+    slug: "truskawka",
+    nazwa: "Truskawka",
+    zdjecie: zawieszka("truskawka"),
+    mm: 18,
+    proporcje: 0.639,
+    kolko: [0.514, 0.129],
+    grubosc: 0.75,
+    metal: "zloto",
+  },
+  {
+    slug: "wisienki",
+    nazwa: "Wisienki",
+    zdjecie: zawieszka("wisienki"),
+    mm: 21,
+    proporcje: 0.706,
+    kolko: [0.503, 0.091],
+    grubosc: 0.5,
+    metal: "zloto",
+  },
+  {
+    slug: "cytrynka",
+    nazwa: "Cytrynka",
+    zdjecie: zawieszka("cytrynka"),
+    mm: 19,
+    proporcje: 0.611,
+    kolko: [0.496, 0.095],
+    grubosc: 0.8,
+    metal: "zloto",
+  },
+  {
+    slug: "pomarancza",
+    nazwa: "Pomarańcza",
+    zdjecie: zawieszka("pomarancza"),
+    mm: 19,
+    proporcje: 0.676,
+    kolko: [0.463, 0.114],
+    grubosc: 0.85,
+    metal: "zloto",
+  },
   {
     slug: "zloty-polksiezyc",
     nazwa: "Złoty półksiężyc",
@@ -110,6 +148,8 @@ export const ZAWIESZKI: Zawieszka[] = [
     mm: 21,
     proporcje: 0.843,
     kolko: [0.499, 0.054],
+    grubosc: 0.22,
+    metal: "zloto",
   },
   {
     slug: "czarny-polksiezyc",
@@ -118,6 +158,8 @@ export const ZAWIESZKI: Zawieszka[] = [
     mm: 24,
     proporcje: 0.662,
     kolko: [0.535, 0.104],
+    grubosc: 0.22,
+    metal: "czern",
   },
 ];
 

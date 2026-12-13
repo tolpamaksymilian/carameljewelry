@@ -36,10 +36,51 @@ export type Projekt = {
   ziarno: number;
 };
 
-export const TYPY: Record<Typ, { nazwa: string; dlugosci: number[]; domyslna: number }> = {
-  naszyjnik: { nazwa: "Naszyjnik", dlugosci: [40, 45, 50], domyslna: 45 },
-  bransoletka: { nazwa: "Bransoletka", dlugosci: [16, 17, 18, 19], domyslna: 17 },
+/** Nazwany przedział długości: od `od` cm do następnego; `typowa` ustawia się po wybraniu. */
+export type Rodzaj = { nazwa: string; zakres: string; od: number; typowa: number; opis: string };
+
+export const TYPY: Record<Typ, { nazwa: string; min: number; max: number; domyslna: number; rodzaje: Rodzaj[] }> = {
+  naszyjnik: {
+    nazwa: "Naszyjnik",
+    min: 30,
+    max: 60,
+    domyslna: 45,
+    rodzaje: [
+      {
+        nazwa: "Collar",
+        zakres: "30-35 cm",
+        od: 30,
+        typowa: 33,
+        opis: "Obroża, ściśle przy szyi, w połowie jej wysokości. Najpierw zmierz obwód szyi.",
+      },
+      { nazwa: "Choker", zakres: "35-40 cm", od: 35, typowa: 38, opis: "U podstawy szyi, tuż nad obojczykami." },
+      {
+        nazwa: "Princess",
+        zakres: "42-48 cm",
+        od: 42,
+        typowa: 45,
+        opis: "Na obojczykach albo tuż pod nimi. Klasyczna długość, dobra do drobnych zawieszek.",
+      },
+      { nazwa: "Matinee", zakres: "50-60 cm", od: 50, typowa: 55, opis: "Na dekolcie, między obojczykami a biustem." },
+    ],
+  },
+  bransoletka: {
+    nazwa: "Bransoletka",
+    min: 15,
+    max: 25,
+    domyslna: 17,
+    rodzaje: [
+      { nazwa: "XS", zakres: "15-16 cm", od: 15, typowa: 15, opis: "Na nadgarstek 13,5-14,5 cm: bardzo drobny, także dziecięcy." },
+      { nazwa: "S", zakres: "17-18 cm", od: 17, typowa: 17, opis: "Na nadgarstek 15-16 cm: szczupły damski." },
+      { nazwa: "M", zakres: "19-20 cm", od: 19, typowa: 19, opis: "Na nadgarstek 17-18 cm: standardowy damski albo szczupły męski." },
+      { nazwa: "L", zakres: "21-22 cm", od: 21, typowa: 21, opis: "Na nadgarstek 19-20 cm: męski albo szerszy damski." },
+      { nazwa: "XL", zakres: "od 23 cm", od: 23, typowa: 23, opis: "Na nadgarstek od 21 cm: mocno zbudowana ręka." },
+    ],
+  },
 };
+export const rodzajDlugosci = (typ: Typ, dlugosc: number): Rodzaj =>
+  TYPY[typ].rodzaje.findLast((r) => r.od <= dlugosc) ?? TYPY[typ].rodzaje[0];
+
 /** Miejsce na zapięcie w mm (bez koralików). */
 const ZAPIECIE = 20;
 export const METALE: Record<Metal, string> = { zloto: "Złoty", srebro: "Srebrny" };
@@ -203,10 +244,9 @@ export type Koralik = { slug: string; drobny: boolean };
 function ileWypelnienia({ dlugosc, kamienie, wypelnienie, zawieszki, gdzie }: Projekt): number {
   const k = suma(kamienie);
   const wolne = dlugosc * 10 - ZAPIECIE - k * KAMIEN_MM;
-  if (wypelnienie === "kamyczki") return Math.floor(wolne / KAMYCZEK_MM.naNici);
-  const n = Math.floor(wolne / KAMIEN_MM);
-  // zawieszka wisi między perłami, więc przy parzystej liczbie trafia dokładnie w środek
-  return !k && n % 2 && gdzie === "srodek" && suma(zawieszki) % 2 ? n - 1 : n;
+  const n = Math.floor(wolne / (wypelnienie === "kamyczki" ? KAMYCZEK_MM.naNici : KAMIEN_MM));
+  // zawieszka wisi między koralikami, więc przy parzystej liczbie trafia dokładnie w środek
+  return (k + n) % 2 && gdzie === "srodek" && suma(zawieszki) % 2 ? n - 1 : n;
 }
 
 /** Kolejne koraliki od zapięcia do zapięcia: kamienie naturalne, a między nimi drobne kamyczki. */
@@ -315,7 +355,7 @@ export function zLinku(tekst: string): Projekt | null {
   const perly = q.get("f") === "perly";
   return {
     typ,
-    dlugosc: TYPY[typ].dlugosci.includes(dlugosc) ? dlugosc : TYPY[typ].domyslna,
+    dlugosc: Number.isInteger(dlugosc) && dlugosc >= TYPY[typ].min && dlugosc <= TYPY[typ].max ? dlugosc : TYPY[typ].domyslna,
     metal: q.get("m") === "srebro" ? "srebro" : "zloto",
     kamienie: perly ? usun(kamienie, PERLA) : kamienie,
     ulozenie: Object.hasOwn(ULOZENIA, ulozenie) ? ulozenie : PROJEKT_DOMYSLNY.ulozenie,
@@ -372,24 +412,15 @@ export function ksztalt(projekt: Projekt, koraliki: Koralik[]): Ksztalt {
     };
   };
 
+  const { srodki, zawieszki } = rozmiesc(projekt, koraliki);
   const start = ZAPIECIE / 2;
   const dostepne = L - ZAPIECIE;
-  const rozmiary = koraliki.map((k) => (k.drobny ? KAMYCZEK_MM.naNici : KAMIEN_MM));
-  // resztka krótsza niż jeden kamyczek rozkłada się niewidocznie po całej nici
-  const luz = dostepne / rozmiary.reduce((a, b) => a + b, 0);
-  const srodki: number[] = [];
-  let s = start;
-  for (const mm of rozmiary) {
-    srodki.push(s + (mm * luz) / 2);
-    s += mm * luz;
-  }
-
   const linia = Array.from({ length: 181 }, (_, i) => naDrodze(start + (dostepne * i) / 180));
   return {
     miejsca: srodki.map(naDrodze),
     nic: linia,
     zapiecie: { lewy: linia[0], prawy: linia[180] },
-    zawieszki: rozwies(projekt, koraliki, srodki).map(({ slug, s: gdzie }) => {
+    zawieszki: zawieszki.map(({ slug, s: gdzie }) => {
       const { x, y, kat } = naDrodze(gdzie);
       // na zewnątrz od nici, ale trochę w dół - tak układa się na stole
       const rad = (kat * Math.PI) / 180;
@@ -400,23 +431,43 @@ export function ksztalt(projekt: Projekt, koraliki: Koralik[]): Ksztalt {
   };
 }
 
-/** Na której długości nici (mm) wisi każda zawieszka. Kółko trafia na drobny kamyczek albo między perły, żeby nie zasłaniać kamienia. */
+/** Położenie na nici w mm od zapięcia: środki kolejnych koralików i zawieszki. */
+export function rozmiesc(projekt: Projekt, koraliki: Koralik[]) {
+  const dostepne = projekt.dlugosc * 10 - ZAPIECIE;
+  const rozmiary = koraliki.map((k) => (k.drobny ? KAMYCZEK_MM.naNici : KAMIEN_MM));
+  // resztka krótsza niż jeden koralik rozkłada się niewidocznie po całej nici
+  const luz = dostepne / rozmiary.reduce((a, b) => a + b, 0);
+  const srodki: number[] = [];
+  let s = ZAPIECIE / 2;
+  for (const mm of rozmiary) {
+    srodki.push(s + (mm * luz) / 2);
+    s += mm * luz;
+  }
+  return { srodki, zawieszki: rozwies(projekt, koraliki, srodki) };
+}
+
+/** Na której długości nici (mm) wisi każda zawieszka. Kółko trafia między koraliki. */
 function rozwies({ typ, dlugosc, zawieszki, gdzie, ziarno }: Projekt, koraliki: Koralik[], srodki: number[]) {
   const lista = przeplec(zawieszki);
   const n = lista.length;
   const L = dlugosc * 10;
   const krok = typ === "naszyjnik" ? 19 : 17;
-  const bok = L * (typ === "naszyjnik" ? 0.17 : 0.2);
+  // tylko przód: to, co za szyją i pod nadgarstkiem, i tak byłoby niewidoczne
+  const przod = typ === "naszyjnik" ? 0.52 : 0.42;
+  // po bokach: kilka zawieszek z jednej strony zaczyna się bliżej środka, żeby ostatnia nie zaszła za krawędź
+  const bok = Math.min(L * (typ === "naszyjnik" ? 0.16 : 0.13), (L * przod) / 2.3 - (Math.ceil(n / 2) - 1) * krok);
   const los = losowe(ziarno + 977);
   const cele = lista.map((_, j) => {
     if (gdzie === "srodek") return L / 2 + (j - (n - 1) / 2) * krok;
     if (gdzie === "boki") return L / 2 + (j % 2 ? -1 : 1) * (bok + Math.floor(j / 2) * krok);
     // różnie: każda w swoim przedziale, więc się nie zderzają
-    return L * (0.17 + (0.66 * (j + 0.2 + 0.6 * los())) / n);
+    return L * (0.5 - przod / 2 + (przod * (j + 0.2 + 0.6 * los())) / n);
   });
-  // bez drobnych kamyczków (całość z pereł) kółko wchodzi między dwa koraliki
-  const naKamyczkach = srodki.filter((_, i) => koraliki[i].drobny);
-  const punkty = naKamyczkach.length ? naKamyczkach : srodki.slice(1).map((s, i) => (s + srodki[i]) / 2);
+  // kółko obejmuje nić między dwoma koralikami
+  const punkty = srodki.slice(1).map((s, i) => {
+    const [a, b] = [koraliki[i], koraliki[i + 1]].map((k) => (k.drobny ? KAMYCZEK_MM.naNici : KAMIEN_MM));
+    return srodki[i] + ((s - srodki[i]) * a) / (a + b);
+  });
   const zajete: number[] = [];
   return lista.map((slug, j) => {
     const najblizszy = (odstep: number) => {
