@@ -204,7 +204,8 @@
   width: 19px;
   height: 19px;
 }
-.zwin {
+.zwin,
+.caly {
   display: none;
 }
 
@@ -551,6 +552,12 @@
   height: 56px;
   filter: drop-shadow(0 2px 2px rgba(59, 33, 18, 0.28));
 }
+.rozmiar {
+  margin-top: -0.2rem;
+  font-size: 0.74rem;
+  white-space: nowrap;
+  opacity: 0.8;
+}
 .znaczek {
   position: absolute;
   right: -10px;
@@ -573,6 +580,68 @@
   width: 72px;
   height: 84px;
   object-fit: contain;
+}
+
+/* ---------- znaki zodiaku: osobna grupa, złote albo srebrne ---------- */
+
+.znaki {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: 100%;
+}
+.znaki h3 {
+  margin: 0;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--caramel-dark);
+}
+.znaki legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.znaki .kafelZdjecie img {
+  object-fit: contain;
+}
+
+/* ---------- literki: cały alfabet w małych przyciskach ---------- */
+
+.litery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 0.35rem;
+  width: 100%;
+}
+.litery h3 {
+  grid-column: 1 / -1;
+  margin: 0;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--caramel-dark);
+}
+.litery button {
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: #fff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #93681f;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.litery button:hover {
+  background: rgba(170, 104, 52, 0.08);
+}
+.litery button[aria-pressed="true"] {
+  border-color: var(--chocolate);
+  background: var(--chocolate);
+  color: #f3d9a0;
 }
 
 /* ---------- wybrane: minus, liczba, plus ---------- */
@@ -681,6 +750,10 @@
   opacity: 0.45;
   cursor: default;
 }
+.kolor img {
+  flex: none;
+  object-fit: contain;
+}
 .probka {
   flex: none;
   height: 17px;
@@ -729,6 +802,64 @@
   color: var(--caramel-dark);
 }
 
+/* ---------- prośba o wycenę ---------- */
+
+.formularz {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+  width: 100%;
+}
+.formularz label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 100%;
+  font-size: 0.92rem;
+  color: var(--caramel-dark);
+}
+.formularz :is(input, textarea) {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 14px;
+  background: #fff;
+  font: inherit;
+  /* poniżej 16 px telefon przybliża stronę po dotknięciu pola */
+  font-size: 1rem;
+  color: var(--chocolate);
+}
+.formularz textarea {
+  resize: vertical;
+}
+.formularz :is(input, textarea):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.dwa {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.9rem;
+  width: 100%;
+}
+.formularz .pulapka {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.formularz button[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: default;
+}
+.blad {
+  margin: 0;
+  color: #9c2f22;
+}
+
 /* ---------- telefon i tablet: podgląd zostaje u góry, gdy przewijasz ustawienia ---------- */
 
 @media (max-width: 900px) {
@@ -775,8 +906,9 @@
     white-space: nowrap;
   }
 
-  /* ukryj / pokaż podgląd */
-  .zwin {
+  /* ukryj / pokaż podgląd i otwarcie na cały ekran */
+  .zwin,
+  .caly {
     position: absolute;
     top: 6px;
     right: 6px;
@@ -806,6 +938,58 @@
     width: 17px;
     height: 17px;
     transition: transform 0.35s var(--ease-out);
+  }
+  .caly {
+    right: 98px;
+  }
+  .caly .zwinEtykieta {
+    padding-right: 0.9rem;
+    border-color: var(--chocolate);
+    color: var(--cream);
+    background: var(--chocolate);
+  }
+
+  /* cały ekran: wszystko z bliska, palcem obraca się i przesuwa, dwoma przybliża */
+  .podglad:has(.stol[data-pelny]) {
+    z-index: 150;
+  }
+  .stol[data-pelny] {
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    transition: none;
+  }
+  .stol[data-pelny] .plotno {
+    touch-action: none;
+    transition: none;
+  }
+  .stol[data-pelny] .zwin {
+    display: none;
+  }
+  .stol[data-pelny] .caly {
+    top: calc(10px + env(safe-area-inset-top));
+    right: calc(10px + env(safe-area-inset-right));
+  }
+  .stol[data-pelny] .ujecia {
+    top: calc(10px + env(safe-area-inset-top));
+    left: calc(10px + env(safe-area-inset-left));
+  }
+  .stol[data-pelny] .podpowiedz {
+    top: calc(70px + env(safe-area-inset-top));
+  }
+  .stol[data-pelny] .sterowanie {
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    flex-direction: column-reverse;
+    align-items: center;
+  }
+  .stol[data-pelny] .lupa {
+    display: flex !important;
+  }
+  .stol[data-pelny] .tylkoKomputer {
+    display: grid !important;
   }
   .stol[data-zwiniety] {
     height: 64px;
@@ -876,6 +1060,10 @@
 }
 
 @media (max-width: 360px) {
+  .kafel {
+    padding-inline: 0;
+    font-size: 0.7rem;
+  }
   .widoki button {
     padding: 0 0.6em;
     font-size: 0.86rem;
@@ -887,7 +1075,18 @@
   .podglad {
     position: static;
   }
-  .stol:not([data-zwiniety]) {
+  .stol:not([data-zwiniety], [data-pelny]) {
     height: 88svh;
+  }
+}
+@media (max-width: 900px) and (max-height: 480px) {
+  .stol[data-pelny] .sterowanie {
+    flex-direction: row;
+    justify-content: center;
+  }
+}
+@media (max-width: 350px) {
+  .stol:not([data-pelny]) .ujecie {
+    display: none;
   }
 }

@@ -1,9 +1,10 @@
-import { KAMIEN_MM, KAMYCZEK_MM } from "@/config/kreator-kamienie";
-import type { Metal, Typ } from "@/lib/kreator";
+import { KAMIEN_MM } from "@/config/kreator-kamienie";
+import { ZAPIECIE_Z_PRZODU, type Metal, type Typ } from "@/lib/kreator";
 import { glebokosc, MANEKIN, naManekinie, normalna, zaslania, type NaCiele, type UlozenieNaCiele } from "@/lib/manekin";
 import { bryla } from "./bryla";
-import { gladko, ogranicz, rysujKolko, rysujKoralik, rysujZawieszke, ZAWIESZKA, ZWIS_MM } from "./koraliki";
+import { cienKoralika, gladko, ogranicz, rysujKolko, rysujKoralik, rysujZawieszke, wymiary, ZAWIESZKA, ZWIS_MM } from "./koraliki";
 import { Scena, STOPIEN, type Dane } from "./scena";
+import { drutyToggla, rysujDrut } from "./toggle";
 
 /**
  * Widok na manekinie: obracana bryła szyi albo dłoni (bryla.ts), a na niej biżuteria w tej samej skali.
@@ -314,21 +315,25 @@ export class Manekin extends Scena {
     const rzeczy: Rzecz[] = [];
     uklad.miejsca.forEach((m, i) => {
       const k = dane.koraliki[i];
-      const r = (k.drobny ? KAMYCZEK_MM.srednica : KAMIEN_MM) / 2;
       const p = naEkranie(m);
-      if (!widac(p, 3 * r * s)) return;
+      if (!widac(p, 1.5 * Math.max(...wymiary(k)) * s)) return;
       rzeczy.push({
         z: p.z,
         przod: !zaslania(typ, m, kat),
-        cien: () => this.cienKoralika(typ, m, r, naEkranie, kat, k.drobny && k.slug === "przezroczyste" ? 0.4 : k.drobny ? 0.8 : 0.95),
+        cien: () => {
+          const { r, odsun, sila } = cienKoralika(k);
+          const ile = (k.drobny && k.slug === "przezroczyste" ? 0.4 : k.drobny ? 0.8 : 0.95) * sila;
+          for (const o of odsun)
+            this.cienKoralika(typ, { ...m, x: m.x + m.dx * o, y: m.y + m.dy * o, z: m.z + m.dz * o }, r, naEkranie, kat, ile);
+        },
         rysuj: () => {
           const e = postep(`k${i}`);
           // kierunek nici po obrocie kamery
           const [tx, ty] = [m.dx * cs + m.dz * sn, m.dy];
-          rysujKoralik(ctx, this.dpr, k, i, {
+          rysujKoralik(ctx, this.dpr, k, {
             x: p.x,
             y: p.y,
-            pr: r * s * (0.7 + 0.3 * e),
+            k: s * (0.7 + 0.3 * e),
             osia: Math.atan2(ty, tx),
             skrot: Math.hypot(tx, ty),
             krycie: e,
@@ -380,6 +385,7 @@ export class Manekin extends Scena {
       };
       rzeczy.push({ z: p.z, przod: !zaslania(typ, m, kat), cien: () => undefined, rysuj });
     }
+    if (uklad.toggle) rzeczy.push(...this.toggle(typ, uklad.toggle, dane.projekt.metal, naEkranie, kat));
     rzeczy.sort((a, b) => a.z - b.z);
     const przod = rzeczy.filter((r) => r.przod);
 
@@ -396,8 +402,9 @@ export class Manekin extends Scena {
     ctx.globalAlpha = 1;
     ctx.beginPath();
     let pisze = false;
-    for (const m of uklad.nic) {
-      const jest = !zaslania(typ, m, kat);
+    const przerwa = uklad.toggle ? ZAPIECIE_Z_PRZODU / (dane.projekt.dlugosc * 10) / 2 : 0;
+    for (const [i, m] of uklad.nic.entries()) {
+      const jest = Math.abs(i / (uklad.nic.length - 1) - 0.5) >= przerwa && !zaslania(typ, m, kat);
       const p = naEkranie(m);
       if (jest) (pisze ? ctx.lineTo : ctx.moveTo).call(ctx, p.x, p.y);
       pisze = jest;
@@ -407,6 +414,47 @@ export class Manekin extends Scena {
     ctx.stroke();
     for (const r of przod) r.rysuj();
     return postep.trwa();
+  }
+
+  /** Zapięcie z przodu wisi płasko na ciele, więc po obrocie widać je węższe. */
+  private toggle(
+    typ: Typ,
+    { srodek, lewy, prawy }: NonNullable<UlozenieNaCiele["toggle"]>,
+    metal: Metal,
+    naEkranie: (m: { x: number; y: number; z: number }) => { x: number; y: number; z: number },
+    kat: number,
+  ) {
+    const { ctx } = this;
+    const { s } = this.teraz!;
+    const y0 = (lewy.y + prawy.y) / 2;
+    const [p, l, r] = [{ ...srodek, y: y0 }, lewy, prawy].map(naEkranie);
+    const n = normalna(typ, srodek.x, srodek.y, Math.max(1, srodek.z));
+    const obrot = Math.atan2(n.x, Math.max(0.2, n.z)) + kat;
+    const szer = Math.max(0.12, Math.abs(Math.cos(obrot)));
+    const druty = drutyToggla([(l.x - p.x) / s / szer, (l.y - p.y) / s], [(r.x - p.x) / s / szer, (r.y - p.y) / s]);
+    const punkty = (d: (typeof druty)[number], dx = 0, dy = 0) =>
+      d.punkty.map(([x, y]) => ({ x: p.x + (x * szer + dx) * s, y: p.y + (y + dy) * s }));
+    return [
+      {
+        z: p.z + 2,
+        przod: !zaslania(typ, srodek, kat),
+        cien: () => {
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = "rgba(50,26,12,0.1)";
+          for (const szerzej of [1.6, 0.8, 0.2])
+            for (const d of druty) {
+              ctx.beginPath();
+              for (const q of punkty(d, 0.7, 1.2)) ctx.lineTo(q.x, q.y);
+              ctx.lineWidth = (d.mm + szerzej) * s;
+              ctx.stroke();
+            }
+        },
+        rysuj: () => {
+          ctx.globalAlpha = 1;
+          for (const d of druty) rysujDrut(ctx, punkty(d), d.mm, s, metal);
+        },
+      },
+    ];
   }
 
   /** Cień koralika leży na skórze, więc układa się zgodnie z jej pochyleniem. */

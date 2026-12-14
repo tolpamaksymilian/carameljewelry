@@ -22,6 +22,11 @@ export default function KreatorPage() {
         <p className={`${ui.text} ${styles.lead}`}>
           {nbsp("Wybierz kamienie, drobne kamyczki i zawieszki. Skomponuj swój naszyjnik albo bransoletkę, a ja zrobię je dla Ciebie.")}
         </p>
+        <p className={`${ui.text} ${styles.lead}`}>
+          {nbsp(
+            "Wygląd jest tylko orientacyjny i gotowa biżuteria może się różnić. Koralików mam tak dużo, że nie wszystkie są w kreatorze.",
+          )}
+        </p>
       </header>
       <Kreator />
     </div>

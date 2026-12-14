@@ -1,7 +1,8 @@
-import { KAMIEN_MM, KAMYCZEK_MM } from "@/config/kreator-kamienie";
+import { KAMIEN_MM } from "@/config/kreator-kamienie";
 import { ksztalt, type Ksztalt, type Metal, type MiejsceZawieszki, type Projekt } from "@/lib/kreator";
-import { gladko, ogranicz, plotno, rysujKolko, rysujKoralik, rysujZawieszke, ZAWIESZKA, ZWIS_MM } from "./koraliki";
+import { cienKoralika, gladko, ogranicz, plotno, rysujKolko, rysujKoralik, rysujZawieszke, wymiary, ZAWIESZKA, ZWIS_MM } from "./koraliki";
 import { Scena, STOPIEN, type Dane } from "./scena";
+import { drutyToggla, METAL } from "./toggle";
 
 /**
  * Widok „Na kartce”: scena 3D w prawdziwej skali (świat w milimetrach), w której widać całą biżuterię razem z zapięciem.
@@ -19,12 +20,6 @@ function rozmiarKartki({ typ, dlugosc }: Projekt) {
     : { w: Math.round(mm * 0.42 + 27), h: Math.round(mm * 0.44 + 37), obrot: 2.2, dol: 6 };
 }
 
-/** Cień, kolor i połysk „rurki” metalu. */
-const METAL: Record<Metal, [string, string, string]> = {
-  zloto: ["#86591f", "#d2a456", "#fdeec6"],
-  srebro: ["#666d75", "#bfc5cb", "#ffffff"],
-};
-
 const SKOS = { obrot: -24 * STOPIEN, pochylenie: 50 * STOPIEN };
 const MAX_POCHYLENIE = 74 * STOPIEN;
 const MAX_ZOOM = 6;
@@ -32,6 +27,8 @@ const MAX_ZOOM = 6;
 /** promien i srodek: koło w świecie (mm), które ma się zmieścić w kadrze; wokół jego środka obraca się kamera */
 type Kamera = { obrot: number; pochylenie: number; zoom: number; promien: number; srodek: number };
 type Punkt = { x: number; y: number; k: number; z: number };
+/** kawałek drutu: punkty na kartce i grubość (mm) */
+type Czesc = [ReadonlyArray<readonly [number, number]>, number];
 
 /** Najmniejsze koło na osi naszyjnika, w którym mieszczą się koraliki i zawieszki. */
 function kadr({ miejsca, zawieszki }: Ksztalt) {
@@ -41,7 +38,7 @@ function kadr({ miejsca, zawieszki }: Ksztalt) {
   ];
   const ys = punkty.map(([, y]) => y);
   const srodek = (Math.min(...ys) + Math.max(...ys)) / 2;
-  return { srodek, promien: Math.max(...punkty.map(([x, y]) => Math.hypot(x, y - srodek))) + KAMIEN_MM / 2 };
+  return { srodek, promien: Math.max(...punkty.map(([x, y]) => Math.hypot(x, y - srodek))) + 4 };
 }
 
 /** Faktura kartki: bezszwowy kafelek ziarna oświetlonego z lewej góry. */
@@ -268,12 +265,14 @@ export class Kartka extends Scena {
     const splaszcz = 0.12 + 0.88 * u.ct;
     kszt.miejsca.forEach((m, i) => {
       const { drobny, slug } = dane.koraliki[i];
-      const r = (drobny ? KAMYCZEK_MM.srednica : KAMIEN_MM) / 2;
-      const p = cienWPrawo(m.x, m.y, r * 0.24 + (drobny ? 0.5 : 0), r * 0.42 + (drobny ? 0.7 : 0));
-      const pr = r * 1.3 * p.k;
-      if (!widac(p, pr)) return;
-      ctx.globalAlpha = drobny && slug === "przezroczyste" ? 0.45 : drobny ? 0.8 : 1;
-      ctx.drawImage(this.obrazki.cien, p.x - pr, p.y - pr * splaszcz, 2 * pr, 2 * pr * splaszcz);
+      const { r, odsun, sila } = cienKoralika(dane.koraliki[i]);
+      const [nx, ny] = [Math.cos(m.kat * STOPIEN), Math.sin(m.kat * STOPIEN)];
+      ctx.globalAlpha = (drobny && slug === "przezroczyste" ? 0.45 : drobny ? 0.8 : 1) * sila;
+      for (const o of odsun) {
+        const p = cienWPrawo(m.x + nx * o, m.y + ny * o, r * 0.24 + (drobny ? 0.5 : 0), r * 0.42 + (drobny ? 0.7 : 0));
+        const pr = r * 1.3 * p.k;
+        if (widac(p, pr)) ctx.drawImage(this.obrazki.cien, p.x - pr, p.y - pr * splaszcz, 2 * pr, 2 * pr * splaszcz);
+      }
     });
     for (const z of kszt.zawieszki) this.zawieszka(z, u, 1, true);
     ctx.globalAlpha = 1;
@@ -289,16 +288,15 @@ export class Kartka extends Scena {
       return {
         z: p.z,
         rysuj: () => {
-          const pr = ((koralik.drobny ? KAMYCZEK_MM.srednica : KAMIEN_MM) / 2) * p.k;
           const e = postep(`k${i}`);
-          if (!widac(p, pr)) return;
+          if (!widac(p, Math.max(...wymiary(koralik)) * p.k)) return;
           // oś otworu (nić) po obrocie kamery
           const kat = m.kat * STOPIEN + this.teraz.obrot;
           const [tx, ty] = [Math.cos(kat), Math.sin(kat) * u.ct];
-          rysujKoralik(ctx, this.dpr, koralik, i, {
+          rysujKoralik(ctx, this.dpr, koralik, {
             x: p.x,
             y: p.y,
-            pr: pr * (0.7 + 0.3 * e),
+            k: p.k * (0.7 + 0.3 * e),
             osia: Math.atan2(ty, tx),
             skrot: Math.hypot(tx, ty),
             krycie: e,
@@ -306,9 +304,18 @@ export class Kartka extends Scena {
         },
       };
     });
-    const { lewy, prawy } = kszt.zapiecie;
+    const { zPrzodu, lewy, prawy } = kszt.zapiecie;
     const yz = (lewy.y + prawy.y) / 2;
-    kolejka.push({ z: u.rzut(0, yz, osNici).z, rysuj: () => this.zapiecie(u.rzut, lewy.x, prawy.x, yz, KAMIEN_MM / 2, metal) });
+    kolejka.push({
+      // kółko z przodu leży trochę niżej niż nić, więc jest bliżej widza albo dalej - zależnie od obrotu
+      z: u.rzut(0, yz + (zPrzodu ? 3 : 0), osNici).z,
+      rysuj: () => {
+        if (zPrzodu) {
+          const druty = drutyToggla([lewy.x, lewy.y - yz], [prawy.x, prawy.y - yz]);
+          this.metal(u.rzut, druty.map(({ punkty, mm }) => [punkty, mm]), yz, KAMIEN_MM / 2, metal);
+        } else this.zapiecie(u.rzut, lewy.x, prawy.x, yz, KAMIEN_MM / 2, metal);
+      },
+    });
     kszt.zawieszki.forEach((z, i) => {
       const { mm } = ZAWIESZKA[z.slug];
       const p = u.rzut(z.x + z.dx * mm * 0.3, z.y + z.dy * mm * 0.3, osNici);
@@ -378,7 +385,6 @@ export class Kartka extends Scena {
 
   /** Karabińczyk z języczkiem i kółko między końcami nici. */
   private zapiecie(rzut: (x: number, y: number, z: number) => Punkt, x1: number, x2: number, y: number, r: number, metal: Metal) {
-    const [ciemny, sredni, jasny] = METAL[metal];
     const owal = (cx: number, rx: number, ry: number, od = 0, do_ = 1) =>
       Array.from({ length: 41 }, (_, i) => {
         const a = (od + ((do_ - od) * i) / 40) * 2 * Math.PI;
@@ -386,7 +392,7 @@ export class Kartka extends Scena {
         return [cx + rx * Math.cos(a), ry * Math.sin(a) * (1 - 0.14 * Math.cos(a))] as const;
       });
     const prosta = (a: number, b: number) => [[a, 0] as const, [b, 0] as const];
-    const czesci: [ReadonlyArray<readonly [number, number]>, number][] = [
+    const czesci: Czesc[] = [
       [prosta(x1 - 0.2, -7.9), 1],
       [prosta(8, x2 + 0.2), 1],
       [owal(5.7, 2.4, 2.4), 0.9],
@@ -395,6 +401,12 @@ export class Kartka extends Scena {
       [prosta(x1 - 0.5, x1 + 0.1), 2.3],
       [prosta(x2 - 0.1, x2 + 0.5), 2.3],
     ];
+    this.metal(rzut, czesci, y, r, metal);
+  }
+
+  /** Metalowe części zapięcia leżące na kartce i ich cień; y - wysokość, od której liczą się punkty. */
+  private metal(rzut: (x: number, y: number, z: number) => Punkt, czesci: Czesc[], y: number, r: number, metal: Metal) {
+    const [ciemny, sredni, jasny] = METAL[metal];
     const z = r * 0.75;
     const cien = czesci.map(([pkt]) => pkt.map(([a, b]) => rzut(a + 0.4, y + b + 0.8, 0)));
     for (const mm of [2.8, 1.9, 1.1]) this.linie(cien, mm, "rgba(50,26,12,0.09)");

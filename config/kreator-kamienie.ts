@@ -4,9 +4,12 @@
  * (slug = klucz, kolejność listy = kolumna kolejnosc).
  *
  * Nowy kamień: scripts/przygotuj-kamienie.mjs, potem wpis w KAMIENIE_KREATORA.
- * Nowa zawieszka: scripts/przygotuj-zawieszki.mjs, potem wpis w ZAWIESZKI.
+ * Nowa zawieszka: scripts/wytnij-zawieszki.py (zdjęcie z miarką) albo przygotuj-zawieszki.mjs, potem wpis w ZAWIESZKI.
  * Slugów nie zmieniaj po publikacji - są w linkach do projektów.
  */
+
+import WERSJE from "./kreator-wersje.json";
+import WYMIARY from "./kreator-zawieszki.json";
 
 /** Ile najwyżej sztuk: kamienie naturalne są drogie, więc jest ich około 20, a resztę dopełniają drobne kamyczki. */
 export const LIMITY = {
@@ -14,47 +17,94 @@ export const LIMITY = {
   bransoletka: { kamienie: 8, zawieszki: 3 },
 } as const;
 
-/** Średnica kamienia i drobnego kamyczka w mm. Kamyczek jest spłaszczony, więc na nici zajmuje mniej. */
+/** Na takiej wysokości nad skórą biegnie nić: średnica typowego kamienia w mm. Prawdziwe wymiary ma każda wersja kamienia. */
 export const KAMIEN_MM = 6;
+/** Drobny kamyczek w mm. Jest spłaszczony, więc na nici zajmuje mniej. */
 export const KAMYCZEK_MM = { srednica: 3.4, naNici: 2.6 };
 
 /** Jedyny kamień bez limitu sztuk: perłami można wypełnić całą nić zamiast drobnych kamyczków. */
 export const PERLA = "perla";
 
+/** kulka i oponka: na nici widać bok; sieczka: nieregularna; ryz i rurka: nawleczone wzdłuż; serce: ostrym końcem na zewnątrz */
+export type KsztaltKamienia = "kulka" | "oponka" | "sieczka" | "ryz" | "rurka" | "serce";
+
+/** Jedno zdjęcie kamienia: miejsce na wspólnym obrazku (px) i wymiary w mm wzdłuż nici (mmX) i w poprzek (mmY). */
+export type WersjaKamienia = { x: number; w: number; h: number; mmX: number; mmY: number };
+
 export type KamienKreatora = {
   slug: string;
   nazwa: string;
+  /** obrazek do palety */
   zdjecie: string;
-  /** kolor zastępczy, zanim wczyta się zdjęcie; także kolor kamienia na pasku */
+  /** wszystkie wersje obok siebie */
+  arkusz: string;
+  /** przybliżona wielkość do pokazania, np. „9 × 7 mm” */
+  rozmiar: string;
+  ksztalt: KsztaltKamienia;
+  /** co najmniej jedna; w biżuterii każda sztuka losuje swoją */
+  wersje: WersjaKamienia[];
+  /** średni kolor ze zdjęć: zanim się wczytają i na pasku */
   kolor: string;
-  /** koralik inny niż kula (na razie tylko opal w kostkach) - bez kulistego cieniowania na podglądzie */
-  kostka?: boolean;
   /** cena za sztukę w zł - na razie nieużywana, do uzupełnienia później */
   cena?: number;
 };
 
-const zdjecie = (slug: string) => `/kreator/kamienie/${slug}.webp`;
+/** Tak samo jak PX_NA_MM w scripts/przygotuj-kamienie.mjs. */
+const PX_NA_MM = 32;
 
-/** Kolejność = kolejność w palecie: od jasnych, przez ciepłe i różowe, po niebieskie, zielone i czarne. Nazwy jak w „Mocy kamieni”. */
+/** Kształt, kolor i wersje pochodzą ze skryptu; nazwy i wymiary w mm - z katalogu prawdziwych kamieni. */
+const kamien = (slug: keyof typeof WERSJE, nazwa: string, mm: string): KamienKreatora => ({
+  slug,
+  nazwa,
+  zdjecie: `/kreator/kamienie/paleta/${slug}.webp`,
+  arkusz: `/kreator/kamienie/${slug}.webp`,
+  rozmiar: `${mm} mm`,
+  ksztalt: WERSJE[slug].ksztalt as KsztaltKamienia,
+  kolor: WERSJE[slug].kolor,
+  wersje: WERSJE[slug].wersje.map(([x, w, h]) => ({ x, w, h, mmX: w / PX_NA_MM, mmY: h / PX_NA_MM })),
+});
+
+/** Kolejność = kolejność w palecie: od jasnych, przez ciepłe i różowe, po niebieskie, zielone i czarne. */
 export const KAMIENIE_KREATORA: KamienKreatora[] = [
-  { slug: "perla", nazwa: "Perła", zdjecie: zdjecie("perla"), kolor: "#e9e6da" },
-  { slug: "jaspis-dalmatynski", nazwa: "Jaspis dalmatyński", zdjecie: zdjecie("jaspis-dalmatynski"), kolor: "#cfbb9c" },
-  { slug: "cytryn", nazwa: "Cytryn", zdjecie: zdjecie("cytryn"), kolor: "#e3bf6b" },
-  { slug: "jaspis-krajobrazowy", nazwa: "Jaspis krajobrazowy", zdjecie: zdjecie("jaspis-krajobrazowy"), kolor: "#c08a45" },
-  { slug: "tygrysie-oko", nazwa: "Tygrysie oko", zdjecie: zdjecie("tygrysie-oko"), kolor: "#8a5213" },
-  { slug: "jaspis-czerwony", nazwa: "Jaspis czerwony", zdjecie: zdjecie("jaspis-czerwony"), kolor: "#bf3021" },
-  { slug: "granat", nazwa: "Granat", zdjecie: zdjecie("granat"), kolor: "#6b1a2c" },
-  { slug: "turmalin-rozowy", nazwa: "Turmalin różowy", zdjecie: zdjecie("turmalin-rozowy"), kolor: "#cf6f92" },
-  { slug: "opal-rozowy", nazwa: "Opal różowy", zdjecie: zdjecie("opal-rozowy"), kolor: "#f0b9bf", kostka: true },
-  { slug: "jaspis-cesarski", nazwa: "Jaspis cesarski", zdjecie: zdjecie("jaspis-cesarski"), kolor: "#a5309a" },
-  { slug: "ametyst", nazwa: "Ametyst", zdjecie: zdjecie("ametyst"), kolor: "#57307a" },
-  { slug: "lapis-lazuli", nazwa: "Lapis lazuli", zdjecie: zdjecie("lapis-lazuli"), kolor: "#1c339c" },
-  { slug: "apatyt", nazwa: "Apatyt", zdjecie: zdjecie("apatyt"), kolor: "#1b6f8f" },
-  { slug: "malachit", nazwa: "Malachit", zdjecie: zdjecie("malachit"), kolor: "#0f7048" },
-  { slug: "serpentynit-antygoryt", nazwa: "Serpentynit - antygoryt", zdjecie: zdjecie("serpentynit-antygoryt"), kolor: "#5d7038" },
-  { slug: "agat-indyjski", nazwa: "Agat indyjski", zdjecie: zdjecie("agat-indyjski"), kolor: "#7d7a45" },
-  { slug: "lawa-wulkaniczna", nazwa: "Lawa wulkaniczna", zdjecie: zdjecie("lawa-wulkaniczna"), kolor: "#3a3a3c" },
+  kamien("perla", "Perełki ryż (większe)", "6 × 5"),
+  kamien("perly-ryz-niedoskonale", "Perełki ryż (niedoskonałe)", "4 × 3"),
+  kamien("perly-ryz-male", "Perełki ryż (mniejsze)", "4 × 3"),
+  kamien("jaspis-dalmatynski", "Jaspis dalmatyński", "8"),
+  kamien("jaspis-dalmatynski-maly", "Jaspis dalmatyński (mała kulka)", "4,5"),
+  kamien("jaspis-dalmatynski-tuba", "Jaspis dalmatyński (rurka)", "13 × 4"),
+  kamien("cytryn", "Cytryn", "8 × 6"),
+  kamien("cytryn-fasetowany", "Cytryn fasetowany", "4"),
+  kamien("jaspis-krajobrazowy", "Jaspis krajobrazowy", "9 × 7"),
+  kamien("tygrysie-oko", "Tygrysie oko", "9 × 6"),
+  kamien("hematyt-serce-zloty", "Hematyt serduszko (złoty)", "5,5"),
+  kamien("jaspis-cesarski-kolorowy", "Jaspis cesarski kolorowy", "4,5"),
+  kamien("jaspis-cesarski", "Jaspis cesarski", "8"),
+  kamien("jaspis-czerwony", "Jaspis czerwony", "7 × 6"),
+  kamien("jaspis-czerwony-kulka", "Jaspis czerwony (kulka)", "4,5"),
+  kamien("granat", "Granat", "6 × 5"),
+  kamien("rodolit-tuba", "Rodolit (rurka)", "13 × 4,5"),
+  kamien("turmalin-arbuzowy", "Turmalin arbuzowy", "8"),
+  kamien("jadeit-opal-pink", "Jadeit opal pink", "6"),
+  kamien("jaspis-opal-pink", "Jaspis opal pink", "6"),
+  kamien("turmalin", "Turmalin", "7 × 5,5"),
+  kamien("ametyst", "Ametyst", "9 × 7"),
+  kamien("lapis-lazuli", "Lapis lazuli", "9 × 7"),
+  kamien("apatyt", "Apatyt", "6 × 4"),
+  kamien("serpentynit-antygoryt", "Serpentynit antygoryt", "9"),
+  kamien("serpentynit-antygoryt-4mm", "Serpentynit antygoryt (mała kulka)", "4"),
+  kamien("serpentynit-antygoryt-2mm", "Serpentynit antygoryt (drobna kulka)", "2"),
+  kamien("hematyt-serce-grafitowy", "Hematyt serduszko (grafitowy)", "6"),
+  kamien("onyks-rurka", "Onyks czarny (rurka)", "13 × 4"),
+  kamien("lawa-wulkaniczna", "Lawa wulkaniczna", "7"),
+  kamien("lawa-wulkaniczna-mala", "Lawa wulkaniczna (mała kulka)", "4,5"),
 ];
+
+/** Kamienie sprzed prawdziwych zdjęć: stare linki dostają najbliższy z obecnych. */
+export const DAWNE_SLUGI: Record<string, string> = {
+  "turmalin-rozowy": "turmalin-arbuzowy",
+  "opal-rozowy": "jadeit-opal-pink",
+  "zloty-polksiezyc": "ksiezyc",
+};
 
 export type Kamyczek = {
   slug: string;
@@ -83,84 +133,120 @@ export const MAX_KOLOROW = 3;
 export type Zawieszka = {
   slug: string;
   nazwa: string;
+  /** obrazek do palety */
   zdjecie: string;
+  /** zdjęcie na podgląd */
+  duze: string;
+  /** przybliżona wysokość do pokazania, np. „27 mm” - tylko przy zawieszkach zmierzonych na zdjęciu */
+  rozmiar?: string;
+  /** litera alfabetu: w kreatorze ma osobne, małe przyciski */
+  litera?: string;
+  /** znak zodiaku: sama nazwa, bo złoty i srebrny pokazują się na zmianę */
+  znak?: string;
   /** długość razem z kółkiem w mm */
   mm: number;
   /** szerokość / wysokość zdjęcia */
   proporcje: number;
   /** gdzie przechodzi nić: ułamek szerokości i wysokości zdjęcia */
   kolko: [number, number];
-  /** grubość względem szerokości: owoce są pękate, półksiężyce płaskie */
+  /** grubość względem szerokości: owoce są pękate, blaszki płaskie */
   grubosc: number;
   /** kolor metalu kółka, na którym wisi */
-  metal: "zloto" | "czern";
+  metal: "zloto" | "srebro" | "czern";
+  /** zdjęcie z reklamowego, kontrastowego światła: podgląd je uspokaja */
+  reklamowe?: boolean;
   /** cena za sztukę w zł - na razie nieużywana */
   cena?: number;
 };
 
-const zawieszka = (slug: string) => `/kreator/zawieszki/${slug}.webp`;
+const obrazek = (slug: string) => ({
+  zdjecie: `/kreator/zawieszki/paleta/${slug}.webp`,
+  duze: `/kreator/zawieszki/${slug}.webp`,
+});
 
+/** Wymiary i uszko pochodzą ze skryptu wytnij-zawieszki.py, czyli z prawdziwego zdjęcia z miarką. */
+const zawieszka = (slug: keyof typeof WYMIARY, nazwa: string, grubosc: number, metal: Zawieszka["metal"] = "zloto"): Zawieszka => ({
+  slug,
+  nazwa,
+  ...obrazek(slug),
+  rozmiar: `${Math.round(WYMIARY[slug].mm)} mm`,
+  mm: WYMIARY[slug].mm,
+  proporcje: WYMIARY[slug].proporcje,
+  kolko: WYMIARY[slug].kolko as [number, number],
+  grubosc,
+  metal,
+});
+
+/** Cały alfabet: B, V i N są ze zdjęć, pozostałe litery narysowane w tym samym stylu. */
+const LITERY: Zawieszka[] = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((litera) => ({
+  ...zawieszka(`litera-${litera.toLowerCase()}` as keyof typeof WYMIARY, `Litera ${litera}`, 0.1),
+  litera,
+}));
+
+/** Znaki zodiaku, każdy złoty i srebrny: złoty Strzelec jest ze zdjęcia, pozostałe narysowane na tej samej blaszce. */
+const ZNAKI: Zawieszka[] = (
+  [
+    ["baran", "Baran"],
+    ["byk", "Byk"],
+    ["bliznieta", "Bliźnięta"],
+    ["rak", "Rak"],
+    ["lew", "Lew"],
+    ["panna", "Panna"],
+    ["waga", "Waga"],
+    ["skorpion", "Skorpion"],
+    ["strzelec", "Strzelec"],
+    ["koziorozec", "Koziorożec"],
+    ["wodnik", "Wodnik"],
+    ["ryby", "Ryby"],
+  ] as const
+).flatMap(([znak, nazwa]) => [
+  { ...zawieszka(`znak-${znak}`, `${nazwa} (złoty znak)`, 0.1), znak: nazwa },
+  { ...zawieszka(`znak-${znak}-srebro`, `${nazwa} (srebrny znak)`, 0.1, "srebro"), znak: nazwa },
+]);
+
+/** Kolejność = kolejność w palecie. */
 export const ZAWIESZKI: Zawieszka[] = [
-  {
-    slug: "truskawka",
-    nazwa: "Truskawka",
-    zdjecie: zawieszka("truskawka"),
-    mm: 18,
-    proporcje: 0.639,
-    kolko: [0.514, 0.129],
-    grubosc: 0.75,
-    metal: "zloto",
-  },
-  {
-    slug: "wisienki",
-    nazwa: "Wisienki",
-    zdjecie: zawieszka("wisienki"),
-    mm: 21,
-    proporcje: 0.706,
-    kolko: [0.503, 0.091],
-    grubosc: 0.5,
-    metal: "zloto",
-  },
-  {
-    slug: "cytrynka",
-    nazwa: "Cytrynka",
-    zdjecie: zawieszka("cytrynka"),
-    mm: 19,
-    proporcje: 0.611,
-    kolko: [0.496, 0.095],
-    grubosc: 0.8,
-    metal: "zloto",
-  },
+  zawieszka("truskawka", "Truskawka", 0.8),
+  zawieszka("wisienki", "Wisienki", 0.5),
+  zawieszka("wisienki-cyrkonie", "Wisienki z cyrkoniami", 0.5),
+  zawieszka("cytrynka", "Cytrynka", 0.8),
   {
     slug: "pomarancza",
     nazwa: "Pomarańcza",
-    zdjecie: zawieszka("pomarancza"),
+    ...obrazek("pomarancza"),
     mm: 19,
     proporcje: 0.676,
     kolko: [0.463, 0.114],
     grubosc: 0.85,
     metal: "zloto",
+    reklamowe: true,
   },
-  {
-    slug: "zloty-polksiezyc",
-    nazwa: "Złoty półksiężyc",
-    zdjecie: zawieszka("zloty-polksiezyc"),
-    mm: 21,
-    proporcje: 0.843,
-    kolko: [0.499, 0.054],
-    grubosc: 0.22,
-    metal: "zloto",
-  },
+  zawieszka("arbuz", "Arbuz", 0.55),
+  zawieszka("ksiezyc", "Złoty księżyc", 0.16),
+  zawieszka("ksiezyc-cienki", "Cienki księżyc", 0.14),
   {
     slug: "czarny-polksiezyc",
     nazwa: "Czarny półksiężyc",
-    zdjecie: zawieszka("czarny-polksiezyc"),
+    ...obrazek("czarny-polksiezyc"),
     mm: 24,
     proporcje: 0.662,
     kolko: [0.535, 0.104],
     grubosc: 0.22,
     metal: "czern",
+    reklamowe: true,
   },
+  zawieszka("gwiazda", "Gwiazda", 0.2),
+  zawieszka("slonce", "Słońce", 0.16),
+  zawieszka("serduszko", "Małe serduszko", 0.45),
+  zawieszka("serce-dlugie", "Wydłużone serce", 0.4),
+  zawieszka("serce-rodonit", "Serce z kamieniem", 0.4),
+  zawieszka("kwiat", "Kwiat", 0.15),
+  zawieszka("tulipan", "Tulipan", 0.7),
+  zawieszka("perelka", "Perełka", 1),
+  zawieszka("krzyzyk", "Krzyżyk", 0.25),
+  zawieszka("medalik", "Medalik z Matką Bożą", 0.1),
+  ...ZNAKI,
+  ...LITERY,
 ];
 
 /** Gotowe zestawy w sztukach na naszyjnik (dla bransoletki przeliczają się same). */
@@ -171,16 +257,18 @@ export const ZESTAWY: {
   zawieszki: Record<string, number>;
   /** reszta nici z dużych pereł zamiast drobnych kamyczków */
   perly?: boolean;
+  /** pół na pół: z czego jest bok bez kamieni */
+  bok?: string;
 }[] = [
   {
     nazwa: "Granat, perła i złoto",
     kamienie: { granat: 9, perla: 8, ametyst: 3 },
     kamyczki: ["zlote", "perlowe"],
-    zawieszki: { "zloty-polksiezyc": 1 },
+    zawieszki: { ksiezyc: 1 },
   },
   {
     nazwa: "Różowy z truskawką",
-    kamienie: { "opal-rozowy": 7, "turmalin-rozowy": 6, perla: 7 },
+    kamienie: { "jadeit-opal-pink": 7, "turmalin-arbuzowy": 6, perla: 7 },
     kamyczki: ["rozowe", "zlote"],
     zawieszki: { truskawka: 1 },
   },
@@ -195,6 +283,13 @@ export const ZESTAWY: {
     kamienie: { cytryn: 10, perla: 6, "jaspis-czerwony": 4 },
     kamyczki: ["miodowe", "perlowe", "zlote"],
     zawieszki: { cytrynka: 1, pomarancza: 1 },
+  },
+  {
+    nazwa: "Pół na pół z perłami",
+    kamienie: { granat: 12, "jaspis-czerwony": 8 },
+    kamyczki: ["czerwone", "zlote"],
+    zawieszki: {},
+    bok: PERLA,
   },
   { nazwa: "Same perły", kamienie: {}, kamyczki: ["zlote", "perlowe"], zawieszki: {}, perly: true },
 ];

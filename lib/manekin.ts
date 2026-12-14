@@ -9,7 +9,7 @@
  * Układ: milimetry od lewego górnego rogu zdjęcia, x w prawo, y w dół, z w stronę widza (0 = obrys sylwetki).
  */
 import { KAMIEN_MM } from "@/config/kreator-kamienie";
-import { rozmiesc, type Koralik, type Projekt, type Typ } from "@/lib/kreator";
+import { rozmiesc, ZAPIECIE_Z_PRZODU, type Koralik, type Projekt, type Typ } from "@/lib/kreator";
 import { GLEBIA } from "@/lib/manekin-glebia";
 
 /** Zdjęcia: wymiary w pikselach i piksele na milimetr; os - x osi obrotu w mm. */
@@ -200,8 +200,14 @@ function zmierz(typ: Typ, petla: Petla) {
   return { punkty, droga };
 }
 
-/** zapiecie: ogniwa między końcami nici. */
-export type UlozenieNaCiele = { zapiecie: NaCiele[]; miejsca: NaCiele[]; nic: NaCiele[]; zawieszki: (NaCiele & { slug: string })[] };
+/** zapiecie: ogniwa między końcami nici z tyłu; toggle: zapięcie z przodu i końce nici po jego bokach. */
+export type UlozenieNaCiele = {
+  zapiecie: NaCiele[];
+  toggle: { srodek: NaCiele; lewy: NaCiele; prawy: NaCiele } | null;
+  miejsca: NaCiele[];
+  nic: NaCiele[];
+  zawieszki: (NaCiele & { slug: string })[];
+};
 
 /** Kształt pętli zależy tylko od rodzaju i długości, więc przy zmianie kamieni nie liczę go od nowa. */
 let ostatnia: { klucz: string; petla: ReturnType<typeof zmierz> } | null = null;
@@ -240,10 +246,18 @@ export function naManekinie(projekt: Projekt, koraliki: Koralik[]): UlozenieNaCi
     return { x: p[0] + dx * f, y: p[1] + dy * f, z: p[2] + dz * f, dx: dx / d, dy: dy / d, dz: dz / d };
   };
   const { srodki, zawieszki } = rozmiesc(projekt, koraliki);
+  const zPrzodu = projekt.ulozenie === "przod";
   return {
-    zapiecie: [0.6, 3, 5.4, 7.8].flatMap((s) => [s, L - s]).map(naDrodze),
+    zapiecie: zPrzodu ? [] : [0.6, 3, 5.4, 7.8].flatMap((s) => [s, L - s]).map(naDrodze),
+    toggle: zPrzodu
+      ? { srodek: naDrodze(L / 2), lewy: naDrodze((L - ZAPIECIE_Z_PRZODU) / 2), prawy: naDrodze((L + ZAPIECIE_Z_PRZODU) / 2) }
+      : null,
     miejsca: srodki.map(naDrodze),
     nic: Array.from({ length: 241 }, (_, i) => naDrodze((L * i) / 240)),
-    zawieszki: zawieszki.map(({ slug, s }) => ({ slug, ...naDrodze(s) })),
+    zawieszki: zawieszki.map(({ slug, s, nizej = 0 }) => {
+      const m = naDrodze(s);
+      const y = m.y + nizej;
+      return { slug, ...m, y, z: nizej ? Math.max(m.z, glebokosc(projekt.typ, m.x, y) + R) : m.z };
+    }),
   };
 }

@@ -819,3 +819,13 @@
     min-width: 7.2rem;
   }
 }
+/* pięć zakładek w jednym rzędzie na wąskim telefonie */
+@media (max-width: 420px) {
+  .tabs {
+    gap: 0;
+  }
+  .tab {
+    padding: 0 0.15rem;
+    letter-spacing: 0.03em;
+  }
+}

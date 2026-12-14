@@ -1,4 +1,4 @@
-import { KAMIENIE_KREATORA, ZAWIESZKI } from "@/config/kreator-kamienie";
+import { KAMIENIE_KREATORA, KAMYCZEK_MM, ZAWIESZKI, type Zawieszka } from "@/config/kreator-kamienie";
 import type { Koralik } from "@/lib/kreator";
 import { kamyczek } from "./kamyczki";
 
@@ -9,8 +9,24 @@ export const ZAWIESZKA = Object.fromEntries(ZAWIESZKI.map((z) => [z.slug, z]));
 /** Zawieszka wisi na kółku łącznikowym między koralikami: tyle mm jest od nici do jej własnego uszka. */
 export const ZWIS_MM = 4.1;
 
-/** Koralik wypełnia 96% kwadratu zdjęcia (scripts/przygotuj-kamienie.mjs). */
+/** Drobny kamyczek wypełnia 96% swojego kwadratu (kamyczki.ts). */
 const WYPELNIENIE = 0.96;
+
+/** Wymiary koralika w mm: wzdłuż nici i w poprzek. */
+export function wymiary({ slug, drobny, wersja }: Koralik): [number, number] {
+  if (drobny) return [KAMYCZEK_MM.srednica, KAMYCZEK_MM.srednica];
+  const { mmX, mmY } = KAMIEN[slug].wersje[wersja];
+  return [mmX, mmY];
+}
+
+/** Z jakich kół składa się cień: promień w mm i odsunięcia wzdłuż nici (długi kamień ma ich kilka). */
+export function cienKoralika(k: Koralik): { r: number; odsun: number[]; sila: number } {
+  const [dl, szer] = wymiary(k);
+  if (dl < szer * 1.3) return { r: Math.sqrt(dl * szer) / 2, odsun: [0], sila: 1 };
+  const r = szer / 2;
+  const ile = Math.ceil(dl / szer);
+  return { r, odsun: Array.from({ length: ile }, (_, i) => (dl / 2 - r) * ((2 * i) / (ile - 1) - 1)), sila: 0.7 };
+}
 
 export const ogranicz = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 export const gladko = (a: number, b: number, v: number) => {
@@ -44,10 +60,10 @@ const dobierz = (wersje: HTMLCanvasElement[], szerokosc: number) =>
   [...wersje].reverse().find((c) => c.width >= szerokosc * 0.9) ?? wersje[0];
 
 /**
- * Zdjęcia zawieszek są z reklamowego, bardzo kontrastowego światła. Tu dostają to samo co reszta sceny:
- * spokojniejsze kolory, połysk bez przepaleń, światło z lewej góry i ciepły odblask skóry od dołu.
+ * Zawieszka w świetle sceny: z lewej góry, z ciepłym odblaskiem skóry od dołu. Zdjęcia reklamowe są bardzo
+ * kontrastowe, więc dostają też spokojniejsze kolory i połysk bez przepaleń.
  */
-function wSwietleSceny(img: HTMLImageElement, zlota: boolean): HTMLCanvasElement {
+function wSwietleSceny(img: HTMLImageElement, reklamowe: boolean, zlota: boolean): HTMLCanvasElement {
   const c = plotno(img.naturalWidth, img.naturalHeight);
   const g = c.getContext("2d");
   if (!g) return c;
@@ -61,9 +77,10 @@ function wSwietleSceny(img: HTMLImageElement, zlota: boolean): HTMLCanvasElement
     const swiatlo = 1.04 - 0.2 * gladko(0.35, 1.5, x * 0.7 + y);
     const odblask = 10 * gladko(0.55, 1, y);
     for (let k = 0; k < 3; k++) {
-      let v = jasnosc * 255 + (d[i + k] - jasnosc * 255) * (zlota ? 1 : 0.86);
+      let v = d[i + k];
+      if (reklamowe && !zlota) v = jasnosc * 255 + (v - jasnosc * 255) * 0.86;
       // całe złote są na zdjęciu prawie białe i znikałyby na jasnej skórze, więc dostają głębszy kolor
-      if (zlota) v = 255 * (v / 255) ** [1.5, 1.62, 1.28][k];
+      if (reklamowe && zlota) v = 255 * (v / 255) ** [1.5, 1.62, 1.28][k];
       else if (v > 205) v = 205 + (v - 205) * 0.62;
       d[i + k] = v * swiatlo * [1, 0.975, 0.94][k] + odblask * [1, 0.8, 0.62][k];
     }
@@ -101,7 +118,10 @@ function gradient(kroki: [number, string][], cx = 0.5, cy = 0.5, r = 0.5) {
 }
 
 type Obrazki = {
+  /** zawieszki: każda w kilku rozmiarach */
   zdjecia: Map<string, HTMLCanvasElement[]>;
+  /** kamienie: kolejne wersje, każda w kilku rozmiarach */
+  kamienie: Map<string, HTMLCanvasElement[][]>;
   /** ostry przy styku ze skórą i szeroki, rozmyty */
   cienieZawieszek: Map<string, HTMLCanvasElement[]>;
   /** miękki cień pod koralikiem */
@@ -113,23 +133,51 @@ type Obrazki = {
 let OBRAZKI: Obrazki;
 const sluchacze = new Set<() => void>();
 
-function wczytaj(klucz: string, adres: string) {
+function wczytaj(adres: string, gdyJest: (img: HTMLImageElement) => void) {
   const img = new Image();
   img.src = adres;
   img
     .decode()
     .then(() => {
-      const zawieszka = ZAWIESZKA[klucz];
-      const wersje = pomniejszenia(zawieszka ? wSwietleSceny(img, zawieszka.metal === "zloto" && zawieszka.grubosc < 0.3) : img);
-      OBRAZKI.zdjecia.set(klucz, wersje);
-      if (zawieszka)
-        OBRAZKI.cienieZawieszek.set(
-          klucz,
-          [44, 18].map((h) => sylwetka(wersje[Math.min(h > 20 ? 2 : 3, wersje.length - 1)], h)),
-        );
+      gdyJest(img);
       sluchacze.forEach((f) => f());
     })
     .catch(() => undefined); // bez zdjęcia zostaje kolor kamienia
+}
+
+/** Zawieszek jest dużo, więc tak samo jak kamienie wczytują się dopiero, gdy trafią do projektu. */
+const zamowioneZawieszki = new Set<string>();
+function wczytajZawieszke({ slug, duze, metal, grubosc, reklamowe }: Zawieszka) {
+  if (zamowioneZawieszki.has(slug)) return;
+  zamowioneZawieszki.add(slug);
+  wczytaj(duze, (img) => {
+    const wersje = pomniejszenia(wSwietleSceny(img, !!reklamowe, metal === "zloto" && grubosc < 0.3));
+    OBRAZKI.zdjecia.set(slug, wersje);
+    OBRAZKI.cienieZawieszek.set(
+      slug,
+      [44, 18].map((h) => sylwetka(wersje[Math.min(h > 20 ? 2 : 3, wersje.length - 1)], h)),
+    );
+  });
+}
+
+/** Kamieni jest dużo, więc wczytuję tylko te, które są w projekcie - wszystkie wersje naraz z jednego pliku. */
+const zamowione = new Set<string>();
+function wersjeKamienia(slug: string) {
+  if (!zamowione.has(slug)) {
+    zamowione.add(slug);
+    const { arkusz, wersje } = KAMIEN[slug];
+    wczytaj(arkusz, (img) =>
+      OBRAZKI.kamienie.set(
+        slug,
+        wersje.map(({ x, w, h }) => {
+          const c = plotno(w, h);
+          c.getContext("2d")?.drawImage(img, x, 0, w, h, 0, 0, w, h);
+          return pomniejszenia(c);
+        }),
+      ),
+    );
+  }
+  return OBRAZKI.kamienie.get(slug);
 }
 
 /** Obrazki (pierwsze wywołanie zaczyna wczytywanie) i powiadamianie, gdy dojdzie kolejny. */
@@ -138,6 +186,7 @@ export function obrazki(gdyNowy: () => void): { obrazki: Obrazki; odczep: () => 
   if (!OBRAZKI) {
     OBRAZKI = {
       zdjecia: new Map(),
+      kamienie: new Map(),
       cienieZawieszek: new Map(),
       cien: gradient([
         [0.3, "rgba(50,26,12,0.5)"],
@@ -156,8 +205,6 @@ export function obrazki(gdyNowy: () => void): { obrazki: Obrazki; odczep: () => 
         0.8,
       ),
     };
-    for (const { slug, zdjecie } of KAMIENIE_KREATORA) wczytaj(slug, zdjecie);
-    for (const { slug, zdjecie } of ZAWIESZKI) wczytaj(slug, zdjecie);
   }
   return { obrazki: OBRAZKI, odczep: () => sluchacze.delete(gdyNowy) };
 }
@@ -170,55 +217,46 @@ function kamyczekWersje(slug: string, osia: number, skrot: number) {
   return wersje;
 }
 
-/** Jeden koralik. osia - kierunek nici na ekranie, skrot - jak bardzo nić jest w płaszczyźnie ekranu (0-1). */
+/**
+ * Jeden koralik. k - px na mm (bok drobnego kamyczka i wymiary kamienia liczę w mm), osia - kierunek nici na ekranie,
+ * skrot - jak bardzo nić jest w płaszczyźnie ekranu (0-1).
+ */
 export function rysujKoralik(
   ctx: CanvasRenderingContext2D,
   dpr: number,
-  { slug, drobny }: Koralik,
-  i: number,
-  { x, y, pr, osia, skrot, krycie }: { x: number; y: number; pr: number; osia: number; skrot: number; krycie: number },
+  koralik: Koralik,
+  { x, y, k, osia, skrot, krycie }: { x: number; y: number; k: number; osia: number; skrot: number; krycie: number },
 ) {
-  const bok = (2 * pr) / WYPELNIENIE;
+  const { slug, drobny, wersja, lustro, skos } = koralik;
+  const [dl, szer] = wymiary(koralik).map((mm) => mm * k);
   ctx.save();
   ctx.translate(x, y);
   ctx.globalAlpha = krycie;
   if (drobny) {
-    const wersje = kamyczekWersje(slug, osia, skrot);
-    ctx.drawImage(dobierz(wersje, bok * dpr), -bok / 2, -bok / 2, bok, bok);
+    const bok = dl / WYPELNIENIE;
+    ctx.drawImage(dobierz(kamyczekWersje(slug, osia, skrot), bok * dpr), -bok / 2, -bok / 2, bok, bok);
     ctx.restore();
     return;
   }
-  const kamien = KAMIEN[slug];
-  const wersje = OBRAZKI.zdjecia.get(slug);
-  // naturalne kamienie nigdy nie są identyczne: drobne różnice wielkości i ustawienia
-  const roznie = (((i * 7919) % 97) / 97 - 0.5) * 2;
-  ctx.scale(1 + roznie * 0.035, 1 + roznie * 0.035);
-  if (wersje) {
-    const obraz = dobierz(wersje, bok * dpr);
-    // Zdjęcia mają światło z prawej, więc z dwóch możliwych ułożeń biorę to, w którym pada z góry.
-    // Przy obracaniu jedno przechodzi płynnie w drugie. Co drugi-trzeci kamień jest lustrzany,
-    // żeby takie same zdjęcia nie wyglądały jak powielone.
-    const swiatlo = gladko(-0.22, 0.22, -0.45 * Math.cos(osia) - 0.9 * Math.sin(osia));
-    const lustro = (i * 7) % 5 < 2 ? -1 : 1;
-    const skalaOsi = kamien.kostka ? Math.max(0.86, skrot) : 1;
-    const rysuj = (kat: number, alfa: number) => {
-      if (alfa <= 0) return;
-      ctx.save();
-      ctx.globalAlpha = krycie * alfa;
-      ctx.rotate(kat + (kamien.kostka ? 0 : roznie * 0.22));
-      ctx.scale(skalaOsi, lustro);
-      ctx.drawImage(obraz, -bok / 2, -bok / 2, bok, bok);
-      ctx.restore();
-    };
-    if (swiatlo < 1) rysuj(osia + Math.PI, 1);
-    rysuj(osia, swiatlo);
+  const { ksztalt, kolor } = KAMIEN[slug];
+  const obraz = wersjeKamienia(slug)?.[wersja];
+  ctx.save();
+  // Gdy nić biegnie w głąb, kamień widać od czoła: rurka się skraca, a oponka pokazuje całe koło.
+  ctx.rotate(osia);
+  ctx.scale(Math.hypot(skrot * dl, Math.sqrt(Math.max(0, 1 - skrot * skrot)) * szer) / dl, 1);
+  ctx.rotate(skos);
+  if (obraz) {
+    ctx.scale(...lustro);
+    ctx.drawImage(dobierz(obraz, dl * dpr), -dl / 2, -szer / 2, dl, szer);
   } else {
-    ctx.fillStyle = kamien.kolor;
+    ctx.fillStyle = kolor;
     ctx.beginPath();
-    ctx.arc(0, 0, pr, 0, 2 * Math.PI);
+    ctx.ellipse(0, 0, dl / 2, szer / 2, 0, 0, 2 * Math.PI);
     ctx.fill();
   }
-  if (!kamien.kostka) ctx.drawImage(OBRAZKI.bryla, -pr, -pr, 2 * pr, 2 * pr);
+  ctx.restore();
+  // kula z każdej strony ma światło z lewej góry; inne kształty mają własne cienie na zdjęciu
+  if (ksztalt === "kulka") ctx.drawImage(OBRAZKI.bryla, -dl / 2, -szer / 2, dl, szer);
   ctx.restore();
 }
 
@@ -235,6 +273,7 @@ export function rysujZawieszke(
   szerokosc = 1,
 ) {
   const { mm, proporcje, kolko } = ZAWIESZKA[slug];
+  wczytajZawieszke(ZAWIESZKA[slug]);
   const wersje = OBRAZKI.zdjecia.get(slug);
   const cienie = OBRAZKI.cienieZawieszek.get(slug);
   if (!wersje || !cienie) return;
@@ -266,6 +305,7 @@ export function rysujZawieszke(
 /** Cień, kolor i połysk drutu kółka. */
 const DRUT = {
   zloto: ["#7d5219", "#cf9f4d", "#fdeec8"],
+  srebro: ["#5b6066", "#b4b9bf", "#f8fafb"],
   czern: ["#17171a", "#4a4b50", "#d5d7dc"],
 } as const;
 

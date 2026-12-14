@@ -61,9 +61,12 @@ export async function zapiszKolejnosc(tabela: string, lista: { id: string }[], p
   }
 }
 
-/** Kontekst panelu: komunikaty i informacja „są zmiany do zapisania na stronie”. */
-type Panel = { info: (tekst: string, blad?: boolean) => void; zmiana: () => void };
-export const PanelContext = createContext<Panel>({ info: () => {}, zmiana: () => {} });
+/**
+ * Kontekst panelu: komunikaty, informacja „są zmiany do zapisania na stronie”
+ * i znacznik „w otwartym formularzu są niezapisane zmiany” (panel pyta przed zmianą zakładki).
+ */
+type Panel = { info: (tekst: string, blad?: boolean) => void; zmiana: () => void; ustawNiezapisane: (sa: boolean) => void };
+export const PanelContext = createContext<Panel>({ info: () => {}, zmiana: () => {}, ustawNiezapisane: () => {} });
 export const usePanel = () => useContext(PanelContext);
 
 /** Tłumaczy błędy Supabase na zrozumiałe komunikaty. */

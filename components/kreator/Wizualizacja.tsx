@@ -14,7 +14,8 @@ type Props = { projekt: Projekt; koraliki: Koralik[]; opis: string; tytul: strin
 
 /**
  * Podgląd biżuterii na obracanym manekinie (całość albo zbliżenie) i na kartce, gdzie widać zapięcie.
- * Na telefonie jest przyklejony u góry, więc da się go zwinąć do wąskiego paska z miniaturą.
+ * Na telefonie jest przyklejony u góry, więc da się go zwinąć do wąskiego paska z miniaturą
+ * albo otworzyć na cały ekran, żeby obejrzeć wszystko z bliska.
  */
 export const Wizualizacja = memo(function Wizualizacja({ projekt, koraliki, opis, tytul, podpis }: Props) {
   const plotnoRef = useRef<HTMLDivElement>(null);
@@ -24,6 +25,9 @@ export const Wizualizacja = memo(function Wizualizacja({ projekt, koraliki, opis
   const scenaRef = useRef<Manekin | Kartka | null>(null);
   const [widok, setWidok] = useState<Widok>("manekin");
   const [zwiniety, setZwiniety] = useState(false);
+  const [pelny, setPelny] = useState(false);
+  const stolRef = useRef<HTMLDivElement>(null);
+  const calyRef = useRef<HTMLButtonElement>(null);
   const [podpowiedz, setPodpowiedz] = useState(true);
   const [ujecie, setUjecie] = useState(NA_WPROST);
   /** bez WebGL jest tylko zdjęcie z przodu */
@@ -73,6 +77,31 @@ export const Wizualizacja = memo(function Wizualizacja({ projekt, koraliki, opis
     return () => window.clearTimeout(t);
   }, []);
 
+  // na cały ekran: strona pod spodem stoi, Esc zamyka, a klawisz Tab krąży po przyciskach podglądu
+  useEffect(() => {
+    const stol = stolRef.current;
+    if (!pelny || !stol) return;
+    const html = document.documentElement;
+    const przedtem = html.style.overflow;
+    html.style.overflow = "hidden";
+    const klawisz = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPelny(false);
+      if (e.key !== "Tab") return;
+      const przyciski = [...stol.querySelectorAll<HTMLElement>("button:not(:disabled)")].filter((b) => b.offsetParent);
+      const i = przyciski.indexOf(document.activeElement as HTMLElement);
+      if (i >= 0 && i !== (e.shiftKey ? 0 : przyciski.length - 1)) return;
+      e.preventDefault();
+      przyciski.at(e.shiftKey ? -1 : 0)?.focus();
+    };
+    const powrot = calyRef.current;
+    document.addEventListener("keydown", klawisz);
+    return () => {
+      document.removeEventListener("keydown", klawisz);
+      html.style.overflow = przedtem;
+      powrot?.focus({ preventScroll: true });
+    };
+  }, [pelny]);
+
   const pokazUjecie = (i: number) => {
     setPodpowiedz(false);
     if (scenaRef.current instanceof Manekin) scenaRef.current.ustawUjecie(i);
@@ -88,7 +117,14 @@ export const Wizualizacja = memo(function Wizualizacja({ projekt, koraliki, opis
   };
 
   return (
-    <div className={styles.stol} data-zwiniety={zwiniety || undefined} data-widok={widok}>
+    <div
+      ref={stolRef}
+      className={styles.stol}
+      data-zwiniety={zwiniety || undefined}
+      data-pelny={pelny || undefined}
+      data-widok={widok}
+      {...(pelny && { role: "dialog", "aria-modal": true, "aria-label": "Cały projekt z bliska" })}
+    >
       <div className={styles.plotno} ref={plotnoRef} role="img" aria-label={opis}>
         <div className={styles.kartka} ref={kartkaRef} hidden={!naKartce} />
         <canvas ref={canvasRef} className={styles.koraliki} />
@@ -161,6 +197,13 @@ export const Wizualizacja = memo(function Wizualizacja({ projekt, koraliki, opis
           </button>
         </div>
       </div>
+
+      {/* tylko telefon i tablet: podgląd na cały ekran i z powrotem */}
+      {!zwiniety && (
+        <button ref={calyRef} type="button" className={styles.caly} onClick={() => setPelny(!pelny)}>
+          <span className={styles.zwinEtykieta}>{pelny ? "Zamknij" : "Pokaż cały"}</span>
+        </button>
+      )}
 
       {/* tylko telefon i tablet: ten sam przycisk zwija podgląd, a zwinięty jest całym paskiem */}
       <button

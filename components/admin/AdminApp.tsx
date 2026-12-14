@@ -1,15 +1,17 @@
 "use client";
 
 import type { Session } from "@supabase/supabase-js";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import styles from "./Admin.module.css";
 import { Kamienie } from "./Kamienie";
+import { Koszty } from "./Koszty";
 import { Prace } from "./Prace";
 import { Publikacja } from "./Publikacja";
 import { Statystyki } from "./Statystyki";
 import { Teksty } from "./Teksty";
 import { PanelContext } from "./wspolne";
+import { Zamowienia } from "./Zamowienia";
 
 type Stan = "sprawdzam" | "wylogowany" | "zalogowany" | "brak-konfiguracji";
 
@@ -146,9 +148,11 @@ function Login() {
   );
 }
 
-type Zakladka = "prace" | "kamienie" | "teksty" | "statystyki";
+type Zakladka = "prace" | "zamowienia" | "koszty" | "kamienie" | "teksty" | "statystyki";
 const ZAKLADKI: { id: Zakladka; nazwa: string }[] = [
   { id: "prace", nazwa: "Prace" },
+  { id: "zamowienia", nazwa: "Zamówienia" },
+  { id: "koszty", nazwa: "Koszty" },
   { id: "kamienie", nazwa: "Kamienie" },
   { id: "teksty", nazwa: "Teksty" },
   { id: "statystyki", nazwa: "Statystyki" },
@@ -172,7 +176,12 @@ function Panel({ userId, email }: { userId: string; email: string }) {
 
   const info = useCallback((tekst: string, blad = false) => setKomunikat({ tekst, blad, id: Date.now() }), []);
   const zmiana = useCallback(() => setZmiany((n) => n + 1), []);
-  const kontekst = useMemo(() => ({ info, zmiana }), [info, zmiana]);
+  const niezapisane = useRef(false);
+  const ustawNiezapisane = useCallback((sa: boolean) => {
+    niezapisane.current = sa;
+  }, []);
+  const kontekst = useMemo(() => ({ info, zmiana, ustawNiezapisane }), [info, zmiana, ustawNiezapisane]);
+  const moznaWyjsc = () => !niezapisane.current || confirm("Masz niezapisane zmiany. Wyjść bez zapisywania?");
 
   useEffect(() => {
     if (!komunikat) return;
@@ -181,6 +190,7 @@ function Panel({ userId, email }: { userId: string; email: string }) {
   }, [komunikat]);
 
   const wyloguj = async () => {
+    if (!moznaWyjsc()) return;
     setWylogowuje(true);
     await supabase()?.auth.signOut();
   };
@@ -193,7 +203,13 @@ function Panel({ userId, email }: { userId: string; email: string }) {
           {admin && (
             <nav className={styles.tabs} aria-label="Sekcje panelu">
               {ZAKLADKI.map((z) => (
-                <button key={z.id} type="button" className={styles.tab} aria-current={zakladka === z.id ? "page" : undefined} onClick={() => setZakladka(z.id)}>
+                <button
+                  key={z.id}
+                  type="button"
+                  className={styles.tab}
+                  aria-current={zakladka === z.id ? "page" : undefined}
+                  onClick={() => z.id !== zakladka && moznaWyjsc() && setZakladka(z.id)}
+                >
                   {z.nazwa}
                 </button>
               ))}
@@ -217,9 +233,12 @@ function Panel({ userId, email }: { userId: string; email: string }) {
         )}
         {admin && (
           <>
-            <Publikacja zmieniono={zmiany} onOpublikowano={() => setZmiany(0)} />
+            {/* zamówienia i koszty nie trafiają na stronę, więc „Zapisz stronę” tylko by tu myliło */}
+            {zakladka !== "zamowienia" && zakladka !== "koszty" && <Publikacja zmieniono={zmiany} onOpublikowano={() => setZmiany(0)} />}
             <main className={styles.main}>
               {zakladka === "prace" && <Prace />}
+              {zakladka === "zamowienia" && <Zamowienia />}
+              {zakladka === "koszty" && <Koszty />}
               {zakladka === "kamienie" && <Kamienie />}
               {zakladka === "teksty" && <Teksty />}
               {zakladka === "statystyki" && <Statystyki />}

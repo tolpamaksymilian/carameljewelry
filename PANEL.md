@@ -11,6 +11,32 @@
 3. Na końcu kliknij **Zapisz stronę**. Netlify przebuduje stronę - zmiany będą widoczne po ok. 2-3 minutach.
    Przycisk działa najwyżej raz na minutę.
 
+**Zamówienia** to prywatny notes: zapisują się od razu, nie trafiają na stronę i nie wymagają „Zapisz stronę”.
+Każde zamówienie ma status, dane osoby i tabelę pozycji. „Zestawienie” liczy sztuki z zamówień „Wykonane” i „Wydane”
+według daty wykonania.
+
+- **Historia** - każda zmiana statusu dopisuje się sama z datą (np. nowe → wykonane → do naprawy → wykonane), do każdej możesz dopisać notatkę.
+- **Link do projektu** - osobne pole, np. na link z kreatora.
+- **Wybierz z bazy klientów** - szuka po imieniu, telefonie i e-mailu w dotychczasowych zamówieniach i uzupełnia dane.
+- **Dla klienta** - PDF, e-mail i SMS. Nic nie wysyła się samo, każde działa osobno i tylko po kliknięciu.
+  PDF działa od razu. E-mail i SMS mają znaczek „czeka na klucz”, dopóki nie dodasz kluczy (niżej).
+- **Prośby o wycenę** - to, co ktoś wysłał z kreatora, razem z linkiem do projektu. Jednym kliknięciem robisz z tego zamówienie.
+
+**Koszty** - wydatki na koraliki i resztę: opis i kwota, kilka naraz. Nie łączą się z zamówieniami. Pod spodem sumy za miesiące, kwartały i lata.
+
+### Włączenie wysyłki e-maili i SMS
+
+Klucze wkleja się w Supabase → Edge Functions → Secrets. Po dodaniu działają od razu, bez publikowania strony.
+
+| Nazwa | Co wpisać | Potrzebne do |
+| --- | --- | --- |
+| `RESEND_API_KEY` | klucz z resend.com | e-mail |
+| `KLIENT_NADAWCA` | `Caramel Jewelry <zamowienia@carameljewelry.pl>` (domenę trzeba najpierw potwierdzić w Resend) | e-mail |
+| `KLIENT_ODPOWIEDZ` | adres, na który mają przychodzić odpowiedzi | e-mail, nieobowiązkowe |
+| `SMSAPI_TOKEN` | token API ze smsapi.pl | SMS |
+| `SMSAPI_NADAWCA` | nazwa nadawcy zatwierdzona w SMSAPI | SMS, nieobowiązkowe |
+| `SMSAPI_TEST` | `1` = próba bez prawdziwego SMS-a i opłaty; usuń, gdy wszystko działa | SMS, nieobowiązkowe |
+
 Adres w linku (np. `poziomka`) też można zmieniać - stary link przestanie wtedy działać.
 
 ## Jak to działa (dla programisty)
@@ -19,6 +45,13 @@ Adres w linku (np. `poziomka`) też można zmieniać - stary link przestanie wte
   zdjęcia w bucketach `prace` i `kamienie` (publiczne, tylko `image/webp`, do 10 MB).
 - Uprawnienia (RLS): czytać może każdy (tylko widoczne prace i kamienie), zapisywać tylko konta z tabeli `admini`.
   Nowego admina dodaje się w SQL: `insert into public.admini (user_id) select id from auth.users where email = '…';`
+- Notes zamówień: tabele `zamowienia` i `zamowienia_pozycje` (dane osobowe - bez dostępu dla klucza anon, tylko admini),
+  zapis całości funkcją `zapisz_zamowienie`, zestawienie `zamowienia_zestawienie`; kod: `components/admin/Zamowieni*.tsx`, `lib/zamowienia.ts`.
+  Historia statusów: `zamowienia_historia` (wpisuje ją wyzwalacz), koszty: `koszty`, wysłane wiadomości: `zamowienia_wyslane`.
+- PDF dla klienta powstaje w przeglądarce (`components/admin/dokument.ts`); e-mail i SMS wysyła funkcja `supabase/functions/wiadomosc-klienta`
+  (tylko dla admina, Resend i SMSAPI).
+- Prośby o wycenę z `/kreator`: tabela `zapytania`, zapis tylko funkcją `zapytaj_o_wycene`. Ochrona przed botami bez captchy: jednorazowy bilet
+  z bazy, krótkie obliczenie w przeglądarce (`components/kreator/zagadka.ts`), ukryte pole, zakaz linków i limity (3 na godzinę i 5 na dzień z jednego łącza, 60 dziennie razem).
 - Schemat bazy: `supabase/migrations/`.
 - Build: `scripts/dane.mjs` (uruchamia się przed `npm run dev` i `npm run build`) pobiera dane z Supabase,
   robi warianty zdjęć (480/800/1200/1600 px + rozmyty podgląd) do `public/zdjecia/p` i `public/zdjecia/k`

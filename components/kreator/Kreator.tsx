@@ -4,16 +4,20 @@ import Link from "next/link";
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { PlusIcon } from "@/components/icons";
 import ui from "@/components/site/ui.module.css";
-import { KAMIENIE_KREATORA, KAMYCZKI, LIMITY, MAX_KOLOROW, PERLA, ZAWIESZKI, ZESTAWY } from "@/config/kreator-kamienie";
+import { KAMIENIE_KREATORA, KAMYCZKI, MAX_KOLOROW, PERLA, ZAWIESZKI, ZESTAWY } from "@/config/kreator-kamienie";
 import {
   dodaj,
   doLinku,
+  gladkiBok,
+  limity,
   METALE,
   MIEJSCA,
+  naDwaBoki,
   policz,
   poRowno,
   PROJEKT_DOMYSLNY,
   rodzajDlugosci,
+  STRONY,
   suma,
   TYPY,
   ulozKoraliki,
@@ -23,11 +27,13 @@ import {
   WYPELNIENIA,
   zLinku,
   zmienTyp,
+  zmienUlozenie,
   zmienWypelnienie,
   zZestawu,
   type Gdzie,
   type Metal,
   type Projekt,
+  type Strona,
   type Sztuki,
   type Typ,
   type Ulozenie,
@@ -37,6 +43,7 @@ import { nbsp } from "@/lib/typografia";
 import { kamyczek } from "./kamyczki";
 import styles from "./Kreator.module.css";
 import { MinusIcon, Wizualizacja } from "./Wizualizacja";
+import { Wycena } from "./Wycena";
 
 const PAMIEC = "caramel-kreator";
 const KAMIEN = Object.fromEntries(KAMIENIE_KREATORA.map((k) => [k.slug, k]));
@@ -89,17 +96,23 @@ export function Kreator() {
 
   const koraliki = useMemo(() => ulozKoraliki(projekt), [projekt]);
   const podsumowanie = useMemo(() => policz(projekt, koraliki), [projekt, koraliki]);
-  const limit = LIMITY[projekt.typ];
+  const limit = limity(projekt.typ, projekt.ulozenie);
+  const dwaBoki = naDwaBoki(projekt.ulozenie);
+  const bok = gladkiBok(projekt);
+  const zPrzodu = projekt.ulozenie === "przod";
+  const [metalZnakow, setMetalZnakow] = useState<Metal>("zloto");
   const kamieni = suma(projekt.kamienie);
   const zawieszek = suma(projekt.zawieszki);
   const zPerel = projekt.wypelnienie === "perly";
-  // przy wypełnieniu perłami: ile ich jest na całej nici
-  const perel = zPerel ? koraliki.length - kamieni : 0;
+  // pereł, które wypełniają nić albo jeden bok, nie liczę do limitu kamieni
+  const perel = koraliki.filter((k) => !k.drobny && k.slug === PERLA).length - (projekt.kamienie[PERLA] ?? 0);
   const zPerlami = `${perel} ${odmiana(perel, "duża perła naturalna", "duże perły naturalne", "dużych pereł naturalnych")}`;
 
   const zmien = (zmiany: Partial<Projekt>) => setProjekt((p) => ({ ...p, ...zmiany }));
   const zmienKamienie = (jak: (s: Sztuki) => Sztuki) => setProjekt((p) => ({ ...p, kamienie: jak(p.kamienie) }));
   const zmienZawieszki = (jak: (s: Sztuki) => Sztuki) => setProjekt((p) => ({ ...p, zawieszki: jak(p.zawieszki) }));
+  const przelaczZawieszke = (slug: string) =>
+    zmienZawieszki((s) => (slug in s ? usun(s, slug) : dodaj(s, slug, 1, limit.zawieszki)));
   const wypelnij = (wypelnienie: Wypelnienie) => setProjekt((p) => zmienWypelnienie(p, wypelnienie));
   const losujPonownie = () => setProjekt((p) => ({ ...p, ziarno: ((p.ziarno + Math.ceil(Math.random() * 99998)) % 99999) || 1 }));
 
@@ -110,17 +123,27 @@ export function Kreator() {
     });
 
   const tytul = `${TYPY[projekt.typ].nazwa} ${projekt.dlugosc} cm`;
-  const kolory = projekt.kamyczki.map((k) => KAMYCZEK[k].nazwa.toLowerCase()).join(", ");
+  const uzyte = [...(zPerel ? [] : projekt.kamyczki), ...(dwaBoki && bok !== PERLA && (zPerel || !projekt.kamyczki.includes(bok)) ? [bok] : [])];
+  const kolory = uzyte.map((k) => KAMYCZEK[k].nazwa.toLowerCase()).join(", ");
+  const nazwaBoku = bok === PERLA ? "duże perły naturalne" : `kamyczki ${KAMYCZEK[bok].nazwa.toLowerCase()}`;
   const opis = [
     `${tytul}, kolor zapięcia ${METALE[projekt.metal].toLowerCase()}`,
+    ...(dwaBoki
+      ? [
+          `${zPrzodu ? "zapięcie z przodu, każdy bok inny" : "pół na pół"}: ${projekt.strona === "prawa" ? "z lewej" : "z prawej"} ${nazwaBoku}, z drugiej strony kamienie`,
+        ]
+      : []),
     kamieni
       ? `${kamieni} ${odmiana(kamieni, "kamień naturalny", "kamienie naturalne", "kamieni naturalnych")}: ${Object.entries(projekt.kamienie).map(([slug, n]) => `${KAMIEN[slug].nazwa} ${n}`).join(", ")}`
       : zPerel
         ? "całość z pereł"
         : "bez kamieni naturalnych",
-    zPerel ? `${kamieni ? "reszta nici: " : ""}${zPerlami}` : `drobne kamyczki: ${kolory}`,
+    perel ? `${kamieni && zPerel ? "reszta nici: " : ""}${zPerlami}` : "",
+    uzyte.length ? `drobne kamyczki: ${kolory}` : "",
     zawieszek ? `zawieszki: ${podsumowanie.zawieszki.map((z) => `${z.nazwa} ${z.sztuk}`).join(", ")}` : "bez zawieszek",
-  ].join("; ");
+  ]
+    .filter(Boolean)
+    .join("; ");
 
   // czytnik ekranu dostaje podsumowanie dopiero, gdy zmiany na chwilę ustaną
   useEffect(() => {
@@ -146,8 +169,8 @@ export function Kreator() {
 
   const podpis =
     [
-      (kamieni || !zPerel) && `${kamieni} ${odmiana(kamieni, "kamień", "kamienie", "kamieni")}`,
-      zPerel && `${perel} ${odmiana(perel, "perła", "perły", "pereł")}`,
+      (kamieni || !perel) && `${kamieni} ${odmiana(kamieni, "kamień", "kamienie", "kamieni")}`,
+      perel > 0 && `${perel} ${odmiana(perel, "perła", "perły", "pereł")}`,
     ]
       .filter(Boolean)
       .join(", ") +
@@ -180,7 +203,13 @@ export function Kreator() {
             klasa={(m) => styles[m]}
             onZmiana={(metal) => zmien({ metal })}
           />
-          <p className={styles.uwaga}>{nbsp("Zapięcie jest z tyłu, więc zobaczysz je w widoku „Na kartce”.")}</p>
+          <p className={styles.uwaga}>
+            {nbsp(
+              zPrzodu
+                ? "Zapięcie wisi z przodu: przez kółko przekłada się poprzeczkę."
+                : "Zapięcie jest z tyłu, więc zobaczysz je w widoku „Na kartce”.",
+            )}
+          </p>
           <div className={styles.wybor} role="group" aria-labelledby="kr-zestawy">
             <p id="kr-zestawy" className={styles.etykieta}>
               Zacznij od gotowego zestawu
@@ -204,7 +233,7 @@ export function Kreator() {
             onKlik={(slug) =>
               zPerel && slug === PERLA
                 ? zmien({ wypelnienie: "kamyczki" })
-                : zmienKamienie((s) => (slug in s ? usun(s, slug) : dodaj(s, slug, limit.kamienie / 4, limit.kamienie)))
+                : zmienKamienie((s) => (slug in s ? usun(s, slug) : dodaj(s, slug, Math.ceil(limit.kamienie / 4), limit.kamienie)))
             }
           />
           <div className={styles.wskaznik}>
@@ -229,7 +258,7 @@ export function Kreator() {
             <button
               type="button"
               className={`${ui.pill} ${ui.pillOutline}`}
-              onClick={() => setProjekt((p) => ({ ...p, wypelnienie: "perly", kamienie: {} }))}
+              onClick={() => setProjekt((p) => ({ ...p, wypelnienie: "perly", kamienie: {}, ulozenie: dwaBoki ? "srodek" : p.ulozenie }))}
             >
               {projekt.typ === "naszyjnik" ? "Cały naszyjnik z pereł" : "Cała bransoletka z pereł"}
             </button>
@@ -244,17 +273,62 @@ export function Kreator() {
             nazwa="ulozenie"
             wartosc={projekt.ulozenie}
             opcje={(Object.keys(ULOZENIA) as Ulozenie[]).map((u) => [u, ULOZENIA[u]])}
-            onZmiana={(ulozenie) => zmien({ ulozenie })}
+            onZmiana={(ulozenie) => setProjekt((p) => zmienUlozenie(p, ulozenie))}
           />
-          {projekt.ulozenie === "losowo" && (
+          {dwaBoki && (
+            <>
+              <p className={styles.uwaga}>
+                {nbsp(
+                  zPrzodu
+                    ? "Zapięcie jest na środku, od strony klatki piersiowej. Po jednej jego stronie są kamienie, a druga jest gładka."
+                    : "Jeden bok jest gładki, a na środku drugiego są kamienie.",
+                )}
+              </p>
+              <Wybor<Strona>
+                etykieta="Z której strony kamienie (patrząc na podgląd)"
+                nazwa="strona"
+                wartosc={projekt.strona}
+                opcje={(Object.keys(STRONY) as Strona[]).map((s) => [s, STRONY[s]])}
+                onZmiana={(strona) => zmien({ strona })}
+              />
+              <div className={styles.wybor} role="group" aria-labelledby="kr-bok">
+                <p id="kr-bok" className={styles.etykieta}>
+                  Z czego gładki bok
+                </p>
+                <ul className={styles.kolory}>
+                  {!zPerel && (
+                    <li>
+                      <button type="button" className={styles.kolor} aria-pressed={bok === PERLA} onClick={() => zmien({ bok: PERLA })}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={KAMIEN[PERLA].zdjecie} alt="" width={22} height={22} />
+                        Duże perły
+                      </button>
+                    </li>
+                  )}
+                  {KAMYCZKI.map((k) => (
+                    <li key={k.slug}>
+                      <button type="button" className={styles.kolor} aria-pressed={bok === k.slug} onClick={() => zmien({ bok: k.slug })}>
+                        <Kamyczki slugi={[k.slug, k.slug, k.slug]} />
+                        {k.nazwa}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </>
+          )}
+          {(kamieni > 0 || perel > 0) && (
             <button type="button" className={`${ui.pill} ${ui.pillOutline}`} onClick={losujPonownie}>
-              Wylosuj ponownie
+              {projekt.ulozenie === "losowo" ? "Wylosuj ponownie" : "Wylosuj inne egzemplarze"}
             </button>
           )}
           <p className={styles.uwaga}>
+            {nbsp("To zdjęcia prawdziwych kamieni, a ich wymiary są przybliżone. Egzemplarze dobierają się losowo, bo każdy ma inny kształt i rysunek.")}
+          </p>
+          <p className={styles.uwaga}>
             {zPerel
               ? nbsp(`Reszta nici: ${zPerlami}. `)
-              : nbsp("Resztę nici wypełniają drobne kamyczki. Tylko z pereł można zrobić całość. ")}
+              : nbsp(`Resztę ${dwaBoki ? "boku z kamieniami" : "nici"} wypełniają drobne kamyczki. Tylko z pereł można zrobić całość. `)}
             {nbsp("Chcesz całość z innych kamieni naturalnych? ")}
             <Link href="/kontakt">Napisz do{"\u00a0"}mnie</Link>
             {nbsp(", wycenię ją osobno.")}
@@ -264,7 +338,7 @@ export function Kreator() {
         <section className={`${ui.card} ${styles.karta}`} aria-labelledby="kr-kamyczki">
           <div className={styles.naglowek}>
             <h2 id="kr-kamyczki" className={ui.cardTitle}>
-              Reszta nici
+              {dwaBoki ? "Reszta boku z\u00a0kamieniami" : "Reszta nici"}
             </h2>
             {!zPerel && (
               <p className={styles.razem}>
@@ -306,11 +380,48 @@ export function Kreator() {
           <Naglowek id="kr-zawieszki" tytul="Zawieszki" pusty={!zawieszek} onWyczysc={() => zmien({ zawieszki: {} })} />
           <Paleta
             etykieta="Wybierz zawieszki"
-            pozycje={ZAWIESZKI}
+            pozycje={ZAWIESZKI.filter((z) => !z.litera && !z.znak)}
             sztuki={projekt.zawieszki}
             duze
-            onKlik={(slug) => zmienZawieszki((s) => (slug in s ? usun(s, slug) : dodaj(s, slug, 1, limit.zawieszki)))}
+            onKlik={przelaczZawieszke}
           />
+          <div className={styles.znaki}>
+            <h3 id="kr-znaki">Znaki zodiaku</h3>
+            <Wybor<Metal>
+              etykieta="Kolor znaków"
+              nazwa="znaki"
+              wartosc={metalZnakow}
+              opcje={[
+                ["zloto", "Złote"],
+                ["srebro", "Srebrne"],
+              ]}
+              klasa={(m) => styles[m]}
+              onZmiana={setMetalZnakow}
+            />
+            <Paleta
+              etykieta={`Znaki zodiaku, ${metalZnakow === "zloto" ? "złote" : "srebrne"}`}
+              pozycje={ZAWIESZKI.filter((z) => z.znak && z.metal === metalZnakow).map((z) => ({ ...z, nazwa: z.znak! }))}
+              sztuki={projekt.zawieszki}
+              onKlik={przelaczZawieszke}
+            />
+          </div>
+          <div className={styles.litery} role="group" aria-labelledby="kr-litery">
+            <h3 id="kr-litery">Złote literki</h3>
+            {ZAWIESZKI.map(
+              ({ slug, nazwa, litera }) =>
+                litera && (
+                  <button
+                    key={slug}
+                    type="button"
+                    aria-label={nazwa}
+                    aria-pressed={slug in projekt.zawieszki}
+                    onClick={() => przelaczZawieszke(slug)}
+                  >
+                    {litera}
+                  </button>
+                ),
+            )}
+          </div>
           <ListaSztuk
             sztuki={projekt.zawieszki}
             pozycja={ZAWIESZKA}
@@ -331,8 +442,10 @@ export function Kreator() {
               Inne miejsca
             </button>
           )}
-          <p className={styles.uwaga}>
-            Najwyżej {limit.zawieszki} {odmiana(limit.zawieszki, "zawieszka", "zawieszki", "zawieszek")}.
+          <p className={styles.uwaga} role="status">
+            {zawieszek >= limit.zawieszki
+              ? nbsp(`Masz już komplet: ${zawieszek} z ${limit.zawieszki}. Usuń jedną, żeby dodać inną.`)
+              : `Najwyżej ${limit.zawieszki} ${odmiana(limit.zawieszki, "zawieszka", "zawieszki", "zawieszek")}.`}
           </p>
         </section>
 
@@ -358,9 +471,9 @@ export function Kreator() {
                 {s.nazwa} - {s.sztuk} szt.
               </li>
             ))}
-            {!zPerel && (
+            {uzyte.length > 0 && (
               <li className={styles.drobne}>
-                <Kamyczki slugi={projekt.kamyczki} />
+                <Kamyczki slugi={uzyte} />
                 Drobne kamyczki - ok. {Math.round(podsumowanie.kamyczki / 5) * 5} szt. ({kolory})
               </li>
             )}
@@ -370,6 +483,8 @@ export function Kreator() {
           </button>
           <p className={styles.uwaga}>{nbsp("Podgląd jest orientacyjny - każdy kamień ma swój własny rysunek i odcień.")}</p>
         </section>
+
+        <Wycena link={doLinku(projekt)} opis={opis} />
 
         <p className="visually-hidden" role="status" aria-live="polite">
           {skopiowano === "ok" ? "Skopiowano link do projektu." : ogloszenie}
@@ -428,7 +543,7 @@ function Dlugosc({ typ, wartosc, onZmiana }: { typ: Typ; wartosc: number; onZmia
   );
 }
 
-type Pozycja = { slug: string; nazwa: string; zdjecie: string };
+type Pozycja = { slug: string; nazwa: string; zdjecie: string; rozmiar?: string };
 
 /** Próbka drobnych kamyczków: kilka obok siebie na nici, takich samych jak na podglądzie. */
 function Kamyczki({ slugi }: { slugi: string[] }) {
@@ -482,10 +597,11 @@ function Paleta({
           <button type="button" className={styles.kafel} aria-pressed={k.slug in sztuki} onClick={() => onKlik(k.slug)}>
             <span className={styles.kafelZdjecie}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={k.zdjecie} alt="" width={56} height={56} />
+              <img src={k.zdjecie} alt="" width={56} height={56} loading="lazy" />
               {k.slug in sztuki && <span className={styles.znaczek}>{sztuki[k.slug]}</span>}
             </span>
             {nbsp(k.nazwa)}
+            {k.rozmiar && <span className={styles.rozmiar}>{nbsp(k.rozmiar)}</span>}
           </button>
         </li>
       ))}

@@ -56,3 +56,19 @@ export const pelnaData = (d: string) =>
   });
 
 export const liczba = (n: number) => n.toLocaleString("pl-PL");
+
+/** Odmiana po liczbie: 1 wizyta, 3 wizyty, 5 wizyt. */
+export const odmiana = (n: number, [jeden, kilka, wiele]: [string, string, string]) => {
+  if (n === 1) return jeden;
+  const r10 = n % 10;
+  const r100 = n % 100;
+  return r10 >= 2 && r10 <= 4 && (r100 < 12 || r100 > 14) ? kilka : wiele;
+};
+
+/** Ładna górna granica osi (z całkowitą połową): 1, 2, 3, 4, 6, 8 × 10^n. */
+export function gornaGranica(max: number) {
+  if (max <= 4) return 4;
+  const p = 10 ** Math.floor(Math.log10(max));
+  for (const k of [1, 2, 3, 4, 6, 8, 10]) if (k * p >= max) return k * p;
+  return 10 * p;
+}

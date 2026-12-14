@@ -1,7 +1,7 @@
 /** Logika kreatora biżuterii (/kreator): wybór sztuk, ułożenie na nici, miejsca zawieszek i zapis w linku. */
 import {
+  DAWNE_SLUGI,
   KAMIENIE_KREATORA,
-  KAMIEN_MM,
   KAMYCZEK_MM,
   KAMYCZKI,
   LIMITY,
@@ -9,10 +9,13 @@ import {
   PERLA,
   ZAWIESZKI,
   ZESTAWY,
+  type KsztaltKamienia,
 } from "@/config/kreator-kamienie";
 
 export type Typ = "naszyjnik" | "bransoletka";
-export type Ulozenie = "srodek" | "rownomiernie" | "losowo";
+/** polowa: jeden bok gładki, drugi z kamieniami; przod: tak samo, ale zapięcie wisi na środku z przodu */
+export type Ulozenie = "srodek" | "rownomiernie" | "losowo" | "polowa" | "przod";
+export type Strona = "prawa" | "lewa";
 export type Gdzie = "srodek" | "boki" | "roznie";
 /** czym jest wypełniona nić poza wybranymi kamieniami */
 export type Wypelnienie = "kamyczki" | "perly";
@@ -26,6 +29,10 @@ export type Projekt = {
   metal: Metal;
   kamienie: Sztuki;
   ulozenie: Ulozenie;
+  /** przy dwóch różnych bokach: z czego jest gładki bok (perła albo slug drobnego kamyczka) */
+  bok: string;
+  /** i po której stronie, patrząc na podgląd, są kamienie */
+  strona: Strona;
   /** przy „perly” pereł nie ma w `kamienie` - są wszędzie tam, gdzie nie ma innego kamienia */
   wypelnienie: Wypelnienie;
   /** kolory drobnych kamyczków, co najmniej jeden */
@@ -81,10 +88,20 @@ export const TYPY: Record<Typ, { nazwa: string; min: number; max: number; domysl
 export const rodzajDlugosci = (typ: Typ, dlugosc: number): Rodzaj =>
   TYPY[typ].rodzaje.findLast((r) => r.od <= dlugosc) ?? TYPY[typ].rodzaje[0];
 
-/** Miejsce na zapięcie w mm (bez koralików). */
+/** Miejsce na zapięcie w mm (bez koralików): z tyłu i z przodu. */
 const ZAPIECIE = 20;
+export const ZAPIECIE_Z_PRZODU = 18;
+/** Zapięcie z przodu: promień kółka (do środka drutu) i o ile mm jego środek wisi poniżej nici. */
+export const TOGGLE = { r: 5.9, nizej: 3 };
 export const METALE: Record<Metal, string> = { zloto: "Złoty", srebro: "Srebrny" };
-export const ULOZENIA: Record<Ulozenie, string> = { srodek: "Na środku", rownomiernie: "Równomiernie", losowo: "Losowo" };
+export const ULOZENIA: Record<Ulozenie, string> = {
+  srodek: "Na środku",
+  rownomiernie: "Równomiernie",
+  losowo: "Losowo",
+  polowa: "Pół na pół",
+  przod: "Zapięcie z przodu",
+};
+export const STRONY: Record<Strona, string> = { lewa: "Z lewej", prawa: "Z prawej" };
 export const MIEJSCA: Record<Gdzie, string> = { srodek: "Na środku", boki: "Po bokach", roznie: "Różnie" };
 
 export const WYPELNIENIA: Record<Wypelnienie, string> = { kamyczki: "Drobne kamyczki", perly: "Duże perły naturalne" };
@@ -93,12 +110,24 @@ const KAMIENIE_SLUGI = KAMIENIE_KREATORA.map((k) => k.slug);
 const KAMYCZKI_SLUGI = KAMYCZKI.map((k) => k.slug);
 const ZAWIESZKI_SLUGI = ZAWIESZKI.map((z) => z.slug);
 
+/** Układy, w których każdy bok jest inny. */
+export const naDwaBoki = (ulozenie: Ulozenie) => ulozenie === "polowa" || ulozenie === "przod";
+/** Kamienie leżą wtedy tylko z jednej strony, więc mieści się ich połowa. */
+export const limity = (typ: Typ, ulozenie: Ulozenie) => ({
+  kamienie: LIMITY[typ].kamienie / (naDwaBoki(ulozenie) ? 2 : 1),
+  zawieszki: LIMITY[typ].zawieszki,
+});
+/** Z czego jest gładki bok: gdy drugi wypełniają perły, sam nie może być z pereł, bo nie byłoby różnicy. */
+export const gladkiBok = ({ bok, wypelnienie }: Projekt) => (bok === PERLA && wypelnienie === "perly" ? KAMYCZKI[0].slug : bok);
+
 export const PROJEKT_DOMYSLNY: Projekt = {
   typ: "naszyjnik",
   dlugosc: TYPY.naszyjnik.domyslna,
   metal: "zloto",
   kamienie: ZESTAWY[0].kamienie,
   ulozenie: "srodek",
+  bok: PERLA,
+  strona: "prawa",
   wypelnienie: "kamyczki",
   kamyczki: ZESTAWY[0].kamyczki,
   zawieszki: ZESTAWY[0].zawieszki,
@@ -181,15 +210,22 @@ export function zmienTyp(p: Projekt, typ: Typ): Projekt {
     ...p,
     typ,
     dlugosc: TYPY[typ].domyslna,
-    kamienie: przelicz(p.kamienie, LIMITY[p.typ].kamienie, LIMITY[typ].kamienie),
+    kamienie: przelicz(p.kamienie, limity(p.typ, p.ulozenie).kamienie, limity(typ, p.ulozenie).kamienie),
     zawieszki: przytnij(p.zawieszki, LIMITY[typ].zawieszki),
   };
 }
 
+export function zmienUlozenie(p: Projekt, ulozenie: Ulozenie): Projekt {
+  return { ...p, ulozenie, kamienie: przelicz(p.kamienie, limity(p.typ, p.ulozenie).kamienie, limity(p.typ, ulozenie).kamienie) };
+}
+
 export function zZestawu(p: Projekt, z: (typeof ZESTAWY)[number]): Projekt {
+  const ulozenie = z.bok ? "polowa" : naDwaBoki(p.ulozenie) ? "srodek" : p.ulozenie;
   return {
     ...p,
-    kamienie: przelicz(z.kamienie, LIMITY.naszyjnik.kamienie, LIMITY[p.typ].kamienie),
+    ulozenie,
+    bok: z.bok ?? p.bok,
+    kamienie: przelicz(z.kamienie, LIMITY.naszyjnik.kamienie, limity(p.typ, ulozenie).kamienie),
     wypelnienie: z.perly ? "perly" : "kamyczki",
     kamyczki: z.kamyczki,
     zawieszki: przytnij(z.zawieszki, LIMITY[p.typ].zawieszki),
@@ -200,7 +236,7 @@ export function zZestawu(p: Projekt, z: (typeof ZESTAWY)[number]): Projekt {
 export function zmienWypelnienie(p: Projekt, wypelnienie: Wypelnienie): Projekt {
   if (p.wypelnienie === wypelnienie) return p;
   const reszta = usun(p.kamienie, PERLA);
-  const kamienie = wypelnienie === "perly" || suma(reszta) ? reszta : { [PERLA]: LIMITY[p.typ].kamienie };
+  const kamienie = wypelnienie === "perly" || suma(reszta) ? reszta : { [PERLA]: limity(p.typ, p.ulozenie).kamienie };
   return { ...p, wypelnienie, kamienie };
 }
 
@@ -238,58 +274,171 @@ function lustrzanie(sztuki: Sztuki): string[] {
   return [...[...odSrodka].reverse(), ...bezPary, ...odSrodka];
 }
 
-export type Koralik = { slug: string; drobny: boolean };
+export type Koralik = {
+  slug: string;
+  drobny: boolean;
+  /** ile nici zajmuje */
+  mm: number;
+  /** które zdjęcie kamienia; lustro: odbicie w poziomie i w pionie; skos: lekkie przekręcenie w radianach */
+  wersja: number;
+  lustro: [1 | -1, 1 | -1];
+  skos: number;
+  /** przy dwóch różnych bokach: lewa połowa nici (0) albo prawa (1) */
+  polowa?: 0 | 1;
+};
 
-/** Ile kamyczków albo pereł mieści się na nici obok wybranych kamieni. */
-function ileWypelnienia({ dlugosc, kamienie, wypelnienie, zawieszki, gdzie }: Projekt): number {
+/** Szerokość każdej zawieszki w mm. */
+const SZEROKOSC = Object.fromEntries(ZAWIESZKI.map((z) => [z.slug, z.mm * z.proporcje]));
+const KAMIEN = Object.fromEntries(KAMIENIE_KREATORA.map((k) => [k.slug, k]));
+
+/** naNici: nieregularne kamienie wchodzą trochę między siebie; skos: o ile najwyżej mogą się przekręcić (radiany). */
+const UKLADANIE: Record<KsztaltKamienia, { naNici: number; skos: number }> = {
+  kulka: { naNici: 1, skos: 0.5 },
+  oponka: { naNici: 1, skos: 0.06 },
+  sieczka: { naNici: 0.92, skos: 0.16 },
+  ryz: { naNici: 0.98, skos: 0.05 },
+  rurka: { naNici: 1, skos: 0 },
+  serce: { naNici: 0.97, skos: 0.08 },
+};
+
+/**
+ * Losowe egzemplarze: dla każdego rodzaju kamienia osobny „worek” ze wszystkimi wersjami, z którego biorę po jednej,
+ * więc wersja wraca dopiero, gdy pokażą się pozostałe, i nigdy dwa razy z rzędu. To samo ziarno daje te same
+ * kamienie, dlatego nie zmieniają się przy obracaniu, w linku ani po dołożeniu innego rodzaju.
+ */
+function losujEgzemplarze(ziarno: number) {
+  const worki = new Map<string, { los: () => number; wersje: number[]; ostatnia: number }>();
+  return (slug: string): Koralik => {
+    const { wersje, ksztalt } = KAMIEN[slug];
+    let worek = worki.get(slug);
+    if (!worek) {
+      const skrot = [...slug].reduce((h, z) => Math.imul(h ^ z.charCodeAt(0), 16777619), 2166136261);
+      worek = { los: losowe(skrot ^ Math.imul(ziarno, 2654435761)), wersje: [], ostatnia: -1 };
+      worki.set(slug, worek);
+    }
+    const { los } = worek;
+    if (!worek.wersje.length) worek.wersje = wersje.map((_, i) => i);
+    const dowolne = worek.wersje.filter((w) => w !== worek.ostatnia);
+    const zCzego = dowolne.length ? dowolne : worek.wersje;
+    const wersja = zCzego[Math.floor(los() * zCzego.length)];
+    worek.wersje = worek.wersje.filter((w) => w !== wersja);
+    worek.ostatnia = wersja;
+    const { naNici, skos } = UKLADANIE[ksztalt];
+    const odbicie = () => (los() < 0.5 ? -1 : 1);
+    const [wPoziomie, wPionie, przekrecenie] = [odbicie(), odbicie(), los()] as const;
+    return {
+      slug,
+      drobny: false,
+      mm: wersje[wersja].mmX * naNici,
+      wersja,
+      // serce zawsze ostrym końcem na zewnątrz
+      lustro: [wPoziomie, ksztalt === "serce" ? 1 : wPionie],
+      skos: (przekrecenie * 2 - 1) * skos,
+    };
+  };
+}
+
+const kamyczek = (slug: string): Koralik => ({ slug, drobny: true, mm: KAMYCZEK_MM.naNici, wersja: 0, lustro: [1, 1], skos: 0 });
+
+/** Ile mm nici zajmuje przeciętnie jeden kamyczek albo jedna duża perła. */
+const krokNici = (perly: boolean) => (perly ? KAMIEN[PERLA].wersje[0].mmX * UKLADANIE.ryz.naNici : KAMYCZEK_MM.naNici);
+
+/** Ile kamyczków albo pereł mieści się na nici obok wybranych kamieni, które razem zajmują `zajete` mm. */
+function ileWypelnienia({ dlugosc, kamienie, wypelnienie, zawieszki, gdzie }: Projekt, zajete: number): number {
   const k = suma(kamienie);
-  const wolne = dlugosc * 10 - ZAPIECIE - k * KAMIEN_MM;
-  const n = Math.floor(wolne / (wypelnienie === "kamyczki" ? KAMYCZEK_MM.naNici : KAMIEN_MM));
+  const wolne = Math.max(0, dlugosc * 10 - ZAPIECIE - zajete);
+  const dokladnie = wolne / krokNici(wypelnienie === "perly");
+  // do 2% ciaśniej albo luźniej to na nici niewidoczna różnica
+  const n = Math.round(dokladnie);
   // zawieszka wisi między koralikami, więc przy parzystej liczbie trafia dokładnie w środek
-  return (k + n) % 2 && gdzie === "srodek" && suma(zawieszki) % 2 ? n - 1 : n;
+  if ((k + n) % 2 && gdzie === "srodek" && suma(zawieszki) % 2) return n && n > dokladnie ? n - 1 : n + 1;
+  return n;
+}
+
+/** Ile mm ma każdy bok, gdy są różne: bez miejsca na zapięcie. */
+const dlugoscBoku = ({ dlugosc, ulozenie }: Projekt) => (dlugosc * 10 - (ulozenie === "przod" ? ZAPIECIE_Z_PRZODU : ZAPIECIE)) / 2;
+
+/** Dwa różne boki: jeden gładki, z perełek albo z jednego koloru, a drugi z kamieniami naturalnymi. */
+function ulozBoki(projekt: Projekt): Koralik[] {
+  const { kamienie, ulozenie, wypelnienie, kamyczki, ziarno, strona } = projekt;
+  const egzemplarz = losujEgzemplarze(ziarno);
+  const mm = dlugoscBoku(projekt);
+
+  // bok z kamieniami, licząc od środka z przodu
+  const wybrane = lustrzanie(kamienie).map(egzemplarz);
+  const k = wybrane.length;
+  const zajete = wybrane.reduce((s, w) => s + w.mm, 0);
+  const krok = krokNici(wypelnienie === "perly");
+  const m = Math.round(Math.max(0, mm - zajete) / krok);
+  // po kamyczku między kamieniami; z przodu zaraz za zapięciem, a w połówkach na środku tej części boku, którą widać
+  const zapas = m - k + 1;
+  const start = ulozenie === "przod" ? 2 : Math.round((mm * 0.4 - (zajete + (k - 1) * krok) / 2) / krok);
+  const przed = wybrane.map((_, j) => (zapas >= 0 ? Math.max(0, Math.min(zapas, start)) + j : Math.round(((j + 1) * m) / (k + 1))));
+  const zKamieniami: Koralik[] = [];
+  let polozone = 0;
+  const dosyp = (ile: number) => {
+    for (; polozone < ile; polozone++)
+      zKamieniami.push(wypelnienie === "perly" ? egzemplarz(PERLA) : kamyczek(kamyczki[polozone % kamyczki.length]));
+  };
+  wybrane.forEach((kamien, j) => {
+    dosyp(przed[j]);
+    zKamieniami.push(kamien);
+  });
+  dosyp(m);
+
+  const bok = gladkiBok(projekt);
+  const gladki = Array.from({ length: Math.round(mm / krokNici(bok === PERLA)) }, () =>
+    bok === PERLA ? egzemplarz(PERLA) : kamyczek(bok),
+  );
+  const [lewy, prawy] = strona === "prawa" ? [gladki, zKamieniami] : [zKamieniami, gladki];
+  return [...[...lewy].reverse().map((w) => ({ ...w, polowa: 0 as const })), ...prawy.map((w) => ({ ...w, polowa: 1 as const }))];
 }
 
 /** Kolejne koraliki od zapięcia do zapięcia: kamienie naturalne, a między nimi drobne kamyczki. */
 export function ulozKoraliki(projekt: Projekt): Koralik[] {
   const { kamienie, ulozenie, wypelnienie, kamyczki, ziarno } = projekt;
+  if (naDwaBoki(ulozenie)) return ulozBoki(projekt);
   const k = suma(kamienie);
-  const m = ileWypelnienia(projekt);
   const los = losowe(ziarno);
+  const egzemplarz = losujEgzemplarze(ziarno);
 
-  // ile kamyczków jest przed każdym kamieniem, licząc od początku nici
-  let przed: number[];
-  let kolejnosc: string[];
-  if (ulozenie === "losowo") {
-    kolejnosc = przeplec(kamienie);
-    const klucze = kolejnosc.map(() => [los(), los()]);
-    przed = klucze.map(([u]) => Math.floor((0.04 + 0.92 * u) * m)).sort((a, b) => a - b);
+  let kolejnosc = ulozenie === "losowo" ? przeplec(kamienie) : lustrzanie(kamienie);
+  const klucze = ulozenie === "losowo" ? kolejnosc.map(() => [los(), los()]) : [];
+  if (ulozenie === "losowo")
     kolejnosc = kolejnosc
       .map((slug, i) => ({ slug, klucz: klucze[i][1] }))
       .sort((a, b) => a.klucz - b.klucz)
       .map(({ slug }) => slug);
-  } else {
-    kolejnosc = lustrzanie(kamienie);
-    przed = kolejnosc.map((_, j) =>
-      ulozenie === "srodek" ? Math.floor((m - k + 1) / 2) + j : Math.round(((j + 1) * m) / (k + 1) + (j < k / 2 ? -1e-6 : 1e-6)),
-    );
-  }
+  const wybrane = kolejnosc.map(egzemplarz);
+  const m = ileWypelnienia(projekt, wybrane.reduce((s, { mm }) => s + mm, 0));
+
+  // ile kamyczków jest przed każdym kamieniem, licząc od początku nici
+  const przed =
+    ulozenie === "losowo"
+      ? klucze.map(([u]) => Math.floor((0.04 + 0.92 * u) * m)).sort((a, b) => a - b)
+      : wybrane.map((_, j) =>
+          // na środku: po kamyczku między kamieniami; gdy kamyczków jest mało, zostają na końcach i rozkładają się równo
+          ulozenie === "srodek" && m >= k - 1
+            ? Math.floor((m - k + 1) / 2) + j
+            : Math.round(((j + 1) * m) / (k + 1) + (j < k / 2 ? -1e-6 : 1e-6)),
+        );
 
   const wynik: Koralik[] = [];
   let polozone = 0;
   const dosyp = (ile: number) => {
     for (; polozone < ile; polozone++) {
       if (wypelnienie === "perly") {
-        wynik.push({ slug: PERLA, drobny: false });
+        wynik.push(egzemplarz(PERLA));
         continue;
       }
       // wzór z kolorów biegnie w obie strony od środka, a przy losowym układzie jest wymieszany
       const i = ulozenie === "losowo" ? Math.floor(los() * kamyczki.length) : Math.floor(Math.abs(polozone - (m - 1) / 2)) % kamyczki.length;
-      wynik.push({ slug: kamyczki[i], drobny: true });
+      wynik.push(kamyczek(kamyczki[i]));
     }
   };
-  kolejnosc.forEach((slug, j) => {
+  wybrane.forEach((kamien, j) => {
     dosyp(przed[j]);
-    wynik.push({ slug, drobny: false });
+    wynik.push(kamien);
   });
   dosyp(m);
   return wynik;
@@ -322,9 +471,10 @@ const doListy = (s: Sztuki) =>
 function zListy(tekst: string | null, znane: string[], max: number): Sztuki {
   let s: Sztuki = {};
   for (const wpis of (tekst ?? "").split(",")) {
-    const [slug, ile] = wpis.split(":");
+    const [zapisany, ile] = wpis.split(":");
+    const slug = DAWNE_SLUGI[zapisany] ?? zapisany;
     const n = Number(ile);
-    if (znane.includes(slug) && Number.isFinite(n) && n >= 1) s = ustawSztuki(s, slug, n, max);
+    if (znane.includes(slug) && Number.isFinite(n) && n >= 1) s = ustawSztuki(s, slug, (s[slug] ?? 0) + n, max);
   }
   return s;
 }
@@ -333,6 +483,7 @@ function zListy(tekst: string | null, znane: string[], max: number): Sztuki {
 export function doLinku(p: Projekt): string {
   return (
     `typ=${p.typ}&dl=${p.dlugosc}&m=${p.metal}&s=${doListy(p.kamienie)}&u=${p.ulozenie}` +
+    `${naDwaBoki(p.ulozenie) ? `&b=${p.bok}${p.strona === "lewa" ? "&st=l" : ""}` : ""}` +
     `${p.wypelnienie === "perly" ? "&f=perly" : ""}&d=${p.kamyczki.join(",")}&w=${doListy(p.zawieszki)}&g=${p.gdzie}&z=${p.ziarno}`
   );
 }
@@ -342,9 +493,11 @@ export function zLinku(tekst: string): Projekt | null {
   const q = new URLSearchParams(tekst);
   if (!["typ", "dl", "s", "w", "d"].some((klucz) => q.has(klucz))) return null;
   const typ: Typ = q.get("typ") === "bransoletka" ? "bransoletka" : "naszyjnik";
-  const limit = LIMITY[typ];
   const dlugosc = Number(q.get("dl"));
-  const ulozenie = q.get("u") as Ulozenie;
+  const u = q.get("u") as Ulozenie;
+  const ulozenie = Object.hasOwn(ULOZENIA, u) ? u : PROJEKT_DOMYSLNY.ulozenie;
+  const bok = q.get("b") ?? "";
+  const limit = limity(typ, ulozenie);
   const gdzie = q.get("g") as Gdzie;
   const ziarno = Number(q.get("z"));
   const kamyczki = [...new Set((q.get("d") ?? "").split(","))].filter((s) => KAMYCZKI_SLUGI.includes(s)).slice(0, MAX_KOLOROW);
@@ -358,7 +511,9 @@ export function zLinku(tekst: string): Projekt | null {
     dlugosc: Number.isInteger(dlugosc) && dlugosc >= TYPY[typ].min && dlugosc <= TYPY[typ].max ? dlugosc : TYPY[typ].domyslna,
     metal: q.get("m") === "srebro" ? "srebro" : "zloto",
     kamienie: perly ? usun(kamienie, PERLA) : kamienie,
-    ulozenie: Object.hasOwn(ULOZENIA, ulozenie) ? ulozenie : PROJEKT_DOMYSLNY.ulozenie,
+    ulozenie,
+    bok: KAMYCZKI_SLUGI.includes(bok) ? bok : PERLA,
+    strona: q.get("st") === "l" ? "lewa" : "prawa",
     wypelnienie: perly ? "perly" : "kamyczki",
     kamyczki: kamyczki.length ? kamyczki : PROJEKT_DOMYSLNY.kamyczki,
     zawieszki: zListy(q.get("w"), ZAWIESZKI_SLUGI, limit.zawieszki),
@@ -375,7 +530,8 @@ export type MiejsceZawieszki = Miejsce & { slug: string; dx: number; dy: number 
 export type Ksztalt = {
   miejsca: Miejsce[];
   nic: Miejsce[];
-  zapiecie: { lewy: Miejsce; prawy: Miejsce };
+  /** końce nici: z tyłu (u góry kartki) albo z przodu */
+  zapiecie: { zPrzodu: boolean; lewy: Miejsce; prawy: Miejsce };
   zawieszki: MiejsceZawieszki[];
 };
 
@@ -413,15 +569,17 @@ export function ksztalt(projekt: Projekt, koraliki: Koralik[]): Ksztalt {
   };
 
   const { srodki, zawieszki } = rozmiesc(projekt, koraliki);
-  const start = ZAPIECIE / 2;
-  const dostepne = L - ZAPIECIE;
-  const linia = Array.from({ length: 181 }, (_, i) => naDrodze(start + (dostepne * i) / 180));
+  const zPrzodu = projekt.ulozenie === "przod";
+  // z zapięciem z przodu nić zaczyna się po jego prawej stronie i obiega kartkę górą
+  const [start, dostepne] = zPrzodu ? [(L + ZAPIECIE_Z_PRZODU) / 2, L - ZAPIECIE_Z_PRZODU] : [ZAPIECIE / 2, L - ZAPIECIE];
+  const linia = Array.from({ length: 181 }, (_, i) => naDrodze((start + (dostepne * i) / 180) % L));
   return {
     miejsca: srodki.map(naDrodze),
     nic: linia,
-    zapiecie: { lewy: linia[0], prawy: linia[180] },
-    zawieszki: zawieszki.map(({ slug, s: gdzie }) => {
+    zapiecie: { zPrzodu, lewy: linia[zPrzodu ? 180 : 0], prawy: linia[zPrzodu ? 0 : 180] },
+    zawieszki: zawieszki.map(({ slug, s: gdzie, nizej }) => {
       const { x, y, kat } = naDrodze(gdzie);
+      if (nizej) return { slug, x, y: y + nizej, kat: 0, dx: 0, dy: 1 };
       // na zewnątrz od nici, ale trochę w dół - tak układa się na stole
       const rad = (kat * Math.PI) / 180;
       const [dx, dy] = [-Math.sin(rad), Math.cos(rad) + 0.5];
@@ -433,49 +591,97 @@ export function ksztalt(projekt: Projekt, koraliki: Koralik[]): Ksztalt {
 
 /** Położenie na nici w mm od zapięcia: środki kolejnych koralików i zawieszki. */
 export function rozmiesc(projekt: Projekt, koraliki: Koralik[]) {
+  const n = koraliki.length;
+  if (naDwaBoki(projekt.ulozenie)) {
+    const mm = dlugoscBoku(projekt);
+    const srodki: number[] = [];
+    for (const polowa of [0, 1]) {
+      const czesc = koraliki.filter((k) => k.polowa === polowa);
+      const luz = mm / czesc.reduce((a, k) => a + k.mm, 0);
+      let s = polowa ? projekt.dlugosc * 10 - mm : 0;
+      // z tyłu przerwa na zapięcie jest na końcach nici, z przodu - na środku
+      if (projekt.ulozenie === "polowa") s += polowa ? -ZAPIECIE / 2 : ZAPIECIE / 2;
+      for (const k of czesc) {
+        srodki.push(s + (k.mm * luz) / 2);
+        s += k.mm * luz;
+      }
+    }
+    return { srodki, zawieszki: rozwies(projekt, koraliki, srodki) };
+  }
   const dostepne = projekt.dlugosc * 10 - ZAPIECIE;
-  const rozmiary = koraliki.map((k) => (k.drobny ? KAMYCZEK_MM.naNici : KAMIEN_MM));
-  // resztka krótsza niż jeden koralik rozkłada się niewidocznie po całej nici
-  const luz = dostepne / rozmiary.reduce((a, b) => a + b, 0);
+  // pod środkową zawieszką styk koralików ma być dokładnie w połowie nici, a kamienie mają różną długość -
+  // wtedy każda połowa rozkłada się osobno
+  const naPol = n % 2 === 0 && projekt.gdzie === "srodek" && suma(projekt.zawieszki) % 2 === 1;
   const srodki: number[] = [];
   let s = ZAPIECIE / 2;
-  for (const mm of rozmiary) {
-    srodki.push(s + (mm * luz) / 2);
-    s += mm * luz;
+  for (const czesc of naPol ? [koraliki.slice(0, n / 2), koraliki.slice(n / 2)] : [koraliki]) {
+    // resztka krótsza niż jeden koralik rozkłada się niewidocznie po całej nici
+    const luz = dostepne / (naPol ? 2 : 1) / czesc.reduce((a, { mm }) => a + mm, 0);
+    for (const { mm } of czesc) {
+      srodki.push(s + (mm * luz) / 2);
+      s += mm * luz;
+    }
   }
   return { srodki, zawieszki: rozwies(projekt, koraliki, srodki) };
 }
 
 /** Na której długości nici (mm) wisi każda zawieszka. Kółko trafia między koraliki. */
-function rozwies({ typ, dlugosc, zawieszki, gdzie, ziarno }: Projekt, koraliki: Koralik[], srodki: number[]) {
+function rozwies(
+  { typ, dlugosc, zawieszki, gdzie, ziarno, ulozenie }: Projekt,
+  koraliki: Koralik[],
+  srodki: number[],
+): { slug: string; s: number; nizej?: number }[] {
   const lista = przeplec(zawieszki);
   const n = lista.length;
   const L = dlugosc * 10;
-  const krok = typ === "naszyjnik" ? 19 : 17;
   // tylko przód: to, co za szyją i pod nadgarstkiem, i tak byłoby niewidoczne
   const przod = typ === "naszyjnik" ? 0.52 : 0.42;
+  // ile miejsca bierze każda: szerokie dostają więcej, a gdy razem nie mieszczą się z przodu, ścieśniam wszystkie
+  const zPrzodu = ulozenie === "przod";
+  // jedna zawieszka wisi na kółku zapięcia, a obok niego trzeba ominąć jeszcze wystającą poprzeczkę
+  const naKolku = zPrzodu && gdzie === "srodek" && n ? Math.floor((n - 1) / 2) : -1;
+  const miejsce = lista.map((slug, j) => Math.max(j === naKolku ? 28 : typ === "naszyjnik" ? 19 : 17, SZEROKOSC[slug] + 3));
+  const ciasno = Math.min(1, (L * przod) / miejsce.reduce((a, b) => a + b, 0));
+  /** środki zawieszek o podanych numerach, kolejno jedna obok drugiej, licząc od środka pierwszej */
+  const obok = (numery: number[]) =>
+    numery.reduce<number[]>((s, j, i) => [...s, i ? s[i - 1] + ((miejsce[numery[i - 1]] + miejsce[j]) / 2) * ciasno : 0], []);
+  const wszystkie = obok(lista.map((_, j) => j));
+  // nieparzysta: środkowa wisi dokładnie na środku
+  const srodek = naKolku >= 0 ? wszystkie[naKolku] : n % 2 ? wszystkie[(n - 1) / 2] : (wszystkie[n - 1] ?? 0) / 2;
+  const strony = [0, 1].map((r) => obok(lista.map((_, j) => j).filter((j) => j % 2 === r)));
   // po bokach: kilka zawieszek z jednej strony zaczyna się bliżej środka, żeby ostatnia nie zaszła za krawędź
-  const bok = Math.min(L * (typ === "naszyjnik" ? 0.16 : 0.13), (L * przod) / 2.3 - (Math.ceil(n / 2) - 1) * krok);
+  const zasieg = Math.max(...strony.map((s) => s.at(-1) ?? 0));
+  const bok = Math.max(
+    n > 1 ? ((miejsce[0] + miejsce[1]) / 4) * ciasno : 0,
+    Math.min(L * (typ === "naszyjnik" ? 0.16 : 0.13), (L * przod) / 2.3 - zasieg),
+  );
   const los = losowe(ziarno + 977);
   const cele = lista.map((_, j) => {
-    if (gdzie === "srodek") return L / 2 + (j - (n - 1) / 2) * krok;
-    if (gdzie === "boki") return L / 2 + (j % 2 ? -1 : 1) * (bok + Math.floor(j / 2) * krok);
+    if (gdzie === "srodek") return L / 2 + wszystkie[j] - srodek;
+    if (gdzie === "boki") return L / 2 + (j % 2 ? -1 : 1) * (bok + strony[j % 2][Math.floor(j / 2)]);
     // różnie: każda w swoim przedziale, więc się nie zderzają
     return L * (0.5 - przod / 2 + (przod * (j + 0.2 + 0.6 * los())) / n);
   });
   // kółko obejmuje nić między dwoma koralikami
-  const punkty = srodki.slice(1).map((s, i) => {
-    const [a, b] = [koraliki[i], koraliki[i + 1]].map((k) => (k.drobny ? KAMYCZEK_MM.naNici : KAMIEN_MM));
-    return srodki[i] + ((s - srodki[i]) * a) / (a + b);
-  });
+  const punkty = srodki
+    .slice(1)
+    .map((s, i) => {
+      const [a, b] = [koraliki[i].mm, koraliki[i + 1].mm];
+      return srodki[i] + ((s - srodki[i]) * a) / (a + b);
+    })
+    .filter((s) => !zPrzodu || Math.abs(s - L / 2) > ZAPIECIE_Z_PRZODU / 2 + 3);
   const zajete: number[] = [];
   return lista.map((slug, j) => {
-    const najblizszy = (odstep: number) => {
-      const wolne = punkty.filter((s) => zajete.every((z) => Math.abs(z - s) >= odstep));
+    if (j === naKolku) {
+      zajete.push(L / 2);
+      return { slug, s: L / 2, nizej: TOGGLE.nizej + TOGGLE.r };
+    }
+    const najblizszy = (odstep: (i: number) => number) => {
+      const wolne = punkty.filter((s) => zajete.every((z, i) => Math.abs(z - s) >= odstep(i)));
       return wolne.length ? wolne.reduce((a, b) => (Math.abs(b - cele[j]) < Math.abs(a - cele[j]) ? b : a)) : undefined;
     };
     // najpierw z odstępem, żeby sąsiednie zawieszki na siebie nie zachodziły
-    const s = najblizszy(krok * 0.8) ?? najblizszy(1) ?? cele[j];
+    const s = najblizszy((i) => (miejsce[i] + miejsce[j]) * 0.4 * ciasno) ?? najblizszy(() => 1) ?? cele[j];
     zajete.push(s);
     return { slug, s };
   });

@@ -1,19 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { DaneWizyt, URZADZENIA, ZRODLA, krotkaData, liczba, nazwaStrony, pelnaData } from "@/lib/statystyki";
+import { DaneWizyt, URZADZENIA, ZRODLA, gornaGranica, krotkaData, liczba, nazwaStrony, odmiana, pelnaData } from "@/lib/statystyki";
 import styles from "./Admin.module.css";
 import s from "./Statystyki.module.css";
 import { opisBledu, sb, usePanel } from "./wspolne";
 
 const OKRESY = [7, 30, 90] as const;
 
-const odmiana = (n: number, [jeden, kilka, wiele]: [string, string, string]) => {
-  if (n === 1) return jeden;
-  const r10 = n % 10;
-  const r100 = n % 100;
-  return r10 >= 2 && r10 <= 4 && (r100 < 12 || r100 > 14) ? kilka : wiele;
-};
 const WIZYTY: [string, string, string] = ["wizyta", "wizyty", "wizyt"];
 const ODSLONY: [string, string, string] = ["odsłona", "odsłony", "odsłon"];
 
@@ -125,14 +119,6 @@ function Kafel({ etykieta, wartosc, opis }: { etykieta: string; wartosc: number;
       </span>
     </div>
   );
-}
-
-/** Ładna górna granica osi (z całkowitą połową): 1, 2, 3, 4, 6, 8 × 10^n. */
-function gornaGranica(max: number) {
-  if (max <= 4) return 4;
-  const p = 10 ** Math.floor(Math.log10(max));
-  for (const k of [1, 2, 3, 4, 6, 8, 10]) if (k * p >= max) return k * p;
-  return 10 * p;
 }
 
 /** Wizyty dziennie: kolumny z podpowiedzią po najechaniu (lub fokusie) i tabela pod spodem. */

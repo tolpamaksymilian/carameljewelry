@@ -19,16 +19,7 @@ const WYSOKOSC = 420;
 
 /** kolko - przez ten punkt przechodzi nić; dorysuj - poprawka kształtu (SVG we współrzędnych zdjęcia). */
 const ZAWIESZKI = {
-  "34cba819-65a5-489d-8c83-625cf941ed80": { slug: "wisienki", kolko: [584, 184] },
   "4321bbcc-3126-499e-89ae-eaac94bdcb3a": { slug: "pomarancza", kolko: [581, 200] },
-  "c637b32e-1150-4b8f-83bc-174906c99dbf": { slug: "cytrynka", kolko: [507, 188] },
-  "d645082d-41d0-4c75-9d68-b75ca1911f8d": { slug: "truskawka", kolko: [550, 255] },
-  // na zdjęciu sierp nie jest połączony z kółkiem - dorysowuję dwa cienkie łańcuszki
-  "cec6b18c-a72c-4984-ab88-42daafb1471f": {
-    slug: "zloty-polksiezyc",
-    kolko: [654, 215],
-    dorysuj: ["M632 478Q480 560 376 474", "M676 478Q830 560 944 474"],
-  },
   "c541091a-4839-4a41-8ceb-cb9bce1ee897": { slug: "czarny-polksiezyc", kolko: [585, 217] },
 };
 
