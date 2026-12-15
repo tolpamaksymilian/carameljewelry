@@ -519,6 +519,22 @@ function Kamienie({ etykieta, lista, znane, onZmiana }: { etykieta: string; list
 function WyborKlienta({ klienci, onWybor }: { klienci: Klient[]; onWybor: (k: Klient) => void }) {
   const [tekst, setTekst] = useState("");
   const [otwarte, setOtwarte] = useState(false);
+  const poleRef = useRef<HTMLDivElement>(null);
+
+  // Telefon może zabrać fokus z wyszukiwarki przed kliknięciem wyniku.
+  // Zamykamy listę dopiero przy interakcji poza całym polem.
+  useEffect(() => {
+    if (!otwarte) return;
+    function zamknijPozaPolem(e: Event) {
+      if (e.target instanceof Node && !poleRef.current?.contains(e.target)) setOtwarte(false);
+    }
+    document.addEventListener("pointerdown", zamknijPozaPolem, true);
+    document.addEventListener("focusin", zamknijPozaPolem, true);
+    return () => {
+      document.removeEventListener("pointerdown", zamknijPozaPolem, true);
+      document.removeEventListener("focusin", zamknijPozaPolem, true);
+    };
+  }, [otwarte]);
   const szukane = tekst.trim().toLowerCase();
   const cyfry = szukane.replace(/\D/g, "");
   const pasujace = klienci.filter(
@@ -531,7 +547,7 @@ function WyborKlienta({ klienci, onWybor }: { klienci: Klient[]; onWybor: (k: Kl
   return (
     <div
       className={`${styles.field} ${styles.fieldWide} ${z.klienci}`}
-      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOtwarte(false)}
+      ref={poleRef}
       onKeyDown={(e) => e.key === "Escape" && setOtwarte(false)}
     >
       <label htmlFor="zam-klienci">
@@ -544,6 +560,7 @@ function WyborKlienta({ klienci, onWybor }: { klienci: Klient[]; onWybor: (k: Kl
         placeholder="Szukaj: imię, telefon, e-mail…"
         value={tekst}
         onFocus={() => setOtwarte(true)}
+        onClick={() => setOtwarte(true)}
         onChange={(e) => {
           setTekst(e.target.value);
           setOtwarte(true);

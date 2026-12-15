@@ -1030,7 +1030,7 @@
 }
 
 @media (min-width: 901px) {
-  .stol:not([data-demo]) :is(.caly, .zwin) { display: none; }
+  .stol:not([data-demo], [data-pelny], [data-zwiniety]) :is(.caly, .zwin) { display: none; }
 }
 
 .stol[data-demo]:not([data-pelny], [data-zwiniety]) {

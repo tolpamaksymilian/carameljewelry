@@ -2,7 +2,8 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(360px, 1.1fr);
-  gap: clamp(2rem, 5vw, 5rem);
+  grid-template-areas: "copy preview" "cta preview";
+  gap: 1.4rem clamp(2rem, 5vw, 5rem);
   align-items: center;
   min-height: 520px;
   padding: clamp(2rem, 5vw, 4.8rem);
@@ -39,6 +40,8 @@
 }
 
 .copy {
+  grid-area: copy;
+  align-self: end;
   position: relative;
   z-index: 1;
   display: flex;
@@ -75,7 +78,7 @@
 
 .text {
   max-width: 47ch;
-  margin: 1.35rem 0 1.7rem;
+  margin: 1.35rem 0 0;
   font-family: var(--font-serif-stack);
   font-size: clamp(1.05rem, 0.98rem + 0.25vw, 1.22rem);
   line-height: 1.6;
@@ -83,6 +86,8 @@
 }
 
 .cta {
+  grid-area: cta;
+  place-self: start;
   color: var(--chocolate);
   background: #fffaf4;
   border-color: #fffaf4;
@@ -96,32 +101,9 @@
   border-color: var(--copper);
 }
 
-.features {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.55rem 1.25rem;
-  margin: 1.6rem 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.69rem;
-  font-weight: 400;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(255, 250, 244, 0.62);
-}
-
-.features li::before {
-  content: "";
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  margin-right: 0.6rem;
-  border-radius: 50%;
-  background: var(--copper-light);
-  vertical-align: 0.1em;
-}
-
 .preview {
+  grid-area: preview;
+  min-width: 0;
   max-width: 560px;
   justify-self: center;
   display: block;
@@ -132,16 +114,14 @@
 
 @media (max-width: 900px) {
   .section {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "copy" "preview" "cta";
     min-height: 0;
   }
   .title {
     max-width: 13ch;
   }
-  .preview {
-    max-width: 560px;
-    justify-self: center;
-  }
+  .copy, .cta, .preview { justify-self: start; }
 }
 
 @media (max-width: 560px) {
@@ -152,13 +132,17 @@
   .title {
     font-size: clamp(2.25rem, 11vw, 3.2rem);
   }
-  .features {
-    display: grid;
-    gap: 0.4rem;
-  }
+  .cta { justify-self: stretch; }
 }
 .caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
   margin: 0 0 0.5rem;
   font: 1.4rem var(--font-serif-stack);
   color: var(--cream);
+}
+.caption span {
+  font: 0.85rem var(--font-sans-stack);
+  color: #e7bd87;
 }

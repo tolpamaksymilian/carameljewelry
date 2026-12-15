@@ -12,24 +12,15 @@ export function CreatorPromo() {
       <div className={styles.copy}>
         <p className={styles.eyebrow}>Kreator biżuterii</p>
         <h2 id="creator-promo-title" className={styles.title}>
-          Zobacz swój pomysł, <em>zanim powstanie</em>
+          Naszyjnik <em>po Twojemu</em>
         </h2>
         <p className={styles.text}>
-          Wybierz naszyjnik lub bransoletkę, dobierz długość, kamienie, kolory i zawieszki. Kreator od razu pokaże Ci własną kompozycję.
+          Przyjrzyj się, jak granatowy lapis-lazuli wygląda obok czarnej lawy. W kreatorze możesz zmienić długość naszyjnika, wymienić kamienie albo wybrać inną zawieszkę.
         </p>
-        <Link href={`/kreator?${doLinku(PROJEKT_DOMYSLNY)}`} className={`${ui.pill} ${styles.cta}`}>
-          Otwórz kreator
-          <ArrowUpRightIcon />
-        </Link>
-        <ul className={styles.features} aria-label="Możliwości kreatora">
-          <li>Podgląd na żywo</li>
-          <li>Naszyjnik lub bransoletka</li>
-          <li>Link do projektu</li>
-        </ul>
       </div>
 
       <div className={styles.preview}>
-        <p className={styles.caption}>Nocny półksiężyc</p>
+        <p className={styles.caption}>Nocny półksiężyc <span>49 cm</span></p>
         <Wizualizacja
           demo
           projekt={PROJEKT_DOMYSLNY}
@@ -39,6 +30,9 @@ export function CreatorPromo() {
           opis="Nocny półksiężyc – naszyjnik z 7 kamieniami lawy wulkanicznej, 7 lapis-lazuli i zawieszką w kształcie półksiężyca."
         />
       </div>
+      <Link href={`/kreator?${doLinku(PROJEKT_DOMYSLNY)}`} className={`${ui.pill} ${styles.cta}`}>
+        Dopasuj w kreatorze <ArrowUpRightIcon />
+      </Link>
     </section>
   );
 }

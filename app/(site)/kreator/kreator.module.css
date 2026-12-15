@@ -16,7 +16,7 @@
   max-width: 62ch;
 }
 
-.leads {
+.heading, .leads {
   display: flex;
   flex-direction: column;
   gap: 0.8rem;
@@ -27,14 +27,11 @@
   .head {
     display: grid;
     grid-template-columns: auto minmax(0, 46ch);
-    align-items: end;
+    align-items: center;
     justify-content: space-between;
     column-gap: 3rem;
   }
   .head h1 {
     font-size: clamp(2.4rem, 1.6rem + 1.7vw, 3.4rem);
-  }
-  .leads {
-    grid-area: 1 / 2 / 3 / 3;
   }
 }
