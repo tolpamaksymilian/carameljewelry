@@ -906,127 +906,149 @@
     white-space: nowrap;
   }
 
-  /* ukryj / pokaż podgląd i otwarcie na cały ekran */
-  .zwin,
-  .caly {
-    position: absolute;
-    top: 6px;
-    right: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    min-height: 44px;
-    padding: 0;
-    border: 0;
-    border-radius: inherit;
-    background: none;
-    font: inherit;
-    font-size: 0.86rem;
-    color: var(--chocolate);
-    cursor: pointer;
-  }
-  .zwinEtykieta {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0.35rem 0.7rem 0.35rem 0.9rem;
-    border: 1px solid var(--card-line);
-    border-radius: 999px;
-    background: rgba(255, 250, 244, 0.92);
-  }
-  .zwinEtykieta svg {
-    width: 17px;
-    height: 17px;
-    transition: transform 0.35s var(--ease-out);
-  }
-  .caly {
-    right: 98px;
-  }
-  .caly .zwinEtykieta {
-    padding-right: 0.9rem;
-    border-color: var(--chocolate);
-    color: var(--cream);
-    background: var(--chocolate);
-  }
+}
 
-  /* cały ekran: wszystko z bliska, palcem obraca się i przesuwa, dwoma przybliża */
-  .podglad:has(.stol[data-pelny]) {
-    z-index: 150;
-  }
-  .stol[data-pelny] {
-    position: fixed;
-    inset: 0;
-    z-index: 150;
-    height: auto;
-    border: 0;
-    border-radius: 0;
-    transition: none;
-  }
-  .stol[data-pelny] .plotno {
-    touch-action: none;
-    transition: none;
-  }
-  .stol[data-pelny] .zwin {
-    display: none;
-  }
-  .stol[data-pelny] .caly {
-    top: calc(10px + env(safe-area-inset-top));
-    right: calc(10px + env(safe-area-inset-right));
-  }
-  .stol[data-pelny] .ujecia {
-    top: calc(10px + env(safe-area-inset-top));
-    left: calc(10px + env(safe-area-inset-left));
-  }
-  .stol[data-pelny] .podpowiedz {
-    top: calc(70px + env(safe-area-inset-top));
-  }
-  .stol[data-pelny] .sterowanie {
-    bottom: calc(14px + env(safe-area-inset-bottom));
-    flex-direction: column-reverse;
-    align-items: center;
-  }
-  .stol[data-pelny] .lupa {
-    display: flex !important;
-  }
-  .stol[data-pelny] .tylkoKomputer {
-    display: grid !important;
-  }
-  .stol[data-zwiniety] {
-    height: 64px;
-    background: var(--card);
-  }
-  .stol[data-zwiniety] .plotno {
-    right: calc(100% - 88px);
-    border-radius: calc(var(--radius-card) - 1px) 12px 12px calc(var(--radius-card) - 1px);
-    background: #e6d0b4;
-    pointer-events: none;
-  }
-  .stol[data-zwiniety] :is(.sterowanie, .podpowiedz, .ujecia) {
-    display: none;
-  }
-  .stol[data-zwiniety] .zwin {
-    inset: 0;
-    gap: 0.8rem;
-    padding: 0 10px 0 102px;
-  }
-  .stol[data-zwiniety] .zwinEtykieta svg {
-    transform: rotate(180deg);
-  }
-  .pasekOpis {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-width: 0;
-    line-height: 1.3;
-    text-align: left;
-    color: var(--caramel-dark);
-  }
-  .pasekOpis strong {
-    font-size: 0.98rem;
-    font-weight: 500;
-    color: var(--chocolate);
+/* ukryj / pokaż podgląd i otwarcie na cały ekran */
+.zwin,
+.caly {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  font: inherit;
+  font-size: 0.86rem;
+  color: var(--chocolate);
+  cursor: pointer;
+}
+.zwinEtykieta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem 0.7rem 0.35rem 0.9rem;
+  border: 1px solid var(--card-line);
+  border-radius: 999px;
+  background: rgba(255, 250, 244, 0.92);
+}
+.zwinEtykieta svg {
+  width: 17px;
+  height: 17px;
+  transition: transform 0.35s var(--ease-out);
+}
+.caly {
+  right: 98px;
+}
+.caly .zwinEtykieta {
+  padding-right: 0.9rem;
+  border-color: var(--chocolate);
+  color: var(--cream);
+  background: var(--chocolate);
+}
+
+/* cały ekran: wszystko z bliska, palcem obraca się i przesuwa, dwoma przybliża */
+.podglad:has(.stol[data-pelny]) {
+  z-index: 150;
+}
+.stol[data-pelny] {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  transition: none;
+}
+.stol[data-pelny] .plotno {
+  touch-action: none;
+  transition: none;
+}
+.stol[data-pelny] .zwin {
+  display: none;
+}
+.stol[data-pelny] .caly {
+  top: calc(10px + env(safe-area-inset-top));
+  right: calc(10px + env(safe-area-inset-right));
+}
+.stol[data-pelny] .ujecia {
+  top: calc(10px + env(safe-area-inset-top));
+  left: calc(10px + env(safe-area-inset-left));
+}
+.stol[data-pelny] .podpowiedz {
+  top: calc(70px + env(safe-area-inset-top));
+}
+.stol[data-pelny] .sterowanie {
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  flex-direction: column-reverse;
+  align-items: center;
+}
+.stol[data-pelny] .lupa {
+  display: flex !important;
+}
+.stol[data-pelny] .tylkoKomputer {
+  display: grid !important;
+}
+.stol[data-zwiniety] {
+  height: 64px;
+  background: var(--card);
+}
+.stol[data-zwiniety] .plotno {
+  right: calc(100% - 88px);
+  border-radius: calc(var(--radius-card) - 1px) 12px 12px calc(var(--radius-card) - 1px);
+  background: #e6d0b4;
+  pointer-events: none;
+}
+.stol[data-zwiniety] :is(.sterowanie, .podpowiedz, .ujecia) {
+  display: none;
+}
+.stol[data-zwiniety] .zwin {
+  inset: 0;
+  gap: 0.8rem;
+  padding: 0 10px 0 102px;
+}
+.stol[data-zwiniety] .zwinEtykieta svg {
+  transform: rotate(180deg);
+}
+.pasekOpis {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+  text-align: left;
+  color: var(--caramel-dark);
+}
+.pasekOpis strong {
+  font-size: 0.98rem;
+  font-weight: 500;
+  color: var(--chocolate);
+}
+
+@media (min-width: 901px) {
+  .stol:not([data-demo]) :is(.caly, .zwin) { display: none; }
+}
+
+.stol[data-demo]:not([data-pelny], [data-zwiniety]) {
+  height: clamp(270px, 42svh, 390px);
+}
+@media (min-width: 901px) {
+  .stol[data-demo]:not([data-pelny], [data-zwiniety]) {
+    height: clamp(460px, 68svh, 720px);
   }
 }
+.stol[data-demo]:not([data-pelny]) .ujecia {
+  left: 50%;
+  top: 54px;
+  transform: translateX(-50%);
+}
+.stol[data-demo]:not([data-pelny]) .podpowiedz { display: none; }
+.stol[data-demo] .sterowanie { flex-wrap: wrap; }
+.stol[data-demo] .widoki button { padding-inline: 0.6em; }
 @media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
   .stol,
   .plotno {

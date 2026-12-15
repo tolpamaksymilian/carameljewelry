@@ -6,6 +6,7 @@ import {
   KAMYCZKI,
   LIMITY,
   MAX_KOLOROW,
+  NOCNY_POLKSIEZYC,
   PERLA,
   ZAWIESZKI,
   ZESTAWY,
@@ -122,15 +123,15 @@ export const gladkiBok = ({ bok, wypelnienie }: Projekt) => (bok === PERLA && wy
 
 export const PROJEKT_DOMYSLNY: Projekt = {
   typ: "naszyjnik",
-  dlugosc: TYPY.naszyjnik.domyslna,
-  metal: "zloto",
-  kamienie: ZESTAWY[0].kamienie,
+  dlugosc: 49,
+  metal: "srebro",
+  kamienie: NOCNY_POLKSIEZYC.kamienie,
   ulozenie: "srodek",
   bok: PERLA,
   strona: "prawa",
   wypelnienie: "kamyczki",
-  kamyczki: ZESTAWY[0].kamyczki,
-  zawieszki: ZESTAWY[0].zawieszki,
+  kamyczki: NOCNY_POLKSIEZYC.kamyczki,
+  zawieszki: NOCNY_POLKSIEZYC.zawieszki,
   gdzie: "srodek",
   ziarno: 1,
 };

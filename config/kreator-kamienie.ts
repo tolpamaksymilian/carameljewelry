@@ -249,6 +249,13 @@ export const ZAWIESZKI: Zawieszka[] = [
   ...LITERY,
 ];
 
+export const NOCNY_POLKSIEZYC = {
+  nazwa: "Nocny półksiężyc",
+  kamienie: { "lawa-wulkaniczna": 7, "lapis-lazuli": 7 },
+  kamyczki: ["czarne", "srebrne"],
+  zawieszki: { "czarny-polksiezyc": 1 },
+};
+
 /** Gotowe zestawy w sztukach na naszyjnik (dla bransoletki przeliczają się same). */
 export const ZESTAWY: {
   nazwa: string;
@@ -272,12 +279,7 @@ export const ZESTAWY: {
     kamyczki: ["rozowe", "zlote"],
     zawieszki: { truskawka: 1 },
   },
-  {
-    nazwa: "Nocny półksiężyc",
-    kamienie: { "lawa-wulkaniczna": 10, "lapis-lazuli": 10 },
-    kamyczki: ["czarne", "srebrne"],
-    zawieszki: { "czarny-polksiezyc": 1 },
-  },
+  NOCNY_POLKSIEZYC,
   {
     nazwa: "Cytrusy",
     kamienie: { cytryn: 10, perla: 6, "jaspis-czerwony": 4 },

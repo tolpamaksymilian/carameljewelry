@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Care } from "@/components/home/Care";
+import { CreatorPromo } from "@/components/home/CreatorPromo";
 import { DuoCards } from "@/components/home/DuoCards";
 import { Hero } from "@/components/home/Hero";
 import { Stones } from "@/components/home/Stones";
@@ -25,6 +26,7 @@ export default function HomePage() {
     <>
       <Hero wyrozniona={WYROZNIONA} praca={{ slug: WYROZNIONA_PRACA.slug, nazwa: WYROZNIONA_PRACA.nazwa }} blur={HERO_BLUR} />
       <DuoCards />
+      <CreatorPromo />
       <Works prace={PRACE_NA_GLOWNEJ} />
       <Workshop />
       <SectionDivider pull />

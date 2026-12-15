@@ -32,7 +32,7 @@ export function SiteHeader() {
   const barRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
-  // otwarte menu (telefon, tablet): blokada przewijania tła, Esc zamyka, Tab krąży po menu
+  // otwarte menu (telefon): blokada przewijania tła, Esc zamyka, Tab krąży po menu
   useEffect(() => {
     if (!open) return;
     const html = document.documentElement;
@@ -60,7 +60,7 @@ export function SiteHeader() {
     };
     window.addEventListener("keydown", onKey);
     // po poszerzeniu okna do układu z menu w linii - zamknij
-    const wide = window.matchMedia("(min-width: 1181px)");
+    const wide = window.matchMedia("(min-width: 901px)");
     const onWide = () => wide.matches && setOpen(false);
     wide.addEventListener("change", onWide);
     return () => {
@@ -84,7 +84,7 @@ export function SiteHeader() {
         <nav className={styles.nav} aria-label="Menu główne">
           <ul id="menu-glowne" className={styles.menu}>
             {navItems.map((item) => (
-              // „Napisz do mnie” na komputerze jest przyciskiem obok menu - w samym menu tylko na telefonie i tablecie
+              // „Napisz do mnie” na komputerze jest przyciskiem obok menu - w samym menu tylko na telefonie
               <li key={item.href} className={item.href === "/kontakt" ? styles.menuKontakt : undefined}>
                 <Link
                   href={item.href}

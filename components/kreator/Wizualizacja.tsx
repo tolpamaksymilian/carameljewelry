@@ -10,14 +10,14 @@ import { Manekin, NA_WPROST, UJECIA } from "./manekin";
 type Widok = "manekin" | "zblizenie" | "kartka";
 const WIDOKI: Record<Widok, string> = { manekin: "Na manekinie", zblizenie: "Zbliżenie", kartka: "Na kartce" };
 
-type Props = { projekt: Projekt; koraliki: Koralik[]; opis: string; tytul: string; podpis: string };
+type Props = { projekt: Projekt; koraliki: Koralik[]; opis: string; tytul: string; podpis: string; demo?: boolean };
 
 /**
  * Podgląd biżuterii na obracanym manekinie (całość albo zbliżenie) i na kartce, gdzie widać zapięcie.
  * Na telefonie jest przyklejony u góry, więc da się go zwinąć do wąskiego paska z miniaturą
  * albo otworzyć na cały ekran, żeby obejrzeć wszystko z bliska.
  */
-export const Wizualizacja = memo(function Wizualizacja({ projekt, koraliki, opis, tytul, podpis }: Props) {
+export const Wizualizacja = memo(function Wizualizacja({ projekt, koraliki, opis, tytul, podpis, demo }: Props) {
   const plotnoRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const kartkaRef = useRef<HTMLDivElement>(null);
@@ -123,6 +123,7 @@ export const Wizualizacja = memo(function Wizualizacja({ projekt, koraliki, opis
       data-zwiniety={zwiniety || undefined}
       data-pelny={pelny || undefined}
       data-widok={widok}
+      data-demo={demo || undefined}
       {...(pelny && { role: "dialog", "aria-modal": true, "aria-label": "Cały projekt z bliska" })}
     >
       <div className={styles.plotno} ref={plotnoRef} role="img" aria-label={opis}>
@@ -201,7 +202,7 @@ export const Wizualizacja = memo(function Wizualizacja({ projekt, koraliki, opis
       {/* tylko telefon i tablet: podgląd na cały ekran i z powrotem */}
       {!zwiniety && (
         <button ref={calyRef} type="button" className={styles.caly} onClick={() => setPelny(!pelny)}>
-          <span className={styles.zwinEtykieta}>{pelny ? "Zamknij" : "Pokaż cały"}</span>
+          <span className={styles.zwinEtykieta}>{pelny ? "Zamknij" : demo ? "Pokaż na cały ekran" : "Pokaż cały"}</span>
         </button>
       )}
 

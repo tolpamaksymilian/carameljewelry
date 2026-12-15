@@ -4,7 +4,7 @@ import ui from "@/components/site/ui.module.css";
 import { nbsp } from "@/lib/typografia";
 import styles from "./kreator.module.css";
 
-/** Kreator biżuterii - na razie bez linku w menu, poza mapą strony (noindex). */
+/** Kreator biżuterii. Do czasu decyzji o indeksowaniu pozostaje poza wynikami wyszukiwania. */
 export const metadata: Metadata = {
   title: { absolute: "Skomponuj swoją biżuterię | Caramel Jewelry" },
   description: "Wybierz kamienie, kamyczki i zawieszki, a obok zobaczysz swój naszyjnik albo bransoletkę.",
@@ -19,14 +19,16 @@ export default function KreatorPage() {
         <h1 className={ui.title}>
           Skomponuj <em>swoją</em> biżuterię
         </h1>
-        <p className={`${ui.text} ${styles.lead}`}>
-          {nbsp("Wybierz kamienie, drobne kamyczki i zawieszki. Skomponuj swój naszyjnik albo bransoletkę, a ja zrobię je dla Ciebie.")}
-        </p>
-        <p className={`${ui.text} ${styles.lead}`}>
-          {nbsp(
-            "Wygląd jest tylko orientacyjny i gotowa biżuteria może się różnić. Koralików mam tak dużo, że nie wszystkie są w kreatorze.",
-          )}
-        </p>
+        <div className={styles.leads}>
+          <p className={`${ui.text} ${styles.lead}`}>
+            {nbsp("Wybierz kamienie, drobne kamyczki i zawieszki. Skomponuj swój naszyjnik albo bransoletkę, a ja zrobię je dla Ciebie.")}
+          </p>
+          <p className={`${ui.text} ${styles.lead}`}>
+            {nbsp(
+              "Wygląd jest tylko orientacyjny i gotowa biżuteria może się różnić. Koralików mam tak dużo, że nie wszystkie są w kreatorze.",
+            )}
+          </p>
+        </div>
       </header>
       <Kreator />
     </div>
