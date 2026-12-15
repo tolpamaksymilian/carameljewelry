@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Potwierdzenie sprzedaży - Caramel</title>
+</head>
+<!--
+  Szablon e-maila „Potwierdzenie sprzedaży” (Resend → Templates).
+  Zmienne: NR_DOKUMENTU, DATA_SPRZEDAZY, SPRZEDAWCA, NABYWCA, PRODUKTY, RAZEM, SPOSOB_PLATNOSCI, DATA_ZAPLATY.
+  PRODUKTY to gotowe wiersze tabeli, np.:
+  <tr><td style="padding:10px 0;border-bottom:1px solid #eadccb;">Naszyjnik Poziomka</td><td align="center" style="padding:10px 0;border-bottom:1px solid #eadccb;">1</td><td align="right" style="padding:10px 0;border-bottom:1px solid #eadccb;">180,00 zł</td><td align="right" style="padding:10px 0;border-bottom:1px solid #eadccb;">180,00 zł</td></tr>
+-->
+<body style="margin:0;padding:0;background:#f8f2ea;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f8f2ea;">
+  <tr>
+    <td align="center" style="padding:28px 12px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fffaf4;border:1px solid #eadccb;border-radius:16px;font-family:Georgia,'Times New Roman',serif;color:#352019;">
+        <tr>
+          <td style="padding:32px 32px 8px;">
+            <p style="margin:0;font-size:28px;letter-spacing:4px;color:#b56a2c;">CARAMEL</p>
+            <p style="margin:2px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:3px;color:#704736;">HANDMADE JEWELRY</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:20px 32px 0;">
+            <h1 style="margin:0;font-size:24px;font-weight:normal;">Potwierdzenie sprzedaży</h1>
+            <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:14px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#352019;">
+              <tr><td style="padding-right:16px;color:#704736;">Nr dokumentu</td><td><strong>{{{NR_DOKUMENTU}}}</strong></td></tr>
+              <tr><td style="padding-right:16px;color:#704736;">Data sprzedaży</td><td>{{{DATA_SPRZEDAZY}}}</td></tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:24px 32px 0;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;">
+              <tr>
+                <td valign="top" width="50%" style="padding-right:12px;">
+                  <p style="margin:0 0 4px;font-size:11px;letter-spacing:2px;color:#8b4a1e;">SPRZEDAWCA</p>
+                  <p style="margin:0;">{{{SPRZEDAWCA}}}</p>
+                </td>
+                <td valign="top" width="50%">
+                  <p style="margin:0 0 4px;font-size:11px;letter-spacing:2px;color:#8b4a1e;">NABYWCA</p>
+                  <p style="margin:0;">{{{NABYWCA}}}</p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:24px 32px 0;">
+            <p style="margin:0 0 6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;color:#8b4a1e;">PRZEDMIOT SPRZEDAŻY</p>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#352019;">
+              <tr>
+                <th align="left" style="padding:8px 0;border-bottom:1px solid #d9c3aa;font-size:12px;font-weight:normal;color:#704736;">Nazwa produktu</th>
+                <th align="center" style="padding:8px 0;border-bottom:1px solid #d9c3aa;font-size:12px;font-weight:normal;color:#704736;">Ilość</th>
+                <th align="right" style="padding:8px 0;border-bottom:1px solid #d9c3aa;font-size:12px;font-weight:normal;color:#704736;">Cena jedn.</th>
+                <th align="right" style="padding:8px 0;border-bottom:1px solid #d9c3aa;font-size:12px;font-weight:normal;color:#704736;">Wartość</th>
+              </tr>
+              {{{PRODUKTY}}}
+              <tr>
+                <td colspan="3" style="padding:14px 0 0;font-size:15px;"><strong>Łączna kwota do zapłaty</strong></td>
+                <td align="right" style="padding:14px 0 0;font-size:17px;"><strong>{{{RAZEM}}} zł</strong></td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:20px 32px 0;">
+            <table role="presentation" cellpadding="0" cellspacing="0" style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#352019;">
+              <tr><td style="padding-right:16px;color:#704736;">Sposób płatności</td><td>{{{SPOSOB_PLATNOSCI}}}</td></tr>
+              <tr><td style="padding-right:16px;color:#704736;">Data otrzymania zapłaty</td><td>{{{DATA_ZAPLATY}}}</td></tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:28px 32px 0;">
+            <p style="margin:0;font-size:18px;">Dziękuję za zakup i zaufanie!</p>
+            <p style="margin:4px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#704736;">Caramel - biżuteria tworzona ręcznie.</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:28px 32px 32px;">
+            <p style="margin:0;padding-top:16px;border-top:1px solid #eadccb;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#704736;">
+              Sprzedaż prowadzona w ramach działalności nierejestrowanej na podstawie art. 5 ustawy z dnia 6 marca 2018 r. - Prawo przedsiębiorców
+              (Dz.U. z 2026 r. poz. 1484). Zgodnie z art. 5 ust. 1 przychód należny z działalności nie może przekroczyć w żadnym kwartale 225%
+              minimalnego wynagrodzenia za pracę. Limit na 2026 rok wynosi 10 813,50 zł na kwartał. Warunkiem jest również niewykonywanie
+              działalności gospodarczej w okresie ostatnich 60 miesięcy.
+            </p>
+            <p style="margin:8px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#704736;">Dokument stanowi potwierdzenie dokonania sprzedaży.</p>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

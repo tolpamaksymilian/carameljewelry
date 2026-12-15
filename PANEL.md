@@ -19,12 +19,14 @@ według daty wykonania.
 - **Link do projektu** - osobne pole, np. na link z kreatora.
 - **Wybierz z bazy klientów** - szuka po imieniu, telefonie i e-mailu w dotychczasowych zamówieniach i uzupełnia dane.
 - **Dla klienta** - PDF, e-mail i SMS. Nic nie wysyła się samo, każde działa osobno i tylko po kliknięciu.
-  PDF działa od razu. E-mail i SMS mają znaczek „czeka na klucz”, dopóki nie dodasz kluczy (niżej).
+  E-mail ma podgląd; zmienić można początek wiadomości, reszta (dane, tabelka, kwoty) bierze się z zamówienia.
+  SMS: kliknij na telefonie „Otwórz w Wiadomościach” - numer i treść są już wpisane, zostaje wysłać. Idzie z Twojego numeru, bez kluczy i opłat dla pośrednika.
+- **Potwierdzenie sprzedaży** (w „Dla klienta”) - e-mail i PDF z tabelką produktów. Wpisz sprzedawcę, sposób płatności i datę zapłaty; produkty i kwoty biorą się z zamówienia. Każda pozycja musi mieć cenę.
 - **Prośby o wycenę** - to, co ktoś wysłał z kreatora, razem z linkiem do projektu. Jednym kliknięciem robisz z tego zamówienie.
 
 **Koszty** - wydatki na koraliki i resztę: opis i kwota, kilka naraz. Nie łączą się z zamówieniami. Pod spodem sumy za miesiące, kwartały i lata.
 
-### Włączenie wysyłki e-maili i SMS
+### Klucze do wysyłki e-maili (i SMS-ów przez SMSAPI, nieobowiązkowo)
 
 Klucze wkleja się w Supabase → Edge Functions → Secrets. Po dodaniu działają od razu, bez publikowania strony.
 
@@ -50,6 +52,8 @@ Adres w linku (np. `poziomka`) też można zmieniać - stary link przestanie wte
   Historia statusów: `zamowienia_historia` (wpisuje ją wyzwalacz), koszty: `koszty`, wysłane wiadomości: `zamowienia_wyslane`.
 - PDF dla klienta powstaje w przeglądarce (`components/admin/dokument.ts`); e-mail i SMS wysyła funkcja `supabase/functions/wiadomosc-klienta`
   (tylko dla admina, Resend i SMSAPI).
+- Wspólny wygląd e-maili: `lib/email.ts`, teksty i tytuły przyjęcia, wykonania i naprawy: `lib/wiadomosci.ts`.
+- Treść potwierdzenia sprzedaży: `lib/sprzedaz.ts`. Jest tam podstawa prawna i limit na 2026 rok - sprawdź je przy zmianie roku.
 - Prośby o wycenę z `/kreator`: tabela `zapytania`, zapis tylko funkcją `zapytaj_o_wycene`. Ochrona przed botami bez captchy: jednorazowy bilet
   z bazy, krótkie obliczenie w przeglądarce (`components/kreator/zagadka.ts`), ukryte pole, zakaz linków i limity (3 na godzinę i 5 na dzień z jednego łącza, 60 dziennie razem).
 - Schemat bazy: `supabase/migrations/`.

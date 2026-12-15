@@ -1,5 +1,7 @@
 import { siteConfig } from "@/config/site";
-import { type DlaKlienta, POWIADOMIENIA, type Powiadomienie, RODZAJE, bezOgonkow, dataSlownie, dzis, suma, wartoscZamowienia, zl } from "@/lib/zamowienia";
+import { PODPIS } from "@/lib/email";
+import { PLATNOSCI, PODSTAWA, PODZIEKOWANIE, POTWIERDZENIE, type Sprzedaz, dataZaplaty, nazwaPlatnosci } from "@/lib/sprzedaz";
+import { type DlaKlienta, POWIADOMIENIA, type Powiadomienie, RODZAJE, bezOgonkow, dataSlownie, dzis, nazwaProduktu, suma, wartoscZamowienia, zl, zlPelne } from "@/lib/zamowienia";
 
 /**
  * Dokument PDF dla klienta, zawsze w tym samym układzie. Powstaje w przeglądarce: strona A4 rysowana na canvasie
@@ -62,7 +64,9 @@ const obraz = (src: string) =>
     i.src = src;
   });
 
-export async function zrobPdf(rodzaj: Powiadomienie, z: DlaKlienta): Promise<File> {
+export async function zrobPdf(rodzaj: Powiadomienie, z: DlaKlienta, s: Sprzedaz): Promise<File> {
+  const sprzedaz = rodzaj === "sprzedaz";
+  const cena = sprzedaz ? zlPelne : zl;
   const styl = getComputedStyle(document.body);
   const bezszer = styl.fontFamily;
   const szer = getComputedStyle(document.documentElement).getPropertyValue("--font-serif-stack") || "Georgia, serif";
@@ -91,7 +95,7 @@ export async function zrobPdf(rodzaj: Powiadomienie, z: DlaKlienta): Promise<Fil
   pisz(POWIADOMIENIA.find((p) => p.id === rodzaj)!.dokument, MARGINES, y, f.tytul);
   y += 20;
   g.font = f.tekst;
-  for (const w of lam(g, `Zamówienie nr ${z.id}${z.nazwa ? ` - ${z.nazwa}` : ""}`, PRAWA - MARGINES)) {
+  for (const w of lam(g, sprzedaz ? `Nr dokumentu: ${s.numer}` : `Zamówienie nr ${z.id}${z.nazwa ? ` - ${z.nazwa}` : ""}`, PRAWA - MARGINES)) {
     pisz(w, MARGINES, y, f.tekst, MIEDZ);
     y += 15;
   }
@@ -99,10 +103,15 @@ export async function zrobPdf(rodzaj: Powiadomienie, z: DlaKlienta): Promise<Fil
   // dane: pary etykieta - wartość
   y += 14;
   const dane: [string, string][] = [];
-  if (z.klient) dane.push(["Dla", z.klient]);
-  dane.push(["Data przyjęcia", dataSlownie(z.data_przyjecia)]);
+  if (sprzedaz) {
+    dane.push(["Data sprzedaży", dataSlownie(s.data)], ["Sprzedawca", s.sprzedawca]);
+    if (s.nabywca.trim()) dane.push(["Nabywca", s.nabywca]);
+  } else {
+    if (z.klient) dane.push(["Dla", z.klient]);
+    dane.push(["Data przyjęcia", dataSlownie(z.data_przyjecia)]);
+  }
   if (rodzaj === "przyjecie" && z.termin) dane.push(["Planowany termin", dataSlownie(z.termin)]);
-  if (rodzaj !== "przyjecie" && z.data_wykonania) dane.push(["Data wykonania", dataSlownie(z.data_wykonania)]);
+  if (!sprzedaz && rodzaj !== "przyjecie" && z.data_wykonania) dane.push(["Data wykonania", dataSlownie(z.data_wykonania)]);
   if (rodzaj === "naprawa") dane.push(["Przyjęto do naprawy", dataSlownie(dzis())]);
   for (const [nazwa, wartosc] of dane) {
     pisz(nazwa, MARGINES, y, f.tekst, SZARY);
@@ -114,12 +123,12 @@ export async function zrobPdf(rodzaj: Powiadomienie, z: DlaKlienta): Promise<Fil
   }
 
   // tabela
-  const K = { lp: MARGINES, nazwa: MARGINES + 26, ilosc: PRAWA - 150, cena: PRAWA - 78, wartosc: PRAWA };
+  const K = { lp: MARGINES, nazwa: MARGINES + 26, ilosc: PRAWA - (sprzedaz ? 172 : 150), cena: PRAWA - 78, wartosc: PRAWA };
   const naglowek = () => {
     pisz("Lp.", K.lp, y, f.maly, MIEDZ);
-    pisz("Biżuteria", K.nazwa, y, f.maly, MIEDZ);
+    pisz(sprzedaz ? "Nazwa produktu" : "Biżuteria", K.nazwa, y, f.maly, MIEDZ);
     pisz("Ilość", K.ilosc, y, f.maly, MIEDZ, "right");
-    pisz("Cena za szt.", K.cena, y, f.maly, MIEDZ, "right");
+    pisz(sprzedaz ? "Cena jednostkowa" : "Cena za szt.", K.cena, y, f.maly, MIEDZ, "right");
     pisz("Wartość", K.wartosc, y, f.maly, MIEDZ, "right");
     y += 7;
     linia(y);
@@ -137,19 +146,20 @@ export async function zrobPdf(rodzaj: Powiadomienie, z: DlaKlienta): Promise<Fil
     y += 18;
     naglowek();
     z.pozycje.forEach((p, i) => {
-      const opis: [string, string, string][] = [[RODZAJE.find((r) => r.id === p.rodzaj)!.nazwa, f.mocny, TUSZ]];
+      const opis: [string, string, string][] = sprzedaz ? [] : [[RODZAJE.find((r) => r.id === p.rodzaj)!.nazwa, f.mocny, TUSZ]];
       const dodaj = (t: string, kolor: string) => {
         g.font = f.tekst;
         for (const w of lam(g, t, K.ilosc - K.nazwa - 44)) opis.push([w, f.tekst, kolor]);
       };
-      if (p.nazwa) dodaj(p.nazwa, TUSZ);
-      if (p.kamienie.length) dodaj(`Kamienie: ${p.kamienie.join(", ")}`, SZARY);
-      if (p.dlugosc) dodaj(`Długość: ${p.dlugosc}${/^[\d.,\s]+$/.test(p.dlugosc) ? " cm" : ""}`, SZARY);
+      if (sprzedaz) dodaj(nazwaProduktu(p), TUSZ);
+      else if (p.nazwa) dodaj(p.nazwa, TUSZ);
+      if (!sprzedaz && p.kamienie.length) dodaj(`Kamienie: ${p.kamienie.join(", ")}`, SZARY);
+      if (!sprzedaz && p.dlugosc) dodaj(`Długość: ${p.dlugosc}${/^[\d.,\s]+$/.test(p.dlugosc) ? " cm" : ""}`, SZARY);
       if (miejsceNa(Math.min(opis.length * 14 + 12, 400))) naglowek();
       pisz(String(i + 1), K.lp, y, f.tekst, SZARY);
       pisz(String(p.ilosc), K.ilosc, y, f.tekst, TUSZ, "right");
-      pisz(p.cena === null ? "-" : zl(p.cena), K.cena, y, f.tekst, TUSZ, "right");
-      pisz(p.cena === null ? "-" : zl(suma([p])), K.wartosc, y, f.tekst, TUSZ, "right");
+      pisz(p.cena === null ? "-" : cena(p.cena), K.cena, y, f.tekst, TUSZ, "right");
+      pisz(p.cena === null ? "-" : cena(suma([p])), K.wartosc, y, f.tekst, TUSZ, "right");
       for (const [t, kroj, kolor] of opis) {
         if (miejsceNa(14)) naglowek();
         pisz(t, K.nazwa, y, kroj, kolor);
@@ -161,7 +171,13 @@ export async function zrobPdf(rodzaj: Powiadomienie, z: DlaKlienta): Promise<Fil
     });
 
     const wartosc = wartoscZamowienia(z);
-    if (wartosc !== null) {
+    if (wartosc !== null && sprzedaz) {
+      miejsceNa(40);
+      y += 8;
+      pisz("Łączna kwota do zapłaty", PRAWA - 270, y, f.razem);
+      pisz(cena(wartosc), PRAWA, y, f.razem, MIEDZ, "right");
+      y += 18;
+    } else if (wartosc !== null) {
       miejsceNa(60);
       const wiersz = (nazwa: string, ile: number, kroj: string) => {
         pisz(nazwa, PRAWA - 190, y, kroj);
@@ -176,13 +192,51 @@ export async function zrobPdf(rodzaj: Powiadomienie, z: DlaKlienta): Promise<Fil
     }
   }
 
+  if (sprzedaz) {
+    g.font = f.maly;
+    const podstawa = lam(g, PODSTAWA, PRAWA - MARGINES);
+    miejsceNa(180 + podstawa.length * 12);
+    y += 18;
+    pisz("Sposób płatności", MARGINES, y, f.tekst, SZARY);
+    for (const { id } of PLATNOSCI) {
+      const ta = id === s.platnosc;
+      g.strokeStyle = TUSZ;
+      g.lineWidth = 0.8;
+      g.strokeRect(MARGINES + 130, y - 8, 8.5, 8.5);
+      if (ta) {
+        g.lineWidth = 1.4;
+        g.beginPath();
+        g.moveTo(MARGINES + 131.8, y - 4);
+        g.lineTo(MARGINES + 133.8, y - 1.6);
+        g.lineTo(MARGINES + 137, y - 6.6);
+        g.stroke();
+      }
+      pisz(nazwaPlatnosci(s, id), MARGINES + 146, y, ta ? f.mocny : f.tekst);
+      y += 16;
+    }
+    y += 4;
+    pisz("Data otrzymania zapłaty", MARGINES, y, f.tekst, SZARY);
+    pisz(dataZaplaty(s), MARGINES + 130, y, f.mocny);
+    y += 38;
+    pisz(PODZIEKOWANIE, MARGINES, y, f.razem);
+    y += 17;
+    pisz(PODPIS, MARGINES, y, f.tekst, MIEDZ);
+    y += 30;
+    for (const w of podstawa) {
+      pisz(w, MARGINES, y, f.maly, SZARY);
+      y += 12;
+    }
+    y += 6;
+    pisz(POTWIERDZENIE, MARGINES, y, f.maly);
+  }
+
   // stopka na każdej stronie
   strony.forEach((s, i) => {
     g = s.g;
     linia(A4.h - 70);
     pisz("Caramel Jewelry - biżuteria robiona ręcznie", MARGINES, A4.h - 52, f.maly, SZARY);
     pisz(`Instagram ${siteConfig.social.instagramHandle}  ·  ${siteConfig.domain}`, MARGINES, A4.h - 40, f.maly, SZARY);
-    pisz("Ten dokument nie jest paragonem ani fakturą.", PRAWA, A4.h - 52, f.maly, SZARY, "right");
+    if (!sprzedaz) pisz("Ten dokument nie jest paragonem ani fakturą.", PRAWA, A4.h - 52, f.maly, SZARY, "right");
     if (strony.length > 1) pisz(`Strona ${i + 1} z ${strony.length}`, PRAWA, A4.h - 40, f.maly, SZARY, "right");
   });
 

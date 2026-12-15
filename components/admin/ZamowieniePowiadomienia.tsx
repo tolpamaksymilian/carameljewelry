@@ -7,11 +7,14 @@ import {
   type Powiadomienie,
   type Status,
   type Wyslana,
+  dzis,
   ileSmsow,
   kiedySlownie,
-  trescEmaila,
+  linkSmsa,
   trescSmsa,
 } from "@/lib/zamowienia";
+import { PLATNOSCI, type Sprzedaz, brakiSprzedazy, htmlSprzedazy, tekstSprzedazy, tematSprzedazy } from "@/lib/sprzedaz";
+import { htmlWiadomosci, tekstWiadomosci, tematWiadomosci, wiadomosc } from "@/lib/wiadomosci";
 import styles from "./Admin.module.css";
 import { zrobPdf } from "./dokument";
 import { Pole, sb, usePanel } from "./wspolne";
@@ -34,6 +37,16 @@ async function funkcja<T>(body: object): Promise<T> {
   const opis = "context" in error ? ((await (error.context as Response).json?.().catch(() => null)) as { blad?: string } | null)?.blad : null;
   throw new Error(opis ?? "nie udało się połączyć z funkcją wysyłającą");
 }
+
+/** Sprzedawca jest zwykle ten sam, więc przeglądarka go pamięta. */
+const PAMIEC_SPRZEDAWCY = "caramel-sprzedawca";
+const zapamietanySprzedawca = () => {
+  try {
+    return localStorage.getItem(PAMIEC_SPRZEDAWCY) ?? "";
+  } catch {
+    return "";
+  }
+};
 
 type Kanaly = { email: boolean; sms: boolean };
 
@@ -66,6 +79,7 @@ export function Powiadomienia({
   const [numer, setNumer] = useState<string | null>(null);
   const [wlasnyEmail, setWlasnyEmail] = useState<string | null>(null);
   const [wlasnySms, setWlasnySms] = useState<string | null>(null);
+  const [zmianySprzedazy, setZmianySprzedazy] = useState<Partial<Sprzedaz>>(() => ({ sprzedawca: zapamietanySprzedawca() }));
   const [zPdfem, setZPdfem] = useState(true);
   const [plik, setPlik] = useState<File | null>(null);
   const [zajete, setZajete] = useState(false);
@@ -88,11 +102,33 @@ export function Powiadomienia({
     };
   }, []);
 
-  const rodzaj = wybrany ?? (status === "do_naprawy" ? "naprawa" : status === "wykonane" || status === "wydane" ? "wykonanie" : "przyjecie");
+  const rodzaj = wybrany ?? (status === "do_naprawy" ? "naprawa" : status === "wydane" ? "sprzedaz" : status === "wykonane" ? "wykonanie" : "przyjecie");
   const dokument = POWIADOMIENIA.find((p) => p.id === rodzaj)!.dokument;
-  const temat = `${dokument} nr ${dane.id} - Caramel Jewelry`;
-  const trescE = wlasnyEmail ?? trescEmaila(rodzaj, dane);
-  const trescS = wlasnySms ?? trescSmsa(rodzaj, dane);
+  const dzien = zmianySprzedazy.data ?? dzis();
+  const sprzedaz: Sprzedaz = {
+    numer: `${dane.id}/${dzien.slice(0, 4)}`,
+    data: dzien,
+    sprzedawca: "",
+    nabywca: dane.klient,
+    platnosc: "przelew",
+    inny: "",
+    dataZaplaty: "",
+    ...zmianySprzedazy,
+  };
+  const zmienSprzedaz = (z: Partial<Sprzedaz>) => {
+    setZmianySprzedazy((s) => ({ ...s, ...z }));
+    if (z.sprzedawca === undefined) return;
+    try {
+      localStorage.setItem(PAMIEC_SPRZEDAWCY, z.sprzedawca);
+    } catch {}
+  };
+  const braki = rodzaj === "sprzedaz" ? brakiSprzedazy(dane, sprzedaz) : null;
+  const poczatek = rodzaj === "sprzedaz" ? "" : (wlasnyEmail ?? wiadomosc(rodzaj));
+  const list =
+    rodzaj === "sprzedaz"
+      ? { temat: tematSprzedazy(sprzedaz), tekst: tekstSprzedazy(dane, sprzedaz), html: htmlSprzedazy(dane, sprzedaz) }
+      : { temat: tematWiadomosci(rodzaj, dane), tekst: tekstWiadomosci(rodzaj, dane, poczatek), html: htmlWiadomosci(rodzaj, dane, poczatek) };
+  const trescS = rodzaj === "sprzedaz" ? "" : (wlasnySms ?? trescSmsa(rodzaj, dane));
   const doKogoE = (adres ?? email).trim();
   const doKogoS = (numer ?? telefon).trim();
   const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(doKogoE);
@@ -111,25 +147,30 @@ export function Powiadomienia({
 
   const pobierz = () =>
     wykonaj(async () => {
-      const pdf = await zrobPdf(rodzaj, dane);
+      const pdf = await zrobPdf(rodzaj, dane, sprzedaz);
       const a = document.createElement("a");
       a.href = URL.createObjectURL(pdf);
       a.download = pdf.name;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
     });
-  const udostepnij = () => wykonaj(async () => navigator.share({ files: [await zrobPdf(rodzaj, dane)], title: temat }));
+  const udostepnij = () => wykonaj(async () => navigator.share({ files: [await zrobPdf(rodzaj, dane, sprzedaz)], title: list.temat }));
 
   const wyslijEmail = () => {
     if (!confirm(`Wysłać e-mail na adres ${doKogoE}?`)) return;
     wykonaj(async () => {
-      const pliki = [...(zPdfem ? [await zrobPdf(rodzaj, dane)] : []), ...(plik ? [plik] : [])];
+      const pliki = [...(zPdfem ? [await zrobPdf(rodzaj, dane, sprzedaz)] : []), ...(plik ? [plik] : [])];
       const zalaczniki = await Promise.all(pliki.map(async (p) => ({ nazwa: p.name, base64: await naBase64(p) })));
-      await funkcja({ kanal: "email", zamowienie_id: dane.id, rodzaj, adres: doKogoE, temat, tresc: trescE, zalaczniki });
+      await funkcja({ kanal: "email", zamowienie_id: dane.id, rodzaj, adres: doKogoE, temat: list.temat, tresc: list.tekst, html: list.html, zalaczniki });
       info(`Wysłano e-mail na ${doKogoE}.`);
       onWyslano();
     });
   };
+  const kopiujSms = () =>
+    wykonaj(async () => {
+      await navigator.clipboard.writeText(trescS);
+      info("Skopiowano treść SMS-a.");
+    });
   const wyslijSms = () => {
     if (!confirm(`Wysłać SMS na numer ${doKogoS}?`)) return;
     wykonaj(async () => {
@@ -167,7 +208,54 @@ export function Powiadomienia({
         ))}
       </fieldset>
 
-      <fieldset className={`${styles.fieldWide} ${z.kanal}`} disabled={!zapisane || zajete}>
+      {rodzaj === "sprzedaz" && (
+        <fieldset className={`${styles.fieldWide} ${z.kanal}`}>
+          <legend>Dane na dokumencie</legend>
+          <div className={z.sprzedaz}>
+            <Pole etykieta="Nr dokumentu">
+              <input type="text" maxLength={40} value={sprzedaz.numer} onChange={(e) => zmienSprzedaz({ numer: e.target.value })} />
+            </Pole>
+            <Pole etykieta="Data sprzedaży">
+              <input type="date" value={sprzedaz.data} onChange={(e) => zmienSprzedaz({ data: e.target.value })} />
+            </Pole>
+            <Pole etykieta="Sprzedawca - imię i&nbsp;nazwisko" podpowiedz="Ta przeglądarka zapamięta je na następny raz.">
+              <input type="text" maxLength={100} value={sprzedaz.sprzedawca} onChange={(e) => zmienSprzedaz({ sprzedawca: e.target.value })} />
+            </Pole>
+            <Pole etykieta="Nabywca (nieobowiązkowo)">
+              <input type="text" maxLength={100} value={sprzedaz.nabywca} onChange={(e) => zmienSprzedaz({ nabywca: e.target.value })} />
+            </Pole>
+            <fieldset className={styles.checks}>
+              <legend>Sposób płatności</legend>
+              {PLATNOSCI.map((p) => (
+                <label key={p.id}>
+                  <input type="radio" name="platnosc" checked={sprzedaz.platnosc === p.id} onChange={() => zmienSprzedaz({ platnosc: p.id })} />
+                  {p.nazwa}
+                </label>
+              ))}
+              {sprzedaz.platnosc === "inny" && (
+                <input
+                  type="text"
+                  aria-label="Jaki sposób płatności"
+                  placeholder="jaki?"
+                  maxLength={60}
+                  value={sprzedaz.inny}
+                  onChange={(e) => zmienSprzedaz({ inny: e.target.value })}
+                />
+              )}
+            </fieldset>
+            <Pole etykieta="Data otrzymania zapłaty" podpowiedz="Bez daty na dokumencie będzie „-”.">
+              <input type="date" value={sprzedaz.dataZaplaty} onChange={(e) => zmienSprzedaz({ dataZaplaty: e.target.value })} />
+            </Pole>
+          </div>
+          {braki && (
+            <p className={styles.hint} role="status">
+              {braki}
+            </p>
+          )}
+        </fieldset>
+      )}
+
+      <fieldset className={`${styles.fieldWide} ${z.kanal}`} disabled={!zapisane || zajete || braki !== null}>
         <legend>Dokument PDF</legend>
         <p className={styles.muted}>{dokument}. Uwagi i&nbsp;opis z&nbsp;zamówienia nie trafiają do dokumentu.</p>
         <div className={z.przyciski}>
@@ -182,16 +270,20 @@ export function Powiadomienia({
         </div>
       </fieldset>
 
-      <fieldset className={z.kanal} disabled={!zapisane || zajete}>
+      <fieldset className={`${styles.fieldWide} ${z.kanal}`} disabled={!zapisane || zajete || braki !== null}>
         <legend>
           E-mail {kanaly && !kanaly.email && <span className={styles.badge}>czeka na klucz</span>}
         </legend>
         <Pole etykieta="Na adres">
           <input type="email" autoComplete="off" placeholder="adres@przyklad.pl" value={adres ?? email} onChange={(e) => setAdres(e.target.value)} />
         </Pole>
-        <Pole etykieta="Treść">
-          <textarea rows={9} maxLength={10000} value={trescE} onChange={(e) => setWlasnyEmail(e.target.value)} />
-        </Pole>
+        {rodzaj !== "sprzedaz" && (
+          <Pole etykieta="Początek wiadomości" podpowiedz="Dane zamówienia i&nbsp;tabelka dopisują się pod nim same.">
+            <textarea rows={4} maxLength={4000} value={poczatek} onChange={(e) => setWlasnyEmail(e.target.value)} />
+          </Pole>
+        )}
+        <p className={styles.muted}>Tytuł: {list.temat}</p>
+        <iframe className={z.podglad} title="Podgląd e-maila do klienta" sandbox="" srcDoc={list.html} />
         <div className={styles.checks}>
           <label>
             <input type="checkbox" checked={zPdfem} onChange={(e) => setZPdfem(e.target.checked)} />
@@ -222,11 +314,11 @@ export function Powiadomienia({
           />
         </div>
         <div className={z.przyciski}>
-          <button type="button" className={styles.primary} disabled={!kanaly?.email || !emailOk || !trescE.trim()} onClick={wyslijEmail}>
+          <button type="button" className={styles.primary} disabled={!kanaly?.email || !emailOk || !list.tekst.trim()} onClick={wyslijEmail}>
             Wyślij e-mail
           </button>
           {emailOk && zapisane && (
-            <a className={z.link} href={`mailto:${doKogoE}?subject=${encodeURIComponent(temat)}&body=${encodeURIComponent(trescE)}`}>
+            <a className={z.link} href={`mailto:${doKogoE}?subject=${encodeURIComponent(list.temat)}&body=${encodeURIComponent(list.tekst)}`}>
               Otwórz w&nbsp;swojej poczcie
             </a>
           )}
@@ -236,9 +328,9 @@ export function Powiadomienia({
         )}
       </fieldset>
 
-      <fieldset className={z.kanal} disabled={!zapisane || zajete}>
+      {rodzaj !== "sprzedaz" && <fieldset className={`${styles.fieldWide} ${z.kanal}`} disabled={!zapisane || zajete}>
         <legend>
-          SMS {kanaly && !kanaly.sms && <span className={styles.badge}>czeka na klucz</span>}
+          SMS
         </legend>
         <Pole etykieta="Na numer">
           <input type="tel" autoComplete="off" value={numer ?? telefon} onChange={(e) => setNumer(e.target.value)} />
@@ -250,19 +342,23 @@ export function Powiadomienia({
           <textarea rows={5} maxLength={600} value={trescS} onChange={(e) => setWlasnySms(e.target.value)} />
         </Pole>
         <div className={z.przyciski}>
-          <button type="button" className={styles.primary} disabled={!kanaly?.sms || !numerOk || !trescS.trim()} onClick={wyslijSms}>
-            Wyślij SMS
+          <button type="button" className={styles.primary} disabled={!numerOk || !trescS.trim()} onClick={() => window.location.assign(linkSmsa(doKogoS, trescS))}>
+            Otwórz w&nbsp;Wiadomościach
           </button>
-          {numerOk && zapisane && (
-            <a className={z.link} href={`sms:${doKogoS.replace(/[^\d+]/g, "")}?&body=${encodeURIComponent(trescS)}`}>
-              Otwórz w&nbsp;telefonie
-            </a>
+          <button type="button" className={styles.secondary} disabled={!trescS.trim()} onClick={kopiujSms}>
+            Kopiuj treść
+          </button>
+          {kanaly?.sms && (
+            <button type="button" className={styles.secondary} disabled={!numerOk || !trescS.trim()} onClick={wyslijSms}>
+              Wyślij przez SMSAPI
+            </button>
           )}
         </div>
-        {kanaly && !kanaly.sms && (
-          <small className={styles.hint}>Wysyłka z&nbsp;panelu ruszy po dodaniu tokenu SMSAPI. Na telefonie gotową treść otworzysz już teraz w&nbsp;wiadomościach.</small>
-        )}
-      </fieldset>
+        <small className={styles.hint}>
+          Kliknij na telefonie: otworzą się Wiadomości z&nbsp;wpisanym numerem i&nbsp;treścią, zostaje tylko wysłać. SMS idzie z&nbsp;Twojego numeru, więc panel
+          nie zapisze go na liście wysłanych.
+        </small>
+      </fieldset>}
 
       {wyslane.length > 0 && (
         <div className={styles.fieldWide}>

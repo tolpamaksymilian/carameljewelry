@@ -223,10 +223,12 @@ export const kosztyJakoMiesiace = (dane: { miesiac: string; wpisow: number; kwot
 
 // ---------- powiadomienia dla klienta ----------
 
-export type Powiadomienie = "przyjecie" | "wykonanie" | "naprawa";
+/** Treść i wygląd e-maili: lib/wiadomosci.ts i lib/sprzedaz.ts. */
+export type Powiadomienie = "przyjecie" | "wykonanie" | "naprawa" | "sprzedaz";
 export const POWIADOMIENIA: { id: Powiadomienie; nazwa: string; dokument: string }[] = [
   { id: "przyjecie", nazwa: "Przyjęcie zamówienia", dokument: "Potwierdzenie przyjęcia zamówienia" },
   { id: "wykonanie", nazwa: "Wykonanie", dokument: "Potwierdzenie wykonania zamówienia" },
+  { id: "sprzedaz", nazwa: "Potwierdzenie sprzedaży", dokument: "Potwierdzenie sprzedaży" },
   { id: "naprawa", nazwa: "Przyjęcie do naprawy", dokument: "Potwierdzenie przyjęcia do naprawy" },
 ];
 
@@ -242,26 +244,20 @@ export type DlaKlienta = {
   pozycje: Pick<Pozycja, "rodzaj" | "nazwa" | "kamienie" | "dlugosc" | "ilosc" | "cena">[];
 };
 
+/** Kwota na dokumencie, zawsze z groszami: „200,00 zł”. */
+export const zlPelne = (n: number) => `${n.toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} zł`;
+
+export const nazwaProduktu = (p: DlaKlienta["pozycje"][number]) => {
+  const rodzaj = RODZAJE.find((r) => r.id === p.rodzaj)!.nazwa;
+  if (!p.nazwa) return rodzaj;
+  return p.rodzaj === "inne" ? p.nazwa : `${rodzaj} - ${p.nazwa}`;
+};
+
 /** Wartość tylko wtedy, gdy każda pozycja ma cenę - inaczej suma wprowadzałaby w błąd. */
 export const wartoscZamowienia = (z: DlaKlienta) => (z.pozycje.length > 0 && z.pozycje.every((p) => p.cena !== null) ? suma(z.pozycje) : null);
 
-export function trescEmaila(rodzaj: Powiadomienie, z: DlaKlienta): string {
-  const ktore = `nr\u00a0${z.id}${z.nazwa ? ` (${z.nazwa})` : ""}`;
-  const wartosc = wartoscZamowienia(z);
-  const zostalo = wartosc === null ? 0 : Math.round((wartosc - z.zaplacono) * 100) / 100;
-  const linie = ["Dzień dobry,", ""];
-  if (rodzaj === "przyjecie") {
-    linie.push(`potwierdzam przyjęcie zamówienia ${ktore}.`);
-    if (z.termin) linie.push(`Planowany termin wykonania: ${dataSlownie(z.termin)}.`);
-  } else if (rodzaj === "wykonanie") linie.push(`zamówienie ${ktore} jest gotowe.`);
-  else linie.push(`potwierdzam przyjęcie do naprawy biżuterii z zamówienia ${ktore}.`, "Napiszę, gdy będzie gotowa.");
-  if (rodzaj !== "naprawa" && wartosc !== null) linie.push(`Wartość zamówienia: ${zl(wartosc)}${zostalo > 0 && z.zaplacono > 0 ? `, do zapłaty zostało ${zl(zostalo)}` : ""}.`);
-  linie.push("", "Pozdrawiam", "Caramel Jewelry");
-  return linie.join("\n");
-}
-
 /** SMS bez polskich znaków: z nimi jedna wiadomość mieści 70 znaków zamiast 160. */
-export function trescSmsa(rodzaj: Powiadomienie, z: DlaKlienta): string {
+export function trescSmsa(rodzaj: Exclude<Powiadomienie, "sprzedaz">, z: DlaKlienta): string {
   const wartosc = wartoscZamowienia(z);
   const zostalo = wartosc === null ? 0 : Math.round((wartosc - z.zaplacono) * 100) / 100;
   const tekst =
@@ -271,6 +267,11 @@ export function trescSmsa(rodzaj: Powiadomienie, z: DlaKlienta): string {
         ? `zamówienie nr ${z.id} jest gotowe.${zostalo > 0 ? ` Do zapłaty: ${zl(zostalo)}.` : ""}`
         : `biżuteria z zamówienia nr ${z.id} przyjęta do naprawy. Napiszę, gdy będzie gotowa.`;
   return bezOgonkow(`Caramel Jewelry: ${tekst}`);
+}
+/** Otwiera Wiadomości w telefonie z wpisanym numerem i treścią; „?&body” rozumieją i iPhone, i Android. */
+export function linkSmsa(numer: string, tresc: string): string {
+  const n = numer.replace(/[^\d+]/g, "").replace(/^00/, "+");
+  return `sms:${/^\d{9}$/.test(n) ? `+48${n}` : n.replace(/^48(?=\d{9}$)/, "+48")}?&body=${encodeURIComponent(tresc)}`;
 }
 export const bezOgonkow = (t: string) =>
   t

@@ -395,19 +395,35 @@
   border: 0;
   border-top: 1px solid var(--card-line);
 }
-.kanal legend {
+.kanal > legend {
   float: left;
   width: 100%;
   font-family: var(--font-serif-stack);
   font-size: 1.2rem;
 }
-.kanal legend span {
+.kanal > legend span {
   margin-left: 0.4rem;
   font-family: var(--font-sans-stack);
   vertical-align: middle;
 }
 .kanal p {
   margin: 0;
+}
+.sprzedaz {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem 1.2rem;
+  clear: both;
+}
+.sprzedaz > * {
+  min-width: 0;
+}
+.podglad {
+  width: 100%;
+  height: 34rem;
+  border: 1px solid var(--card-line);
+  border-radius: 14px;
+  background: #f8f2ea;
 }
 .maly {
   margin: 0 0 0.4rem;

@@ -21,7 +21,9 @@ const odpowiedz = (dane: unknown, status = 200) =>
 const esc = (t: string) => t.replace(/[&<>"']/g, (z) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[z]!);
 const sekret = (nazwa: string) => Deno.env.get(nazwa)?.trim() ?? "";
 
-const RODZAJE = ["przyjecie", "wykonanie", "naprawa"];
+const RODZAJE = ["przyjecie", "wykonanie", "naprawa", "sprzedaz"];
+/** Gotowy wygląd e-maila z panelu (potwierdzenie sprzedaży), w znakach. */
+const MAX_HTML = 200_000;
 /** Załączniki razem, w znakach base64 (ok. 15 MB plików). */
 const MAX_ZALACZNIKI = 20_000_000;
 
@@ -35,7 +37,7 @@ const html = (tresc: string) => `<!doctype html>
 <tr><td style="padding:28px;"><p style="margin:0 0 18px;font-family:Georgia,'Times New Roman',serif;font-size:24px;color:#8b4a1e;">Caramel Jewelry</p>
 <div style="font-size:16px;line-height:1.6;">${esc(tresc).replace(/\r?\n/g, "<br>")}</div></td></tr></table></td></tr></table></body></html>`;
 
-async function email(adres: string, temat: string, tresc: string, zalaczniki: Zalacznik[]): Promise<string | null> {
+async function email(adres: string, temat: string, tresc: string, wyglad: string, zalaczniki: Zalacznik[]): Promise<string | null> {
   const odpisz = sekret("KLIENT_ODPOWIEDZ");
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -46,7 +48,7 @@ async function email(adres: string, temat: string, tresc: string, zalaczniki: Za
       ...(odpisz && { reply_to: odpisz }),
       subject: temat,
       text: tresc,
-      html: html(tresc),
+      html: wyglad || html(tresc),
       attachments: zalaczniki.map((z) => ({ filename: z.nazwa, content: z.base64 })),
     }),
   });
@@ -95,6 +97,8 @@ Deno.serve(async (req) => {
   const kanal = d?.kanal as "email" | "sms";
   const tresc = String(d?.tresc ?? "").trim();
   const temat = String(d?.temat ?? "").replace(/[\r\n]+/g, " ").trim().slice(0, 200);
+  // układa go panel (lib/sprzedaz.ts), a wysłać może tylko admin; bez niego e-mail dostaje zwykły wygląd
+  const wyglad = String(d?.html ?? "");
   let adres = String(d?.adres ?? "").trim();
   const zalaczniki: Zalacznik[] = (Array.isArray(d?.zalaczniki) ? d.zalaczniki : []).slice(0, 5).map((z: Zalacznik) => ({
     nazwa: String(z?.nazwa ?? "plik").replace(/[^\p{L}\p{N}._ -]/gu, "").slice(0, 120) || "plik",
@@ -109,8 +113,9 @@ Deno.serve(async (req) => {
   let blad: string | null;
   if (kanal === "email") {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(adres) || tresc.length > 10_000) return odpowiedz({ blad: "Sprawdź adres e-mail i treść." }, 400);
+    if (wyglad.length > MAX_HTML) return odpowiedz({ blad: "Wiadomość jest za długa." }, 400);
     if (zalaczniki.reduce((a, z) => a + z.base64.length, 0) > MAX_ZALACZNIKI) return odpowiedz({ blad: "Załączniki są za duże (razem do 15 MB)." }, 400);
-    blad = await email(adres, temat || "Caramel Jewelry", tresc, zalaczniki);
+    blad = await email(adres, temat || "Caramel Jewelry", tresc, wyglad, zalaczniki);
   } else {
     adres = adres.replace(/[^\d+]/g, "").replace(/^(\+|00)/, "");
     if (/^\d{9}$/.test(adres)) adres = `48${adres}`;
