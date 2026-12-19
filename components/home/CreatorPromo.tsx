@@ -27,7 +27,7 @@ export function CreatorPromo() {
           koraliki={ulozKoraliki(PROJEKT_DOMYSLNY)}
           tytul="Nocny półksiężyc"
           podpis="14 kamieni"
-          opis="Nocny półksiężyc – naszyjnik z 7 kamieniami lawy wulkanicznej, 7 lapis-lazuli i zawieszką w kształcie półksiężyca."
+          opis="Nocny półksiężyc - naszyjnik z 7 kamieniami lawy wulkanicznej, 7 lapis-lazuli i zawieszką w kształcie półksiężyca."
         />
       </div>
       <Link href={`/kreator?${doLinku(PROJEKT_DOMYSLNY)}`} className={`${ui.pill} ${styles.cta}`}>

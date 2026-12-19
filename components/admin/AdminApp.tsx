@@ -6,11 +6,14 @@ import { supabase } from "@/lib/supabase";
 import styles from "./Admin.module.css";
 import { Kamienie } from "./Kamienie";
 import { Koszty } from "./Koszty";
+import { Nawigacja, type Zakladka } from "./Nawigacja";
 import { Prace } from "./Prace";
 import { Publikacja } from "./Publikacja";
 import { Statystyki } from "./Statystyki";
+import { Szablony } from "./Szablony";
 import { Teksty } from "./Teksty";
 import { PanelContext } from "./wspolne";
+import { Wiadomosc } from "./Wiadomosc";
 import { Zamowienia } from "./Zamowienia";
 
 type Stan = "sprawdzam" | "wylogowany" | "zalogowany" | "brak-konfiguracji";
@@ -148,21 +151,14 @@ function Login() {
   );
 }
 
-type Zakladka = "prace" | "zamowienia" | "koszty" | "kamienie" | "teksty" | "statystyki";
-const ZAKLADKI: { id: Zakladka; nazwa: string }[] = [
-  { id: "prace", nazwa: "Prace" },
-  { id: "zamowienia", nazwa: "Zamówienia" },
-  { id: "koszty", nazwa: "Koszty" },
-  { id: "kamienie", nazwa: "Kamienie" },
-  { id: "teksty", nazwa: "Teksty" },
-  { id: "statystyki", nazwa: "Statystyki" },
-];
+/** Tylko te zakładki zmieniają stronę, więc tylko przy nich jest „Zapisz stronę”. */
+const NA_STRONIE: Zakladka[] = ["prace", "kamienie", "teksty"];
 
 /** Po zalogowaniu: sprawdzenie uprawnień, zakładki, komunikaty i pasek „Zapisz stronę”. */
 function Panel({ userId, email }: { userId: string; email: string }) {
   const [wylogowuje, setWylogowuje] = useState(false);
   const [admin, setAdmin] = useState<boolean | null>(null);
-  const [zakladka, setZakladka] = useState<Zakladka>("prace");
+  const [zakladka, setZakladka] = useState<Zakladka>("zamowienia");
   const [komunikat, setKomunikat] = useState<{ tekst: string; blad: boolean; id: number } | null>(null);
   const [zmiany, setZmiany] = useState(0);
 
@@ -201,21 +197,17 @@ function Panel({ userId, email }: { userId: string; email: string }) {
         <header className={styles.bar}>
           <Logo />
           {admin && (
-            <nav className={styles.tabs} aria-label="Sekcje panelu">
-              {ZAKLADKI.map((z) => (
-                <button
-                  key={z.id}
-                  type="button"
-                  className={styles.tab}
-                  aria-current={zakladka === z.id ? "page" : undefined}
-                  onClick={() => z.id !== zakladka && moznaWyjsc() && setZakladka(z.id)}
-                >
-                  {z.nazwa}
-                </button>
-              ))}
-            </nav>
+            <Nawigacja
+              zakladka={zakladka}
+              onWyloguj={wyloguj}
+              onZmien={(nowa) => {
+                if (nowa === zakladka || !moznaWyjsc()) return;
+                setZakladka(nowa);
+                window.scrollTo(0, 0);
+              }}
+            />
           )}
-          <div className={styles.user}>
+          <div className={styles.user} data-admin={admin || undefined}>
             <span className={styles.email}>{email}</span>
             <button type="button" className={styles.logout} disabled={wylogowuje} onClick={wyloguj}>
               {wylogowuje ? "Wylogowywanie…" : "Wyloguj"}
@@ -233,14 +225,19 @@ function Panel({ userId, email }: { userId: string; email: string }) {
         )}
         {admin && (
           <>
-            {/* zamówienia i koszty nie trafiają na stronę, więc „Zapisz stronę” tylko by tu myliło */}
-            {zakladka !== "zamowienia" && zakladka !== "koszty" && <Publikacja zmieniono={zmiany} onOpublikowano={() => setZmiany(0)} />}
-            <main className={styles.main}>
+            {NA_STRONIE.includes(zakladka) && <Publikacja zmieniono={zmiany} onOpublikowano={() => setZmiany(0)} />}
+            <main
+              className={styles.main}
+              // wybrana zakładka w przewijanym rzędzie wjeżdża w całości na ekran
+              onClick={(e) => (e.target as Element).closest('[role="tab"], [aria-pressed]')?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" })}
+            >
               {zakladka === "prace" && <Prace />}
               {zakladka === "zamowienia" && <Zamowienia />}
+              {zakladka === "wiadomosc" && <Wiadomosc />}
               {zakladka === "koszty" && <Koszty />}
               {zakladka === "kamienie" && <Kamienie />}
               {zakladka === "teksty" && <Teksty />}
+              {zakladka === "szablony" && <Szablony />}
               {zakladka === "statystyki" && <Statystyki />}
             </main>
           </>

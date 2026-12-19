@@ -1,6 +1,6 @@
 import { siteConfig } from "@/config/site";
-import { PODPIS } from "@/lib/email";
-import { PLATNOSCI, PODSTAWA, PODZIEKOWANIE, POTWIERDZENIE, type Sprzedaz, dataZaplaty, nazwaPlatnosci } from "@/lib/sprzedaz";
+import { PLATNOSCI, POTWIERDZENIE, type Sprzedaz, dataZaplaty, nazwaPlatnosci } from "@/lib/sprzedaz";
+import type { Szablony } from "@/lib/szablony";
 import { type DlaKlienta, POWIADOMIENIA, type Powiadomienie, RODZAJE, bezOgonkow, dataSlownie, dzis, nazwaProduktu, suma, wartoscZamowienia, zl, zlPelne } from "@/lib/zamowienia";
 
 /**
@@ -64,7 +64,7 @@ const obraz = (src: string) =>
     i.src = src;
   });
 
-export async function zrobPdf(rodzaj: Powiadomienie, z: DlaKlienta, s: Sprzedaz): Promise<File> {
+export async function zrobPdf(rodzaj: Powiadomienie, z: DlaKlienta, s: Sprzedaz, sz: Szablony): Promise<File> {
   const sprzedaz = rodzaj === "sprzedaz";
   const cena = sprzedaz ? zlPelne : zl;
   const styl = getComputedStyle(document.body);
@@ -194,7 +194,7 @@ export async function zrobPdf(rodzaj: Powiadomienie, z: DlaKlienta, s: Sprzedaz)
 
   if (sprzedaz) {
     g.font = f.maly;
-    const podstawa = lam(g, PODSTAWA, PRAWA - MARGINES);
+    const podstawa = lam(g, sz["sprzedaz.podstawa"], PRAWA - MARGINES);
     miejsceNa(180 + podstawa.length * 12);
     y += 18;
     pisz("Sposób płatności", MARGINES, y, f.tekst, SZARY);
@@ -218,9 +218,9 @@ export async function zrobPdf(rodzaj: Powiadomienie, z: DlaKlienta, s: Sprzedaz)
     pisz("Data otrzymania zapłaty", MARGINES, y, f.tekst, SZARY);
     pisz(dataZaplaty(s), MARGINES + 130, y, f.mocny);
     y += 38;
-    pisz(PODZIEKOWANIE, MARGINES, y, f.razem);
+    pisz(sz["sprzedaz.podziekowanie"], MARGINES, y, f.razem);
     y += 17;
-    pisz(PODPIS, MARGINES, y, f.tekst, MIEDZ);
+    pisz(sz["wspolne.podpis"], MARGINES, y, f.tekst, MIEDZ);
     y += 30;
     for (const w of podstawa) {
       pisz(w, MARGINES, y, f.maly, SZARY);

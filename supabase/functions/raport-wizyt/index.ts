@@ -1,8 +1,9 @@
 // Codzienny raport wizyt na carameljewelry.pl, wysyłany przez Resend.
 //
 // Wywołują ją:
-//  - harmonogram pg_cron (codziennie 6:00 UTC) z nagłówkiem x-raport-token (token z prywatne.ustawienia),
-//  - panel /admin → Statystyki → „Wyślij raport testowy” (zalogowany admin, jego token sesji).
+//  - harmonogram pg_cron z nagłówkiem x-raport-token (token z prywatne.ustawienia): od 7:00 czasu polskiego,
+//    po błędzie znowu co 10 minut do 12:00; wynik każdej próby zapisuje w raport_wysylki,
+//  - panel /admin → Statystyki → „Wyślij raport teraz” i sprawdzenie, czy raporty dotarły (zalogowany admin, jego token sesji).
 //
 // Sekrety funkcji (Supabase → Edge Functions → Secrets):
 //  - RESEND_API_KEY   - klucz API z resend.com (wymagany)
@@ -35,6 +36,7 @@ type Raport = {
 
 const STRONY: Record<string, string> = {
   "/": "Strona główna",
+  "/kreator": "Kreator",
   "/prace": "Moje prace",
   "/pracownia": "Moja pracownia",
   "/moc-kamieni": "Moc kamieni",
@@ -200,6 +202,46 @@ function tekst(r: Raport): string {
   return `Caramel Jewelry - raport wizyt, ${pelnaData(d.dzien)}\n\nWizyty: ${d.wizyty}\nOdsłony: ${d.odslony}\n\nWięcej: ${STRONA}/admin (Statystyki)`;
 }
 
+/** Jedna próba wysyłki. Klucz powtórki pilnuje, żeby ponowiona próba nie dała drugiego raportu tego samego dnia. */
+async function wyslij(klucz: string, list: object, powtorka?: string): Promise<{ id: string; blad: string }> {
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${klucz}`, "Content-Type": "application/json", ...(powtorka && { "Idempotency-Key": powtorka }) },
+      body: JSON.stringify(list),
+      signal: AbortSignal.timeout(10_000),
+    });
+    const tekst = await res.text();
+    if (res.ok) return { id: JSON.parse(tekst).id ?? "", blad: "" };
+    // ten sam klucz, inna treść: raport wyszedł już w poprzedniej próbie
+    if (res.status === 409 && tekst.includes("invalid_idempotent_request")) return { id: "", blad: "" };
+    return { id: "", blad: `Resend odrzucił wysyłkę (${res.status}): ${tekst.slice(0, 300)}` };
+  } catch (e) {
+    return { id: "", blad: `Brak odpowiedzi od Resend: ${e instanceof Error ? e.message : e}` };
+  }
+}
+
+/** Pyta Resend, czy raporty z ostatnich dni dotarły. Klucz „tylko do wysyłania” na to nie pozwala - wtedy nic się nie zmienia. */
+async function sprawdzDostarczenie() {
+  const klucz = Deno.env.get("RESEND_API_KEY");
+  if (!klucz) return;
+  const serwis = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+  const { data } = await serwis
+    .from("raport_wysylki")
+    .select("dzien, odbiorca_id, resend_id")
+    .neq("resend_id", "")
+    .not("stan", "in", "(delivered,bounced,complained,suppressed)")
+    .order("dzien", { ascending: false })
+    .limit(6);
+  for (const w of data ?? []) {
+    const res = await fetch(`https://api.resend.com/emails/${w.resend_id}`, { headers: { Authorization: `Bearer ${klucz}` }, signal: AbortSignal.timeout(5_000) }).catch(() => null);
+    if (!res?.ok) return;
+    const { last_event } = await res.json();
+    if (last_event) await serwis.from("raport_wysylki").update({ stan: String(last_event) }).eq("dzien", w.dzien).eq("odbiorca_id", w.odbiorca_id);
+    await new Promise((r) => setTimeout(r, 300));
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return odpowiedz({ blad: "Dozwolone tylko POST." }, 405);
@@ -229,6 +271,10 @@ Deno.serve(async (req) => {
       brak ? 403 : 500,
     );
   }
+  if (!token && (await req.json().catch(() => null))?.stan) {
+    await sprawdzDostarczenie();
+    return odpowiedz({ ok: true });
+  }
   const raport = data as Raport;
   if (!raport.odbiorcy.length) return odpowiedz({ wyslano: 0 });
 
@@ -249,31 +295,43 @@ Deno.serve(async (req) => {
   const tresc = html(raport, kamienie);
   const zwykly = tekst(raport);
 
-  // osobny e-mail dla każdego odbiorcy, żeby adresy nie były widoczne dla innych
-  const res = await fetch("https://api.resend.com/emails/batch", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${klucz}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(
-      raport.odbiorcy.slice(0, 50).map((to) => ({
-        from: nadawca,
-        to: [to],
-        subject: temat,
-        html: tresc,
-        text: zwykly,
-      })),
-    ),
-  });
-  if (!res.ok) {
-    const opis = await res.text();
-    return odpowiedz(
-      {
-        blad: `Resend odrzucił wysyłkę (${res.status}): ${opis.slice(0, 300)}`,
-      },
-      502,
-    );
+  const dzis = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" });
+  const { data: osoby, error: bladOsob } = await sb.from("raport_odbiorcy").select("id, email").order("id").limit(20);
+  if (bladOsob) return odpowiedz({ blad: bladOsob.message }, 500);
+  // harmonogram pomija adresy, które dziś już dostały raport; raport testowy z panelu idzie zawsze do wszystkich
+  const wysylki = new Map<number, { proby: number; wyslano: boolean }>();
+  if (token) {
+    const { data: byly, error: bladDziennika } = await sb.from("raport_wysylki").select("odbiorca_id, proby, wyslano").eq("dzien", dzis);
+    if (bladDziennika) return odpowiedz({ blad: bladDziennika.message }, 500);
+    for (const w of byly) wysylki.set(w.odbiorca_id, w);
   }
-  return odpowiedz({ wyslano: Math.min(raport.odbiorcy.length, 50) });
+
+  // osobny e-mail dla każdego: adresy nie są widoczne dla innych, a jeden zły nie blokuje reszty
+  let wyslano = 0;
+  const bledy: string[] = [];
+  for (const o of osoby as { id: number; email: string }[]) {
+    const byla = wysylki.get(o.id);
+    if (byla?.wyslano) continue;
+    if (wyslano || bledy.length) await new Promise((r) => setTimeout(r, 600)); // limit zapytań Resend
+    const w = await wyslij(klucz, { from: nadawca, to: [o.email], subject: temat, html: tresc, text: zwykly }, token ? `raport-${dzis}-${o.id}` : undefined);
+    if (w.blad) bledy.push(w.blad);
+    else wyslano++;
+    if (!token) continue;
+    const { error: bladZapisu } = await sb.from("raport_wysylki").upsert({
+      dzien: dzis,
+      odbiorca_id: o.id,
+      kiedy: new Date().toISOString(),
+      proby: (byla?.proby ?? 0) + 1,
+      wyslano: !w.blad,
+      resend_id: w.id,
+      stan: "",
+      blad: w.blad,
+    });
+    if (bladZapisu) console.error("dziennik raportu:", bladZapisu.message);
+  }
+  if (bledy.length) {
+    console.error("raport:", bledy.join(" | "));
+    return odpowiedz({ blad: `Wysłano: ${wyslano}, nie udało się: ${bledy.length}. ${bledy[0]}`, wyslano }, 502);
+  }
+  return odpowiedz({ wyslano });
 });

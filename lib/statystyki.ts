@@ -6,6 +6,7 @@ import { STONES } from "./stones";
 
 const STRONY: Record<string, string> = {
   "/": "Strona główna",
+  "/kreator": "Kreator",
   "/prace": "Moje prace",
   "/pracownia": "Moja pracownia",
   "/moc-kamieni": "Moc kamieni",

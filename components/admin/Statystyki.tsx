@@ -235,11 +235,24 @@ function Lista({
 }
 
 type Odbiorca = { id: number; email: string };
+type Wysylka = { dzien: string; odbiorca_id: number; kiedy: string; proby: number; wyslano: boolean; resend_id: string; stan: string; blad: string };
 
-/** Odbiorcy codziennego raportu (wysyłka o 7:00, latem o 8:00) i raport testowy. */
+const KONCOWE = ["delivered", "bounced", "complained", "suppressed"];
+/** Co się stało z raportem: [opis, czy to kłopot]. */
+function stanWysylki(w: Wysylka): [string, boolean] {
+  if (!w.wyslano) return [w.proby >= 10 ? "nie udało się wysłać" : `nie wyszedł (prób: ${w.proby})`, true];
+  if (w.stan === "delivered") return ["dostarczony", false];
+  if (w.stan === "bounced") return ["skrzynka odrzuciła wiadomość", true];
+  if (w.stan === "complained") return ["oznaczony jako spam", true];
+  if (w.stan === "suppressed") return ["adres zablokowany w Resend", true];
+  return ["wysłany", false];
+}
+
+/** Odbiorcy codziennego raportu (wysyłka o 7:00), dziennik ostatnich wysyłek i wysyłka na żądanie. */
 function Raport() {
   const { info } = usePanel();
   const [odbiorcy, setOdbiorcy] = useState<Odbiorca[] | null>(null);
+  const [wysylki, setWysylki] = useState<Wysylka[]>([]);
   const [email, setEmail] = useState("");
   const [pracuje, setPracuje] = useState(false);
 
@@ -252,6 +265,26 @@ function Raport() {
   useEffect(() => {
     queueMicrotask(wczytaj);
   }, [wczytaj]);
+
+  useEffect(() => {
+    let aktualne = true;
+    const pobierz = async () => {
+      const { data } = await sb().from("raport_wysylki").select("*").order("dzien", { ascending: false }).order("odbiorca_id").limit(14);
+      const lista = (data ?? []) as Wysylka[];
+      if (aktualne) setWysylki(lista);
+      return lista;
+    };
+    (async () => {
+      const lista = await pobierz();
+      // pytanie do Resend, czy doszło, tylko gdy jest o co pytać
+      if (!lista.some((w) => w.resend_id && !KONCOWE.includes(w.stan))) return;
+      await sb().functions.invoke("raport-wizyt", { body: { stan: true } });
+      if (aktualne) await pobierz();
+    })();
+    return () => {
+      aktualne = false;
+    };
+  }, []);
 
   async function dodaj(e: React.FormEvent) {
     e.preventDefault();
@@ -293,7 +326,7 @@ function Raport() {
         throw new Error(tekst ?? error?.message ?? "nieznany błąd");
       }
       info(
-        `Wysłano raport testowy (${(data as { wyslano?: number }).wyslano ?? 0} ${odmiana((data as { wyslano?: number }).wyslano ?? 0, ["adres", "adresy", "adresów"])}).`,
+        `Wysłano raport (${(data as { wyslano?: number }).wyslano ?? 0} ${odmiana((data as { wyslano?: number }).wyslano ?? 0, ["adres", "adresy", "adresów"])}).`,
       );
     } catch (e) {
       info(`Nie udało się wysłać raportu: ${e instanceof Error ? e.message : String(e)}`, true);
@@ -308,7 +341,7 @@ function Raport() {
         Codzienny raport e-mail
       </h3>
       <p className={styles.muted}>
-        Każdego ranka (o 7:00, latem o 8:00) na te adresy przychodzi podsumowanie wczorajszego dnia: wizyty, odsłony, porównanie z poprzednim tygodniem, najczęściej oglądane strony i źródła wejść.
+        O 7:00 na te adresy przychodzi podsumowanie wczorajszego dnia. Jeśli wysyłka się nie uda, panel próbuje ponownie co 10 minut do 12:00.
       </p>
       {odbiorcy && odbiorcy.length > 0 && (
         <ul className={s.odbiorcy}>
@@ -345,9 +378,29 @@ function Raport() {
           Dodaj
         </button>
         <button type="button" className={styles.secondary} disabled={pracuje || !odbiorcy?.length} onClick={testowy}>
-          Wyślij raport testowy
+          Wyślij raport teraz
         </button>
       </form>
+      {wysylki.length > 0 && (
+        <div>
+          <h4 className={s.listaTytul}>Ostatnie wysyłki</h4>
+          <ul className={s.dziennik}>
+            {wysylki.map((w) => {
+              const [opis, klopot] = stanWysylki(w);
+              return (
+                <li key={`${w.dzien}-${w.odbiorca_id}`}>
+                  <time dateTime={w.kiedy}>
+                    {new Date(w.kiedy).toLocaleString("pl-PL", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
+                  </time>
+                  <span>{odbiorcy?.find((o) => o.id === w.odbiorca_id)?.email}</span>
+                  <strong data-klopot={klopot || undefined}>{opis}</strong>
+                  {w.blad && <small>{w.blad}</small>}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }

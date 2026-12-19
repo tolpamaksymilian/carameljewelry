@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { KAMIENIE_KREATORA } from "@/config/kreator-kamienie";
+import type { Szablony } from "@/lib/szablony";
 import { STONES } from "@/lib/stones";
 import {
   GOTOWE,
@@ -22,6 +23,7 @@ import {
 } from "@/lib/zamowienia";
 import styles from "./Admin.module.css";
 import { Pole, Strzalki, opisBledu, przesun, sb, usePanel } from "./wspolne";
+import { WyborKlienta } from "./WyborKlienta";
 import z from "./Zamowienia.module.css";
 import { Powiadomienia } from "./ZamowieniePowiadomienia";
 
@@ -79,6 +81,7 @@ export function ZamowienieEdytor({
   wzor,
   uzywaneKamienie,
   klienci,
+  szablony,
   onZamknij,
   onZapisano,
   onUsunieto,
@@ -88,6 +91,7 @@ export function ZamowienieEdytor({
   wzor?: Wzor;
   uzywaneKamienie: string[];
   klienci: Klient[];
+  szablony: Szablony;
   onZamknij: () => void;
   onZapisano: (id: number) => Promise<void>;
   onUsunieto: () => void;
@@ -98,6 +102,8 @@ export function ZamowienieEdytor({
   const [f, setF] = useState(() => ({ ...poczatek, ...wzor }));
   const [pracuje, setPracuje] = useState(false);
   const nastepny = useRef(-1);
+  /** na telefonie pozycje są zwinięte do jednego wiersza, jeśli jest ich kilka */
+  const [rozwiniete, setRozwiniete] = useState(() => (poczatek.pozycje.length > 1 ? [] : poczatek.pozycje.map((w) => w.klucz)));
 
   const zmieniony = JSON.stringify(f) !== JSON.stringify(poczatek);
   useEffect(() => {
@@ -121,6 +127,7 @@ export function ZamowienieEdytor({
   const ustawWiersz = (klucz: number, dane: Partial<Wiersz>) => ustawPozycje((p) => p.map((w) => (w.klucz === klucz ? { ...w, ...dane } : w)));
   const dodajWiersz = (wzor?: Wiersz) => {
     const klucz = nastepny.current--;
+    setRozwiniete((r) => [...r, klucz]);
     ustawPozycje((p) => {
       const i = wzor ? p.indexOf(wzor) + 1 : p.length;
       return [...p.slice(0, i), wzor ? { ...wzor, klucz } : pustyWiersz(klucz), ...p.slice(i)];
@@ -128,6 +135,7 @@ export function ZamowienieEdytor({
   };
   const usunWiersz = (w: Wiersz) => {
     const pusty = pustyWiersz(nastepny.current--);
+    setRozwiniete((r) => [...r, pusty.klucz]);
     ustawPozycje((p) => (p.length > 1 ? p.filter((y) => y !== w) : [pusty]));
   };
 
@@ -160,7 +168,10 @@ export function ZamowienieEdytor({
   async function zapisz(e: React.FormEvent) {
     e.preventDefault();
     const b = blad();
-    if (b) return info(b, true);
+    if (b) {
+      setRozwiniete(f.pozycje.map((w) => w.klucz));
+      return info(b, true);
+    }
     setPracuje(true);
     const { data, error } = await sb().rpc("zapisz_zamowienie", {
       p_id: zamowienie?.id ?? null,
@@ -222,6 +233,20 @@ export function ZamowienieEdytor({
         ← Wszystkie zamówienia
       </button>
       <h2 className={styles.h2}>{zamowienie ? `Zamówienie nr\u00a0${zamowienie.id}` : "Nowe zamówienie"}</h2>
+
+      <nav className={z.skroty} aria-label="Części zamówienia">
+        {[
+          ["zam-dane", "Dane"],
+          ["zam-osoba", "Osoba"],
+          ["zam-pozycje", "Pozycje"],
+          ...(zamowienie ? [["zam-historia", "Historia"]] : []),
+          ["zam-powiadomienia", "Dla klienta"],
+        ].map(([id, nazwa]) => (
+          <button key={id} type="button" className={z.chip} onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })}>
+            {nazwa}
+          </button>
+        ))}
+      </nav>
 
       <fieldset className={z.calosc} disabled={pracuje}>
         <div className={z.dwie}>
@@ -324,10 +349,24 @@ export function ZamowienieEdytor({
             </thead>
             {f.pozycje.map((w, i) => {
               const nr = `Pozycja ${i + 1}`;
+              const otwarta = rozwiniete.includes(w.klucz);
+              const rodzaj = RODZAJE.find((r) => r.id === w.rodzaj)?.nazwa;
               return (
-                <tbody key={w.klucz}>
+                <tbody key={w.klucz} data-zwinieta={!otwarta || undefined}>
                   <tr>
-                    <td className={z.lp}>{i + 1}</td>
+                    <td className={z.lp}>
+                      <span>{i + 1}</span>
+                      <button
+                        type="button"
+                        aria-expanded={otwarta}
+                        onClick={() => setRozwiniete((r) => (otwarta ? r.filter((k) => k !== w.klucz) : [...r, w.klucz]))}
+                      >
+                        <strong>
+                          {i + 1}. {rodzaj ?? "Nowa pozycja"}
+                        </strong>
+                        <small>{[w.nazwa.trim(), `${policzone[i].ilosc}\u00a0szt.`, policzone[i].cena !== null && zl(suma([policzone[i]]))].filter(Boolean).join(" · ")}</small>
+                      </button>
+                    </td>
                     <td data-nazwa="Rodzaj">
                       <select aria-label={`${nr}: rodzaj`} value={w.rodzaj} onChange={(e) => ustawWiersz(w.klucz, { rodzaj: e.target.value as Rodzaj })}>
                         <option value="" disabled>
@@ -439,6 +478,7 @@ export function ZamowienieEdytor({
         status={f.status}
         zapisane={Boolean(zamowienie) && !zmieniony}
         wyslane={zamowienie?.zamowienia_wyslane ?? []}
+        szablony={szablony}
         onWyslano={onOdswiez}
         dane={{
           id: zamowienie?.id ?? 0,
@@ -511,84 +551,6 @@ function Kamienie({ etykieta, lista, znane, onZmiana }: { etykieta: string; list
         }}
         onBlur={() => tekst.trim() && dodaj(tekst)}
       />
-    </div>
-  );
-}
-
-/** Szukanie osoby z dotychczasowych zamówień i próśb o wycenę; wybór wypełnia cztery pola „Dla kogo”. */
-function WyborKlienta({ klienci, onWybor }: { klienci: Klient[]; onWybor: (k: Klient) => void }) {
-  const [tekst, setTekst] = useState("");
-  const [otwarte, setOtwarte] = useState(false);
-  const poleRef = useRef<HTMLDivElement>(null);
-
-  // Telefon może zabrać fokus z wyszukiwarki przed kliknięciem wyniku.
-  // Zamykamy listę dopiero przy interakcji poza całym polem.
-  useEffect(() => {
-    if (!otwarte) return;
-    function zamknijPozaPolem(e: Event) {
-      if (e.target instanceof Node && !poleRef.current?.contains(e.target)) setOtwarte(false);
-    }
-    document.addEventListener("pointerdown", zamknijPozaPolem, true);
-    document.addEventListener("focusin", zamknijPozaPolem, true);
-    return () => {
-      document.removeEventListener("pointerdown", zamknijPozaPolem, true);
-      document.removeEventListener("focusin", zamknijPozaPolem, true);
-    };
-  }, [otwarte]);
-  const szukane = tekst.trim().toLowerCase();
-  const cyfry = szukane.replace(/\D/g, "");
-  const pasujace = klienci.filter(
-    (k) =>
-      !szukane ||
-      `${k.klient} ${k.klient_email}`.toLowerCase().includes(szukane) ||
-      (cyfry.length >= 3 && k.klient_telefon.replace(/\D/g, "").includes(cyfry)),
-  );
-
-  return (
-    <div
-      className={`${styles.field} ${styles.fieldWide} ${z.klienci}`}
-      ref={poleRef}
-      onKeyDown={(e) => e.key === "Escape" && setOtwarte(false)}
-    >
-      <label htmlFor="zam-klienci">
-        <span>Wybierz z&nbsp;bazy klientów</span>
-      </label>
-      <input
-        id="zam-klienci"
-        type="search"
-        autoComplete="off"
-        placeholder="Szukaj: imię, telefon, e-mail…"
-        value={tekst}
-        onFocus={() => setOtwarte(true)}
-        onClick={() => setOtwarte(true)}
-        onChange={(e) => {
-          setTekst(e.target.value);
-          setOtwarte(true);
-        }}
-        onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
-      />
-      {otwarte && (
-        <ul className={z.klienciLista}>
-          {pasujace.slice(0, 8).map((k, i) => (
-            <li key={i}>
-              <button
-                type="button"
-                onClick={() => {
-                  onWybor(k);
-                  setTekst("");
-                  setOtwarte(false);
-                }}
-              >
-                <strong>{k.klient || k.klient_email || k.klient_telefon}</strong>
-                <small>
-                  {[k.klient && k.klient_telefon, k.klient && k.klient_email, k.zamowien ? `zamówienia: ${k.zamowien}` : "prośba o wycenę"].filter(Boolean).join(" · ")}
-                </small>
-              </button>
-            </li>
-          ))}
-          {pasujace.length === 0 && <li className={z.klienciBrak}>Nie ma takiej osoby w&nbsp;bazie - wpisz dane niżej.</li>}
-        </ul>
-      )}
     </div>
   );
 }

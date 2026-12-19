@@ -2,11 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { liczba, odmiana } from "@/lib/statystyki";
+import { zlozSzablony } from "@/lib/szablony";
 import {
   GOTOWE,
   STATUSY,
   type Status,
   W_TOKU,
+  type Wyslana,
   type Zamowienie,
   type Zapytanie,
   dataKrotko,
@@ -44,9 +46,14 @@ const zawiera = (x: Zamowienie, szukane: string) =>
 /** Panel → Zamówienia: notes zamówień ze statusami i zestawienie wykonanych sztuk. */
 export function Zamowienia() {
   const { info } = usePanel();
-  const [widok, setWidok] = useState<"lista" | "zapytania" | "zestawienie">("lista");
+  const [widok, setWidok] = useState<"lista" | "zapytania" | "zestawienie">(() =>
+    // link z e-maila o nowej prośbie
+    window.location.hash === "#wyceny" ? "zapytania" : "lista",
+  );
   const [zamowienia, setZamowienia] = useState<Zamowienie[] | null>(null);
   const [zapytania, setZapytania] = useState<Zapytanie[]>([]);
+  const [odpowiedzi, setOdpowiedzi] = useState<Wyslana[]>([]);
+  const [szablony, setSzablony] = useState(() => zlozSzablony());
   const [otwarte, setOtwarte] = useState<number | "nowe" | null>(null);
   /** prośba o wycenę, z której powstaje otwarte nowe zamówienie */
   const [zProsby, setZProsby] = useState<{ id: number; wzor: Wzor } | null>(null);
@@ -56,10 +63,14 @@ export function Zamowienia() {
 
   /** Zwraca false, gdy nie udało się wczytać. */
   const wczytaj = useCallback(async () => {
-    const [{ data, error }, prosby] = await Promise.all([
+    const [{ data, error }, prosby, odp, teksty] = await Promise.all([
       sb().from("zamowienia").select("*, zamowienia_pozycje(*), zamowienia_historia(*), zamowienia_wyslane(*)").order("id", { ascending: false }),
       sb().from("zapytania").select("*").order("id", { ascending: false }),
+      sb().from("zamowienia_wyslane").select("*").eq("rodzaj", "wycena").order("id"),
+      sb().from("szablony").select("klucz, tresc"),
     ]);
+    if (odp.data) setOdpowiedzi(odp.data as Wyslana[]);
+    if (teksty.data) setSzablony(zlozSzablony(teksty.data));
     if (prosby.error) info(opisBledu(prosby.error), true);
     else setZapytania(prosby.data as Zapytanie[]);
     if (error) {
@@ -105,6 +116,7 @@ export function Zamowienia() {
         wzor={zProsby?.wzor}
         uzywaneKamienie={uzywaneKamienie}
         klienci={bazaKlientow}
+        szablony={szablony}
         onZamknij={() => {
           setZProsby(null);
           setOtwarte(null);
@@ -149,7 +161,7 @@ export function Zamowienia() {
           Lista
         </button>
         <button type="button" role="tab" aria-selected={widok === "zapytania"} className={styles.tabSmall} onClick={() => setWidok("zapytania")}>
-          Prośby o&nbsp;wycenę{nowych > 0 && ` (${nowych})`}
+          Wyceny{nowych > 0 && <span className={styles.licznik} aria-label={`nowe: ${nowych}`}>{nowych}</span>}
         </button>
         <button type="button" role="tab" aria-selected={widok === "zestawienie"} className={styles.tabSmall} onClick={() => setWidok("zestawienie")}>
           Zestawienie
@@ -161,6 +173,8 @@ export function Zamowienia() {
       ) : widok === "zapytania" ? (
         <Zapytania
           lista={zapytania}
+          odpowiedzi={odpowiedzi}
+          szablony={szablony}
           onZmiana={wczytaj}
           onOtworz={setOtwarte}
           onZamowienie={(id, wzor) => {

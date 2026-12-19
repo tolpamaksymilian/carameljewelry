@@ -1,4 +1,4 @@
-// Wiadomość do klienta z panelu /admin → Zamówienia: e-mail przez Resend albo SMS przez SMSAPI.pl.
+// Wiadomość do klienta z panelu /admin → Zamówienia i Wiadomość: e-mail przez Resend albo SMS przez SMSAPI.pl.
 // Wysyła tylko po kliknięciu w panelu i tylko dla zalogowanego admina. Nic nie dzieje się samo.
 //
 // Sekrety funkcji (Supabase → Edge Functions → Secrets). Dopóki ich nie ma, panel pokazuje „jeszcze niepodłączone”:
@@ -21,8 +21,8 @@ const odpowiedz = (dane: unknown, status = 200) =>
 const esc = (t: string) => t.replace(/[&<>"']/g, (z) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[z]!);
 const sekret = (nazwa: string) => Deno.env.get(nazwa)?.trim() ?? "";
 
-const RODZAJE = ["przyjecie", "wykonanie", "naprawa", "sprzedaz"];
-/** Gotowy wygląd e-maila z panelu (potwierdzenie sprzedaży), w znakach. */
+const RODZAJE = ["przyjecie", "wykonanie", "naprawa", "sprzedaz", "wycena", "wiadomosc"];
+/** Gotowy wygląd e-maila z panelu, w znakach. */
 const MAX_HTML = 200_000;
 /** Załączniki razem, w znakach base64 (ok. 15 MB plików). */
 const MAX_ZALACZNIKI = 20_000_000;
@@ -97,7 +97,7 @@ Deno.serve(async (req) => {
   const kanal = d?.kanal as "email" | "sms";
   const tresc = String(d?.tresc ?? "").trim();
   const temat = String(d?.temat ?? "").replace(/[\r\n]+/g, " ").trim().slice(0, 200);
-  // układa go panel (lib/sprzedaz.ts), a wysłać może tylko admin; bez niego e-mail dostaje zwykły wygląd
+  // układa go panel (lib/email.ts), a wysłać może tylko admin; bez niego e-mail dostaje zwykły wygląd
   const wyglad = String(d?.html ?? "");
   let adres = String(d?.adres ?? "").trim();
   const zalaczniki: Zalacznik[] = (Array.isArray(d?.zalaczniki) ? d.zalaczniki : []).slice(0, 5).map((z: Zalacznik) => ({
@@ -107,8 +107,11 @@ Deno.serve(async (req) => {
   if (!["email", "sms"].includes(kanal) || !RODZAJE.includes(d?.rodzaj) || !tresc) return odpowiedz({ blad: "Brakuje treści wiadomości." }, 400);
   if (!gotowe[kanal]) return odpowiedz({ blad: kanal === "email" ? "Wysyłka e-maili nie jest jeszcze podłączona." : "Wysyłka SMS-ów nie jest jeszcze podłączona." }, 503);
 
-  const { data: zamowienie } = await sb.from("zamowienia").select("id").eq("id", Number(d.zamowienie_id)).maybeSingle();
-  if (!zamowienie) return odpowiedz({ blad: "Nie ma takiego zamówienia." }, 404);
+  // odpowiedź na prośbę o wycenę nie ma jeszcze zamówienia, a wiadomość z zakładki „Wiadomość” nie należy do niczego
+  const wycena = d.rodzaj === "wycena";
+  const wlasna = d.rodzaj === "wiadomosc";
+  const { data: sprawa } = wlasna ? { data: { id: null } } : await sb.from(wycena ? "zapytania" : "zamowienia").select("id").eq("id", Number(wycena ? d.zapytanie_id : d.zamowienie_id)).maybeSingle();
+  if (!sprawa) return odpowiedz({ blad: wycena ? "Nie ma takiej prośby o wycenę." : "Nie ma takiego zamówienia." }, 404);
 
   let blad: string | null;
   if (kanal === "email") {
@@ -126,6 +129,11 @@ Deno.serve(async (req) => {
 
   // wiadomość już poszła, więc kłopot z dziennikiem nie może wyglądać jak nieudana wysyłka
   const serwis = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-  const { error } = await serwis.from("zamowienia_wyslane").insert({ zamowienie_id: zamowienie.id, kanal, rodzaj: d.rodzaj, adres });
+  const { error } = await serwis.from("zamowienia_wyslane").insert({
+    ...(wlasna ? { temat, tresc: String(d.wlasna ?? "").slice(0, 5000) } : { [wycena ? "zapytanie_id" : "zamowienie_id"]: sprawa.id }),
+    kanal,
+    rodzaj: d.rodzaj,
+    adres,
+  });
   return odpowiedz({ wyslano: true, dziennik: !error });
 });

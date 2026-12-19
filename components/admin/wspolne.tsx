@@ -1,7 +1,7 @@
 "use client";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import styles from "./Admin.module.css";
 
@@ -78,6 +78,28 @@ export function opisBledu(e: unknown): string {
   if (/exceeded the maximum|too large|413/i.test(m)) return "Plik jest za duży (maks. 10 MB).";
   if (/fetch|network/i.test(m)) return "Brak połączenia z internetem.";
   return `Nie udało się zapisać (${m}).`;
+}
+
+/** Wywołuje funkcję wiadomosc-klienta; błąd z niej wraca jako zwykły komunikat. */
+export async function funkcja<T>(body: object): Promise<T> {
+  const { data, error } = await sb().functions.invoke("wiadomosc-klienta", { body });
+  if (!error) return data as T;
+  const opis = "context" in error ? ((await (error.context as Response).json?.().catch(() => null)) as { blad?: string } | null)?.blad : null;
+  throw new Error(opis ?? "nie udało się połączyć z funkcją wysyłającą");
+}
+
+/** Podgląd e-maila: na komputerze otwarty, na telefonie rozwijany, żeby nie wydłużał strony. */
+export function PodgladMaila({ temat, html, nazwa = "Podgląd e-maila" }: { temat: string; html: string; nazwa?: string }) {
+  const [otwarty, setOtwarty] = useState(() => window.matchMedia("(min-width: 901px)").matches);
+  return (
+    <details className={styles.podglad} open={otwarty} onToggle={(e) => setOtwarty(e.currentTarget.open)}>
+      <summary>{nazwa}</summary>
+      <p>
+        Tytuł: <strong>{temat}</strong>
+      </p>
+      {otwarty && <iframe title={nazwa} sandbox="" srcDoc={html} />}
+    </details>
+  );
 }
 
 /** Pole formularza z etykietą i podpowiedzią. */

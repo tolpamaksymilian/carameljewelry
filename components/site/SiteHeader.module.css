@@ -169,6 +169,7 @@
   }
   .nav {
     position: absolute;
+    justify-self: stretch;
     top: calc(100% + 8px);
     left: 0;
     right: 0;

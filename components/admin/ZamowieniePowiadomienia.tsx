@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   type DlaKlienta,
   POWIADOMIENIA,
@@ -14,29 +14,13 @@ import {
   trescSmsa,
 } from "@/lib/zamowienia";
 import { PLATNOSCI, type Sprzedaz, brakiSprzedazy, htmlSprzedazy, tekstSprzedazy, tematSprzedazy } from "@/lib/sprzedaz";
+import type { Szablony } from "@/lib/szablony";
 import { htmlWiadomosci, tekstWiadomosci, tematWiadomosci, wiadomosc } from "@/lib/wiadomosci";
 import styles from "./Admin.module.css";
 import { zrobPdf } from "./dokument";
-import { Pole, sb, usePanel } from "./wspolne";
+import { Pole, PodgladMaila, funkcja, usePanel } from "./wspolne";
+import { WyborPliku, naBase64 } from "./Zalacznik";
 import z from "./Zamowienia.module.css";
-
-const MAX_PLIK = 10 * 1024 * 1024;
-
-const naBase64 = (plik: File) =>
-  new Promise<string>((ok, blad) => {
-    const r = new FileReader();
-    r.onload = () => ok(String(r.result).split(",")[1]);
-    r.onerror = () => blad(new Error("nie udało się odczytać pliku"));
-    r.readAsDataURL(plik);
-  });
-
-/** Wywołuje funkcję wiadomosc-klienta; błąd z niej wraca jako zwykły komunikat. */
-async function funkcja<T>(body: object): Promise<T> {
-  const { data, error } = await sb().functions.invoke("wiadomosc-klienta", { body });
-  if (!error) return data as T;
-  const opis = "context" in error ? ((await (error.context as Response).json?.().catch(() => null)) as { blad?: string } | null)?.blad : null;
-  throw new Error(opis ?? "nie udało się połączyć z funkcją wysyłającą");
-}
 
 /** Sprzedawca jest zwykle ten sam, więc przeglądarka go pamięta. */
 const PAMIEC_SPRZEDAWCY = "caramel-sprzedawca";
@@ -61,6 +45,7 @@ export function Powiadomienia({
   status,
   zapisane,
   wyslane,
+  szablony,
   onWyslano,
 }: {
   dane: DlaKlienta;
@@ -70,6 +55,7 @@ export function Powiadomienia({
   /** false = zamówienie ma niezapisane zmiany albo jeszcze nie istnieje */
   zapisane: boolean;
   wyslane: Wyslana[];
+  szablony: Szablony;
   onWyslano: () => void;
 }) {
   const { info } = usePanel();
@@ -83,7 +69,6 @@ export function Powiadomienia({
   const [zPdfem, setZPdfem] = useState(true);
   const [plik, setPlik] = useState<File | null>(null);
   const [zajete, setZajete] = useState(false);
-  const wybor = useRef<HTMLInputElement>(null);
   const [mozeUdostepnic] = useState(() => {
     try {
       return navigator.canShare?.({ files: [new File(["x"], "x.pdf", { type: "application/pdf" })] }) ?? false;
@@ -123,11 +108,11 @@ export function Powiadomienia({
     } catch {}
   };
   const braki = rodzaj === "sprzedaz" ? brakiSprzedazy(dane, sprzedaz) : null;
-  const poczatek = rodzaj === "sprzedaz" ? "" : (wlasnyEmail ?? wiadomosc(rodzaj));
+  const poczatek = rodzaj === "sprzedaz" ? "" : (wlasnyEmail ?? wiadomosc(rodzaj, dane, szablony));
   const list =
     rodzaj === "sprzedaz"
-      ? { temat: tematSprzedazy(sprzedaz), tekst: tekstSprzedazy(dane, sprzedaz), html: htmlSprzedazy(dane, sprzedaz) }
-      : { temat: tematWiadomosci(rodzaj, dane), tekst: tekstWiadomosci(rodzaj, dane, poczatek), html: htmlWiadomosci(rodzaj, dane, poczatek) };
+      ? { temat: tematSprzedazy(sprzedaz, szablony), tekst: tekstSprzedazy(dane, sprzedaz, szablony), html: htmlSprzedazy(dane, sprzedaz, szablony) }
+      : { temat: tematWiadomosci(rodzaj, dane, szablony), tekst: tekstWiadomosci(rodzaj, dane, poczatek, szablony), html: htmlWiadomosci(rodzaj, dane, poczatek, szablony) };
   const trescS = rodzaj === "sprzedaz" ? "" : (wlasnySms ?? trescSmsa(rodzaj, dane));
   const doKogoE = (adres ?? email).trim();
   const doKogoS = (numer ?? telefon).trim();
@@ -147,19 +132,19 @@ export function Powiadomienia({
 
   const pobierz = () =>
     wykonaj(async () => {
-      const pdf = await zrobPdf(rodzaj, dane, sprzedaz);
+      const pdf = await zrobPdf(rodzaj, dane, sprzedaz, szablony);
       const a = document.createElement("a");
       a.href = URL.createObjectURL(pdf);
       a.download = pdf.name;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
     });
-  const udostepnij = () => wykonaj(async () => navigator.share({ files: [await zrobPdf(rodzaj, dane, sprzedaz)], title: list.temat }));
+  const udostepnij = () => wykonaj(async () => navigator.share({ files: [await zrobPdf(rodzaj, dane, sprzedaz, szablony)], title: list.temat }));
 
   const wyslijEmail = () => {
     if (!confirm(`Wysłać e-mail na adres ${doKogoE}?`)) return;
     wykonaj(async () => {
-      const pliki = [...(zPdfem ? [await zrobPdf(rodzaj, dane, sprzedaz)] : []), ...(plik ? [plik] : [])];
+      const pliki = [...(zPdfem ? [await zrobPdf(rodzaj, dane, sprzedaz, szablony)] : []), ...(plik ? [plik] : [])];
       const zalaczniki = await Promise.all(pliki.map(async (p) => ({ nazwa: p.name, base64: await naBase64(p) })));
       await funkcja({ kanal: "email", zamowienie_id: dane.id, rodzaj, adres: doKogoE, temat: list.temat, tresc: list.tekst, html: list.html, zalaczniki });
       info(`Wysłano e-mail na ${doKogoE}.`);
@@ -189,7 +174,7 @@ export function Powiadomienia({
         Nic nie wysyła się samo. PDF, e-mail i&nbsp;SMS są niezależne - użyj tylko tego, czego chcesz.
         {!zapisane && " Najpierw zapisz zamówienie."}
       </p>
-      <fieldset className={`${styles.checks} ${styles.fieldWide}`}>
+      <fieldset className={`${styles.checks} ${styles.wybor} ${styles.fieldWide}`}>
         <legend>O czym</legend>
         {POWIADOMIENIA.map((p) => (
           <label key={p.id}>
@@ -278,41 +263,18 @@ export function Powiadomienia({
           <input type="email" autoComplete="off" placeholder="adres@przyklad.pl" value={adres ?? email} onChange={(e) => setAdres(e.target.value)} />
         </Pole>
         {rodzaj !== "sprzedaz" && (
-          <Pole etykieta="Początek wiadomości" podpowiedz="Dane zamówienia i&nbsp;tabelka dopisują się pod nim same.">
+          <Pole etykieta="Początek wiadomości" podpowiedz="Dane zamówienia, tabelka i prośba o kontakt na Instagramie dopisują się pod nim same. Stały tekst zmienisz w zakładce E-maile.">
             <textarea rows={4} maxLength={4000} value={poczatek} onChange={(e) => setWlasnyEmail(e.target.value)} />
           </Pole>
         )}
-        <p className={styles.muted}>Tytuł: {list.temat}</p>
-        <iframe className={z.podglad} title="Podgląd e-maila do klienta" sandbox="" srcDoc={list.html} />
+        <PodgladMaila temat={list.temat} html={list.html} />
         <div className={styles.checks}>
           <label>
             <input type="checkbox" checked={zPdfem} onChange={(e) => setZPdfem(e.target.checked)} />
             Dołącz dokument PDF
           </label>
         </div>
-        <div className={z.przyciski}>
-          <button type="button" className={z.link} onClick={() => wybor.current?.click()}>
-            {plik ? `Zmień plik: ${plik.name}` : "+ Dołącz inny plik, np. dowód sprzedaży"}
-          </button>
-          {plik && (
-            <button type="button" className={styles.linkDanger} onClick={() => setPlik(null)}>
-              Usuń plik
-            </button>
-          )}
-          <input
-            ref={wybor}
-            type="file"
-            hidden
-            accept="application/pdf,image/*"
-            onChange={(e) => {
-              const p = e.target.files?.[0];
-              e.target.value = "";
-              if (!p) return;
-              if (p.size > MAX_PLIK) return info("Plik jest za duży (maks. 10 MB).", true);
-              setPlik(p);
-            }}
-          />
-        </div>
+        <WyborPliku plik={plik} onZmiana={setPlik} zacheta="+ Dołącz inny plik, np. dowód sprzedaży" />
         <div className={z.przyciski}>
           <button type="button" className={styles.primary} disabled={!kanaly?.email || !emailOk || !list.tekst.trim()} onClick={wyslijEmail}>
             Wyślij e-mail

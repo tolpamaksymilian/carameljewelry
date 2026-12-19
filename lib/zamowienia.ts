@@ -44,7 +44,7 @@ export type Pozycja = {
 /** Wpis w historii: baza dodaje go sama przy każdej zmianie statusu, dopisać można tylko notatkę. */
 export type WpisHistorii = { id: number; status: string; kiedy: string; notatka: string };
 /** Wiadomość, która naprawdę wyszła z panelu. */
-export type Wyslana = { id: number; kiedy: string; kanal: "email" | "sms"; rodzaj: Powiadomienie; adres: string };
+export type Wyslana = { id: number; kiedy: string; kanal: "email" | "sms"; rodzaj: Powiadomienie | "wycena" | "wiadomosc"; adres: string; zapytanie_id?: number | null; temat?: string; tresc?: string };
 
 export type Zamowienie = {
   id: number;
@@ -95,6 +95,7 @@ export function adresStrony(tekst: string): string | null {
 
 // ---------- klienci ----------
 
+export type DaneKlienta = Pick<Zamowienie, "klient" | "klient_email" | "klient_telefon" | "klient_adres">;
 export type Klient = { klient: string; klient_email: string; klient_telefon: string; klient_adres: string; zamowien: number };
 
 const cyfry = (t: string) => t.replace(/\D/g, "").slice(-9);
@@ -104,7 +105,7 @@ const czyste = (t: string) => t.trim().toLowerCase().replace(/\s+/g, " ");
  * Klienci z dotychczasowych zamówień i próśb o wycenę, od najnowszych. Ta sama osoba to ten sam telefon albo e-mail,
  * a bez nich - to samo imię i nazwisko. Puste pola uzupełniają się ze starszych zamówień.
  */
-export function klienci(zamowienia: Zamowienie[], zapytania: Zapytanie[]): Klient[] {
+export function klienci(zamowienia: DaneKlienta[], zapytania: Zapytanie[]): Klient[] {
   const lista: Klient[] = [];
   const dane = [
     ...zamowienia.map((z) => ({ ...z, zamowien: 1 })),

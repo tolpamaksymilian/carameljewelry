@@ -1,33 +1,14 @@
 import { siteConfig } from "@/config/site";
-import { type Kolumna, PODPIS, SANS, blok, dzial, esc, kwotaRazem, naglowek, oprawa, para, stopka, tabela, zakonczenie } from "./email";
+import { type Kolumna, akapit, blok, dzial, esc, kontaktIg, kwotaRazem, naglowek, oprawa, para, stopkaKontaktu, tabela, tekstKontaktu, zakonczenie } from "./email";
+import { type Szablony, wypelnij } from "./szablony";
 import { type DlaKlienta, type Powiadomienie, dataSlownie, dzis, nazwaProduktu, suma, wartoscZamowienia, zlPelne } from "./zamowienia";
 
-/** E-maile o przyjęciu, wykonaniu i naprawie. Potwierdzenie sprzedaży ma własną treść: lib/sprzedaz.ts. */
+/** E-maile o przyjęciu, wykonaniu i naprawie (teksty: lib/szablony.ts). Potwierdzenie sprzedaży ma własną treść: lib/sprzedaz.ts. */
 type Rodzaj = Exclude<Powiadomienie, "sprzedaz">;
 
-const TRESC: Record<Rodzaj, { temat: (nr: number) => string; tytul: string; wiadomosc: string }> = {
-  przyjecie: {
-    temat: (nr) => `Twoje zamówienie nr ${nr} jest przyjęte - Caramel`,
-    tytul: "ZAMÓWIENIE PRZYJĘTE",
-    wiadomosc: "Dzień dobry,\n\ndziękuję za zamówienie! Potwierdzam jego przyjęcie, a poniżej są wszystkie szczegóły.",
-  },
-  wykonanie: {
-    temat: (nr) => `Twoja biżuteria jest gotowa - zamówienie nr ${nr} - Caramel`,
-    tytul: "TWOJA BIŻUTERIA JEST GOTOWA",
-    wiadomosc: "Dzień dobry,\n\nTwoje zamówienie jest już gotowe! Poniżej jest jego podsumowanie.",
-  },
-  naprawa: {
-    temat: (nr) => `Twoja biżuteria jest przyjęta do naprawy - zamówienie nr ${nr} - Caramel`,
-    tytul: "BIŻUTERIA PRZYJĘTA DO NAPRAWY",
-    wiadomosc: "Dzień dobry,\n\npotwierdzam przyjęcie Twojej biżuterii do naprawy. Napiszę, gdy będzie gotowa.",
-  },
-};
-const PODZIEKOWANIE = "Dziękuję za zaufanie!";
-const PYTANIA = "Masz pytania? Po prostu odpisz na tę wiadomość.";
-
-export const tematWiadomosci = (rodzaj: Rodzaj, z: DlaKlienta) => TRESC[rodzaj].temat(z.id);
+export const tematWiadomosci = (rodzaj: Rodzaj, z: DlaKlienta, s: Szablony) => wypelnij(s[`${rodzaj}.temat`], { nr: z.id, imie: z.klient }).trim();
 /** Początek e-maila, do zmiany w panelu. Dane zamówienia i tabelka dopisują się pod nim same. */
-export const wiadomosc = (rodzaj: Rodzaj) => TRESC[rodzaj].wiadomosc;
+export const wiadomosc = (rodzaj: Rodzaj, z: DlaKlienta, s: Szablony) => wypelnij(s[`${rodzaj}.tresc`], { nr: z.id, imie: z.klient });
 
 function daneZamowienia(rodzaj: Rodzaj, z: DlaKlienta): [string, string][] {
   const dane: [string, string][] = [["Nr zamówienia", String(z.id)]];
@@ -54,28 +35,28 @@ const szczegoly = (p: DlaKlienta["pozycje"][number]) => [
 ];
 
 /** Wersja bez formatowania, dla programów pocztowych, które nie pokazują HTML. */
-export function tekstWiadomosci(rodzaj: Rodzaj, z: DlaKlienta, tresc: string): string {
+export function tekstWiadomosci(rodzaj: Rodzaj, z: DlaKlienta, tresc: string, s: Szablony): string {
   const k = kwoty(rodzaj, z);
   return [
     tresc.trim(),
+    "",
+    ...tekstKontaktu(s),
     "",
     ...daneZamowienia(rodzaj, z).map(([n, w]) => `${n}: ${w}`),
     "",
     ...z.pozycje.map((p) => {
       const cena = rodzaj !== "naprawa" && p.cena !== null ? ` = ${zlPelne(suma([p]))}` : "";
-      return [`- ${nazwaProduktu(p)}, ${p.ilosc} szt.${cena}`, ...szczegoly(p).map((s) => `  ${s}`)].join("\n");
+      return [`- ${nazwaProduktu(p)}, ${p.ilosc} szt.${cena}`, ...szczegoly(p).map((t) => `  ${t}`)].join("\n");
     }),
     ...(k ? ["", `Razem: ${zlPelne(k.razem)}`, ...k.reszta.map(([n, w]) => `${n}: ${w}`)] : []),
     "",
-    PYTANIA,
-    "",
-    PODZIEKOWANIE,
-    PODPIS,
+    s["wspolne.podziekowanie"],
+    s["wspolne.podpis"],
     siteConfig.domain,
   ].join("\n");
 }
 
-export function htmlWiadomosci(rodzaj: Rodzaj, z: DlaKlienta, tresc: string): string {
+export function htmlWiadomosci(rodzaj: Rodzaj, z: DlaKlienta, tresc: string, s: Szablony): string {
   const zCenami = rodzaj !== "naprawa" && z.pozycje.some((p) => p.cena !== null);
   const kolumny: Kolumna[] = [
     { nazwa: "Biżuteria", gdzie: "left" },
@@ -84,19 +65,19 @@ export function htmlWiadomosci(rodzaj: Rodzaj, z: DlaKlienta, tresc: string): st
   ];
   const wiersze = z.pozycje.map((p) => [
     `<strong>${esc(nazwaProduktu(p))}</strong>${szczegoly(p)
-      .map((s) => `<br><span style="font-size:12px;color:#704736;">${esc(s)}</span>`)
+      .map((t) => `<br><span style="font-size:12px;color:#704736;">${esc(t)}</span>`)
       .join("")}`,
     String(p.ilosc),
     ...(zCenami ? (p.cena === null ? ["-", "-"] : [zlPelne(p.cena), zlPelne(suma([p]))]) : []),
   ]);
   const k = kwoty(rodzaj, z);
-  const link = (adres: string, nazwa: string) => `<a href="${adres}" style="color:#8b4a1e;">${nazwa}</a>`;
 
   return oprawa(
-    tematWiadomosci(rodzaj, z),
+    tematWiadomosci(rodzaj, z, s),
     tresc.replace(/^\s*Dzień dobry,?\s*/i, "").replace(/\s+/g, " ").slice(0, 140),
     [
-      naglowek(TRESC[rodzaj].tytul, `<p style="margin:0;${SANS}font-size:16px;line-height:1.6;">${esc(tresc.trim()).replace(/\r?\n/g, "<br>")}</p>`),
+      naglowek(s[`${rodzaj}.naglowek`], akapit(tresc)),
+      kontaktIg(s),
       blok(dzial("DANE ZAMÓWIENIA") + daneZamowienia(rodzaj, z).map(([n, w]) => para(n, w)).join("\n")),
       wiersze.length
         ? blok(
@@ -105,8 +86,8 @@ export function htmlWiadomosci(rodzaj: Rodzaj, z: DlaKlienta, tresc: string): st
               (k ? `${kwotaRazem("RAZEM", zlPelne(k.razem))}<div style="height:6px;line-height:6px;">&nbsp;</div>${k.reszta.map(([n, w]) => para(n, w)).join("\n")}` : ""),
           )
         : "",
-      zakonczenie(PODZIEKOWANIE),
-      stopka(`${PYTANIA}<br>${link(`https://${siteConfig.domain}`, siteConfig.domain)} &nbsp;&middot;&nbsp; ${link(siteConfig.social.instagram, `Instagram ${siteConfig.social.instagramHandle}`)}`),
+      zakonczenie(s["wspolne.podziekowanie"], s),
+      stopkaKontaktu(s),
     ].join("\n"),
   );
 }

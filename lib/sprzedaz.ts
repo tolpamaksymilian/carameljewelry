@@ -1,4 +1,5 @@
-import { type Kolumna, PODPIS, SANS, blok, dzial, esc, kwotaRazem, naglowek, oprawa, para, stopka, tabela, zakonczenie } from "./email";
+import { type Kolumna, SANS, blok, dzial, esc, kontaktIg, kwotaRazem, naglowek, oprawa, para, stopka, tabela, tekstKontaktu, zakonczenie } from "./email";
+import { type Szablony, wypelnij } from "./szablony";
 import { type DlaKlienta, dataSlownie, nazwaProduktu, suma, wartoscZamowienia, zlPelne } from "./zamowienia";
 
 /** Potwierdzenie sprzedaży: treść wspólna dla e-maila i dokumentu PDF (components/admin/dokument.ts). */
@@ -23,10 +24,6 @@ export type Sprzedaz = {
   dataZaplaty: string;
 };
 
-export const PODZIEKOWANIE = "Dziękuję za zakup i zaufanie!";
-/** Podstawa prawna i limit dotyczą 2026 roku - sprawdź je przy zmianie roku. */
-export const PODSTAWA =
-  "Sprzedaż prowadzona w ramach działalności nierejestrowanej na podstawie art. 5 ustawy z dnia 6 marca 2018 r. - Prawo przedsiębiorców (Dz.U. z 2026 r. poz. 1484). Zgodnie z art. 5 ust. 1 przychód należny z działalności nie może przekroczyć w żadnym kwartale 225% minimalnego wynagrodzenia za pracę. Limit na 2026 rok wynosi 10 813,50 zł na kwartał. Warunkiem jest również niewykonywanie działalności gospodarczej w okresie ostatnich 60 miesięcy.";
 export const POTWIERDZENIE = "Dokument stanowi potwierdzenie dokonania sprzedaży.";
 
 export const nazwaPlatnosci = (s: Sprzedaz, id: Platnosc) => {
@@ -46,7 +43,7 @@ export function brakiSprzedazy(z: DlaKlienta, s: Sprzedaz): string | null {
 }
 
 /** Wersja bez formatowania, dla programów pocztowych, które nie pokazują HTML. */
-export function tekstSprzedazy(z: DlaKlienta, s: Sprzedaz): string {
+export function tekstSprzedazy(z: DlaKlienta, s: Sprzedaz, sz: Szablony): string {
   return [
     "CARAMEL",
     "POTWIERDZENIE SPRZEDAŻY",
@@ -64,10 +61,12 @@ export function tekstSprzedazy(z: DlaKlienta, s: Sprzedaz): string {
     `Sposób płatności: ${nazwaPlatnosci(s, s.platnosc)}`,
     `Data otrzymania zapłaty: ${dataZaplaty(s)}`,
     "",
-    PODZIEKOWANIE,
-    PODPIS,
+    ...tekstKontaktu(sz),
     "",
-    PODSTAWA,
+    sz["sprzedaz.podziekowanie"],
+    sz["wspolne.podpis"],
+    "",
+    sz["sprzedaz.podstawa"],
     "",
     POTWIERDZENIE,
   ].join("\n");
@@ -80,16 +79,16 @@ const KOLUMNY: Kolumna[] = [
   { nazwa: "Wartość", gdzie: "right" },
 ];
 
-export const tematSprzedazy = (s: Sprzedaz) => `Potwierdzenie sprzedaży nr ${s.numer} - Caramel`;
+export const tematSprzedazy = (s: Sprzedaz, sz: Szablony) => wypelnij(sz["sprzedaz.temat"], { nr: s.numer, imie: s.nabywca }).trim();
 
-export function htmlSprzedazy(z: DlaKlienta, s: Sprzedaz): string {
+export function htmlSprzedazy(z: DlaKlienta, s: Sprzedaz, sz: Szablony): string {
   const platnosci = PLATNOSCI.map(({ id }) => {
     const nazwa = esc(nazwaPlatnosci(s, id));
     return `<p style="margin:0 0 3px;${SANS}font-size:15px;line-height:1.5;">${id === s.platnosc ? `&#9745;&nbsp; <strong>${nazwa}</strong>` : `&#9744;&nbsp; ${nazwa}`}</p>`;
   }).join("\n");
 
   return oprawa(
-    tematSprzedazy(s),
+    tematSprzedazy(s, sz),
     `Dziękuję za zakup! Łączna kwota: ${zlPelne(suma(z.pozycje))}.`,
     [
       naglowek("POTWIERDZENIE SPRZEDAŻY", para("Nr dokumentu", s.numer) + para("Data sprzedaży", s.data ? dataSlownie(s.data) : "-")),
@@ -107,8 +106,9 @@ export function htmlSprzedazy(z: DlaKlienta, s: Sprzedaz): string {
 ${platnosci}
 <div style="height:10px;line-height:10px;">&nbsp;</div>
 ${para("Data otrzymania zapłaty", dataZaplaty(s))}`),
-      zakonczenie(PODZIEKOWANIE),
-      stopka(`${PODSTAWA}<br><br><strong>${POTWIERDZENIE}</strong>`),
+      kontaktIg(sz),
+      zakonczenie(sz["sprzedaz.podziekowanie"], sz),
+      stopka(`${esc(sz["wspolne.pytania"])}<br><br>${esc(sz["sprzedaz.podstawa"])}<br><br><strong>${POTWIERDZENIE}</strong>`),
     ].join("\n"),
   );
 }

@@ -22,9 +22,22 @@ według daty wykonania.
   E-mail ma podgląd; zmienić można początek wiadomości, reszta (dane, tabelka, kwoty) bierze się z zamówienia.
   SMS: kliknij na telefonie „Otwórz w Wiadomościach” - numer i treść są już wpisane, zostaje wysłać. Idzie z Twojego numeru, bez kluczy i opłat dla pośrednika.
 - **Potwierdzenie sprzedaży** (w „Dla klienta”) - e-mail i PDF z tabelką produktów. Wpisz sprzedawcę, sposób płatności i datę zapłaty; produkty i kwoty biorą się z zamówienia. Każda pozycja musi mieć cenę.
-- **Prośby o wycenę** - to, co ktoś wysłał z kreatora, razem z linkiem do projektu. Jednym kliknięciem robisz z tego zamówienie.
+- **Wyceny** (prośby o wycenę) - to, co ktoś wysłał z kreatora, razem z linkiem do projektu. Jednym kliknięciem robisz z tego zamówienie.
+  „Odpowiedz e-mailem” wysyła wycenę: wpisujesz cenę (i czas, jeśli chcesz), opis projektu i link dopisują się same. Data odpowiedzi zostaje przy prośbie.
+  O każdej nowej prośbie przychodzi e-mail na adresy kont, które mają dostęp do panelu. Przycisk w nim otwiera od razu „Wyceny”.
+
+**Wiadomość** - e-mail albo SMS do dowolnej osoby, także bez zamówienia. Osobę wybierasz z bazy klientów albo wpisujesz adres.
+Piszesz tytuł i treść, możesz dołączyć zdjęcie albo PDF, a ramkę z Instagramem włączasz i wyłączasz. Wysłane e-maile są na liście pod formularzem.
 
 **Koszty** - wydatki na koraliki i resztę: opis i kwota, kilka naraz. Nie łączą się z zamówieniami. Pod spodem sumy za miesiące, kwartały i lata.
+
+**E-maile** - stałe teksty wiadomości do klientów (wycena, przyjęcie, wykonanie, naprawa, sprzedaż) i ramka z prośbą o kontakt na Instagramie.
+Działają od razu po zapisaniu, bez „Zapisz stronę”. `{nr}` zamienia się na numer, `{imie}` na imię. W „Sprzedaż” jest podstawa prawna i limit - sprawdź je na początku roku.
+
+**Statystyki → Codzienny raport e-mail** - przychodzi o 7:00. Gdy wysyłka się nie uda, powtarza się co 10 minut do 12:00.
+„Ostatnie wysyłki” pokazują, czy raport wyszedł i co poszło nie tak. „Wyślij raport teraz” wysyła go od razu.
+
+Na telefonie zakładki są na dole ekranu, a Prace, Kamienie, Teksty, E-maile i wylogowanie - pod „Więcej”.
 
 ### Klucze do wysyłki e-maili (i SMS-ów przez SMSAPI, nieobowiązkowo)
 
@@ -52,8 +65,11 @@ Adres w linku (np. `poziomka`) też można zmieniać - stary link przestanie wte
   Historia statusów: `zamowienia_historia` (wpisuje ją wyzwalacz), koszty: `koszty`, wysłane wiadomości: `zamowienia_wyslane`.
 - PDF dla klienta powstaje w przeglądarce (`components/admin/dokument.ts`); e-mail i SMS wysyła funkcja `supabase/functions/wiadomosc-klienta`
   (tylko dla admina, Resend i SMSAPI).
-- Wspólny wygląd e-maili: `lib/email.ts`, teksty i tytuły przyjęcia, wykonania i naprawy: `lib/wiadomosci.ts`.
-- Treść potwierdzenia sprzedaży: `lib/sprzedaz.ts`. Jest tam podstawa prawna i limit na 2026 rok - sprawdź je przy zmianie roku.
+- Wspólny wygląd e-maili: `lib/email.ts`, układ: `lib/wiadomosci.ts`, `lib/wycena.ts`, `lib/sprzedaz.ts`, `lib/wlasna.ts`.
+- Teksty e-maili: domyślne w `lib/szablony.ts`, zmienione w panelu w tabeli `szablony`.
+- E-mail o nowej prośbie: `supabase/functions/nowa-wycena`, wywołuje go wyzwalacz na `zapytania`, a po błędzie pg_cron co 5 minut (do 10 prób).
+- Raport: `supabase/functions/raport-wizyt`, harmonogram pg_cron co 10 minut, o 7:00 pilnuje `prywatne.raport_czeka()`, wyniki w `raport_wysylki`.
+- Treść potwierdzenia sprzedaży: `lib/sprzedaz.ts`; podstawa prawna i limit na 2026 rok to szablon `sprzedaz.podstawa` - sprawdź je przy zmianie roku.
 - Prośby o wycenę z `/kreator`: tabela `zapytania`, zapis tylko funkcją `zapytaj_o_wycene`. Ochrona przed botami bez captchy: jednorazowy bilet
   z bazy, krótkie obliczenie w przeglądarce (`components/kreator/zagadka.ts`), ukryte pole, zakaz linków i limity (3 na godzinę i 5 na dzień z jednego łącza, 60 dziennie razem).
 - Schemat bazy: `supabase/migrations/`.
