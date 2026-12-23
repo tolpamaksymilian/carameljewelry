@@ -4,9 +4,9 @@
 
 1. Wejdź na **carameljewelry.pl/admin** i zaloguj się kontem z Supabase.
 2. Zmieniaj, co chcesz. Każdy zapis od razu trafia do bazy, ale **jeszcze nie na stronę**.
-   - **Prace** - dodawanie, edycja, kolejność w „Mojej pracowni” i na stronie głównej, zdjęcia (tylko `.webp`, do 10 MB), praca wyróżniona, ukrywanie.
+   - **Prace** - dodawanie, edycja, kolejność na stronie „Moje prace” i na stronie głównej, zdjęcia (tylko `.webp`, do 10 MB), praca wyróżniona, ukrywanie.
    - **Kamienie** - dodawanie, edycja wszystkich pól karty, ilustracja (`.webp`), kolejność w grupie, ukrywanie.
-   - **Teksty** - teksty strony głównej, „Mojej pracowni”, kontaktu (z FAQ) i opis marki w stopce.
+   - **Teksty** - teksty strony głównej, kontaktu (z FAQ) i opis marki w stopce.
      Fragment w `*gwiazdkach*` jest kursywą w kolorze akcentu.
 3. Na końcu kliknij **Zapisz stronę**. Netlify przebuduje stronę - zmiany będą widoczne po ok. 2-3 minutach.
    Przycisk działa najwyżej raz na minutę.
@@ -82,4 +82,4 @@ Adres w linku (np. `poziomka`) też można zmieniać - stary link przestanie wte
 - Zmienne środowiskowe (lokalnie `.env.local`, na Netlify w ustawieniach projektu):
   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NETLIFY_BUILD_HOOK`.
 - Teksty domyślne i lista edytowalnych tekstów: `lib/teksty-domyslne.ts` (nowy klucz pojawi się w panelu sam).
-- Zdjęcia dekoracyjne (hero, pasek Instagrama, zdjęcia pracowni) nadal generuje `scripts/zdjecia.mjs` - nie są w panelu.
+- Zdjęcia dekoracyjne (hero, pasek Instagrama) nadal generuje `scripts/zdjecia.mjs` - nie są w panelu.

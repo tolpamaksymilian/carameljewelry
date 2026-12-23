@@ -13,7 +13,8 @@
  * Wersje jednego kamienia trafiają obok siebie do public/kreator/kamienie/<slug>.webp, obrazek do palety
  * do public/kreator/kamienie/paleta/<slug>.webp, a ich miejsca, wymiary i kolor do config/kreator-wersje.json.
  *
- * Nowy kamień: dopisz go w KSZTALTY (i otwory w OTWORY), uruchom skrypt i dodaj wpis w config/kreator-kamienie.ts.
+ * Nowy kamień: dopisz go w KSZTALTY (i otwory w OTWORY), uruchom skrypt i dodaj wpis w config/kreator-kamienie.ts,
+ *   a potem uruchom scripts/kamienie-3d.py (kamienie do Studia 3D).
  */
 import fs from "node:fs";
 import path from "node:path";

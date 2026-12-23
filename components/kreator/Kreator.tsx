@@ -25,6 +25,7 @@ import {
   ustawSztuki,
   usun,
   WYPELNIENIA,
+  zaskoczMnie,
   zLinku,
   zmienTyp,
   zmienUlozenie,
@@ -64,9 +65,82 @@ function zPamieci(): Projekt | null {
   }
 }
 
+/** Tyle ostatnich zmian można cofnąć. */
+const HISTORIA = 60;
+
+/** Projekt z cofaniem zmian. Szybkie ruchy suwakiem albo plusem liczą się jako jedna zmiana. */
+function useHistoria(poczatek: Projekt) {
+  const [stan, setStan] = useState({ dawne: [] as Projekt[], projekt: poczatek, cofniete: [] as Projekt[], kiedy: 0 });
+
+  const setProjekt = useCallback((jak: Projekt | ((p: Projekt) => Projekt)) => {
+    const kiedy = performance.now();
+    setStan((s) => {
+      const projekt = typeof jak === "function" ? jak(s.projekt) : jak;
+      if (doLinku(projekt) === doLinku(s.projekt)) return s;
+      const razem = kiedy - s.kiedy < 450 && s.dawne.length > 0;
+      return { projekt, cofniete: [], kiedy, dawne: razem ? s.dawne : [...s.dawne, s.projekt].slice(-HISTORIA) };
+    });
+  }, []);
+  const wczytaj = useCallback((projekt: Projekt) => setStan({ dawne: [], projekt, cofniete: [], kiedy: 0 }), []);
+  const cofnij = useCallback(
+    () =>
+      setStan((s) =>
+        s.dawne.length ? { projekt: s.dawne.at(-1)!, dawne: s.dawne.slice(0, -1), cofniete: [s.projekt, ...s.cofniete], kiedy: 0 } : s,
+      ),
+    [],
+  );
+  const ponow = useCallback(
+    () =>
+      setStan((s) =>
+        s.cofniete.length ? { projekt: s.cofniete[0], dawne: [...s.dawne, s.projekt], cofniete: s.cofniete.slice(1), kiedy: 0 } : s,
+      ),
+    [],
+  );
+
+  useEffect(() => {
+    const klawisz = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      // w polach formularza Ctrl+Z cofa pisanie
+      if (e.target instanceof HTMLElement && e.target.matches("textarea, input:not([type=radio], [type=range])")) return;
+      const z = e.key.toLowerCase();
+      if (z === "z" && !e.shiftKey) cofnij();
+      else if (z === "y" || z === "z") ponow();
+      else return;
+      e.preventDefault();
+    };
+    document.addEventListener("keydown", klawisz);
+    return () => document.removeEventListener("keydown", klawisz);
+  }, [cofnij, ponow]);
+
+  return { projekt: stan.projekt, setProjekt, wczytaj, cofnij, ponow, mozeCofnac: stan.dawne.length > 0, mozePonowic: stan.cofniete.length > 0 };
+}
+
+const ikona = {
+  viewBox: "0 0 24 24",
+  "aria-hidden": true,
+  focusable: false,
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.7,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+} as const;
+const CofnijIcon = () => (
+  <svg {...ikona}>
+    <path d="M9 7 4.5 11.5 9 16" />
+    <path d="M5 11.5h9a5.5 5.5 0 0 1 0 11h-2" transform="translate(0 -3.2)" />
+  </svg>
+);
+const IskraIcon = () => (
+  <svg {...ikona}>
+    <path d="M11 4c.7 4.4 2.6 6.300 7 7-4.400.7-6.300 2.600-7 7-.7-4.400-2.600-6.300-7-7 4.400-.7 6.300-2.600 7-7z" />
+    <path d="M19 16.500v4M17 18.500h4" />
+  </svg>
+);
+
 /** Kreator biżuterii: ustawienia i wizualizacja na żywo. Projekt żyje w adresie strony, więc można wysłać do niego link. */
 export function Kreator() {
-  const [projekt, setProjekt] = useState<Projekt>(PROJEKT_DOMYSLNY);
+  const { projekt, setProjekt, wczytaj, cofnij, ponow, mozeCofnac, mozePonowic } = useHistoria(PROJEKT_DOMYSLNY);
   const [odczytany, setOdczytany] = useState(false);
   const [ogloszenie, setOgloszenie] = useState("");
   const [skopiowano, setSkopiowano] = useState<"" | "ok" | "blad">("");
@@ -75,10 +149,10 @@ export function Kreator() {
   useEffect(() => {
     queueMicrotask(() => {
       const zapisany = zLinku(window.location.search) ?? zPamieci();
-      if (zapisany) setProjekt(zapisany);
+      if (zapisany) wczytaj(zapisany);
       setOdczytany(true);
     });
-  }, []);
+  }, [wczytaj]);
 
   useEffect(() => {
     if (!odczytany) return;
@@ -183,6 +257,20 @@ export function Kreator() {
     <div className={styles.kreator}>
       <div className={styles.podglad}>
         <Wizualizacja {...wiz} />
+        <div className={styles.szybkie}>
+          <button type="button" className={styles.zaskocz} onClick={() => setProjekt(zaskoczMnie(projekt))}>
+            <IskraIcon />
+            Zaskocz mnie
+          </button>
+          <span className={styles.historia} role="group" aria-label="Historia zmian">
+            <button type="button" aria-label="Cofnij zmianę" title="Cofnij (Ctrl+Z)" aria-disabled={!mozeCofnac} onClick={cofnij}>
+              <CofnijIcon />
+            </button>
+            <button type="button" aria-label="Przywróć zmianę" title="Przywróć (Ctrl+Y)" aria-disabled={!mozePonowic} onClick={ponow}>
+              <CofnijIcon />
+            </button>
+          </span>
+        </div>
       </div>
 
       <div className={styles.panel}>
@@ -207,7 +295,7 @@ export function Kreator() {
             {nbsp(
               zPrzodu
                 ? "Zapięcie wisi z przodu: przez kółko przekłada się poprzeczkę."
-                : "Zapięcie jest z tyłu, więc zobaczysz je w widoku „Na kartce”.",
+                : "Zapięcie jest z tyłu. Z bliska pokaże je ujęcie „Zapięcie” w Studiu 3D.",
             )}
           </p>
           <div className={styles.wybor} role="group" aria-labelledby="kr-zestawy">

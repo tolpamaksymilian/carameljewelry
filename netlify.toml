@@ -21,6 +21,12 @@
   to = "/"
   status = 301
 
+# Usunięta podstrona „Moja pracownia” (część linku po # zostaje, więc /pracownia#praca nadal działa).
+[[redirects]]
+  from = "/pracownia"
+  to = "/prace"
+  status = 301
+
 # Strona 404:
 # Netlify automatycznie serwuje `out/404.html` ze statusem HTTP 404 dla każdego
 # nieistniejącego adresu. Celowo NIE ma tu przekierowania „/* -> /index.html”.

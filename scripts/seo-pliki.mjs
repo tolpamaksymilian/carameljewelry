@@ -100,7 +100,6 @@ linie.push(
   "",
   `- [Strona główna](${adres("/")}): wybrane prace, moc kamieni, zdjęcia z Instagrama, pielęgnacja w skrócie`,
   `- [Moje prace](${adres("/prace")}): galeria wszystkich prac ze zdjęciami i opisami - naszyjniki, bransoletki i zestawy`,
-  `- [Moja pracownia](${adres("/pracownia")}): jak powstaje moja biżuteria - zdjęcia pracowni i kolejne etapy pracy`,
   `- [Moc kamieni](${adres("/moc-kamieni")}): znaczenie kamieni i znaki zodiaku`,
   `- [Pielęgnacja biżuterii](${adres("/pielegnacja")}): jak dbać o biżuterię z kamieni i pereł - zasady, co wolno, czego unikać`,
   `- [Napisz do mnie](${adres("/kontakt")}): kontakt i częste pytania`,

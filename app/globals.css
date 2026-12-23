@@ -141,7 +141,7 @@ html[data-reveal-ready] [data-reveal] {
 }
 html[data-reveal-ready] [data-reveal].is-in {
   /* animacja (nie transition), żeby nie kolidowała z uniesieniem kart po najechaniu */
-  animation: reveal-in 1.1s var(--ease-out) var(--reveal-delay, 0s) both;
+  animation: reveal-in 0.8s var(--ease-out) var(--reveal-delay, 0s) both;
 }
 
 @keyframes reveal-in {

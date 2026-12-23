@@ -36,6 +36,9 @@ export const TYP_ETYKIETA: Record<TypPracy, string> = {
   zestaw: "Zestaw: naszyjnik i bransoletka",
 };
 
+/** Opis dłuższy niż kilka linijek na karcie - wtedy pojawia się przycisk „Cały opis”. */
+export const dlugiOpis = (p: Praca, znaki: number) => p.opis.length > znaki;
+
 export const etykietaTypu = (p: Praca) => p.typEtykieta ?? TYP_ETYKIETA[p.typ];
 
 /** „2 zdjęcia”, „5 zdjęć” - polska odmiana. */

@@ -1,0 +1,102 @@
+.section {
+  display: grid;
+  gap: clamp(1.2rem, 2.4vw, 2rem);
+}
+.head {
+  display: grid;
+  gap: 0.6rem;
+}
+.head p {
+  max-width: 52ch;
+}
+
+/* telefon: jeden rząd do przesuwania palcem */
+.taca {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 0.4rem var(--gutter) 0.8rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+  list-style: none;
+}
+.taca li {
+  flex: 0 0 132px;
+  scroll-snap-align: start;
+}
+.kamien {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.7rem;
+  height: 100%;
+  padding: 0.6rem 0.4rem;
+  font-family: var(--font-serif-stack);
+  font-size: 1.08rem;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  color: var(--chocolate);
+}
+/* płytki spodek: światło z lewej u góry, jak na zdjęciach kamieni */
+.kamien::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0.6rem;
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 58%, color-mix(in srgb, var(--kolor) 26%, transparent), transparent 62%),
+    radial-gradient(circle at 50% 46%, #f3e6d6 40%, #fffaf4 72%);
+  box-shadow:
+    inset 0 5px 12px rgba(120, 74, 40, 0.2),
+    0 12px 22px -14px rgba(74, 44, 24, 0.55);
+  transition: transform 0.5s var(--ease-out);
+}
+.kamien img {
+  width: 108px;
+  height: 108px;
+  padding: 23px;
+  object-fit: contain;
+  filter: drop-shadow(0 7px 5px rgba(60, 32, 16, 0.38));
+  transition:
+    transform 0.6s var(--ease-out),
+    filter 0.6s var(--ease-out);
+}
+.kamien:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 18px;
+}
+@media (hover: hover) {
+  .kamien:hover {
+    color: var(--copper-deep);
+  }
+  .kamien:hover img {
+    transform: translateY(-14px) rotate(-14deg) scale(1.22);
+    filter: drop-shadow(0 20px 11px rgba(60, 32, 16, 0.3));
+  }
+  .kamien:hover::before {
+    transform: scale(1.05);
+  }
+}
+@media (min-width: 901px) {
+  .head {
+    grid-template-columns: auto minmax(0, 44ch);
+    align-items: end;
+    justify-content: space-between;
+  }
+  .taca {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1.2rem 0.6rem;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+}

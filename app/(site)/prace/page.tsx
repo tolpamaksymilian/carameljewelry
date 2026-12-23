@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRightIcon, InstagramIcon } from "@/components/icons";
-import { AllWorks } from "@/components/pracownia/AllWorks";
+import { AllWorks } from "@/components/prace/AllWorks";
 import { JsonLd } from "@/components/site/JsonLd";
 import { BeadRow, SectionDivider } from "@/components/site/Ornaments";
 import ui from "@/components/site/ui.module.css";
@@ -52,9 +52,6 @@ export default function WorksPage() {
           <Link href="/kontakt" className={ui.pill}>
             Napisz do mnie
             <ArrowUpRightIcon />
-          </Link>
-          <Link href="/pracownia" className={`${ui.pill} ${ui.pillOutline}`}>
-            Zajrzyj do mojej pracowni
           </Link>
           <a href={siteConfig.social.instagram} target="_blank" rel="noopener noreferrer" className={`${ui.pill} ${ui.pillOutline}`}>
             <InstagramIcon />

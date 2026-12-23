@@ -76,8 +76,6 @@ const GROUPS = [
   { folder: "prace/dlugi-naszyjnik", slug: "dlugi-naszyjnik", files: [f("378d9b93-5edc-408b-b96d-22493c948d31.png", BEZ)] },
   { folder: "prace/trzy-bransoletki", slug: "trzy-bransoletki", files: [f("43e01138-fe56-4876-a88b-91632b208740.png", BEZ)] },
   { folder: "klimat", slug: "klimat", files: seria([9812, 9843]) },
-  // zdjęcia pracowni - pokazywane tylko, gdy w lib/site.ts POKAZ_PRACOWNIE = true
-  { folder: "pracownia", slug: "pracownia", files: seria([8506, 8526, 8530, 8534, 8537, 8541, 8853]) },
 ];
 
 const enhance = (img, k) => {

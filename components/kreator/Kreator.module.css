@@ -14,9 +14,63 @@
   top: 120px;
 }
 
+/* pod podglądem: losowanie i cofanie, zawsze pod ręką */
+.szybkie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 0.7rem;
+}
+.szybkie button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-width: 46px;
+  min-height: 46px;
+  padding: 0;
+  border: 1px solid var(--card-line);
+  border-radius: 999px;
+  background: var(--card);
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--chocolate);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 0.25s var(--ease-out),
+    border-color 0.25s var(--ease-out);
+}
+.szybkie button:hover {
+  border-color: var(--copper);
+  background: #fff;
+}
+.szybkie button[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+.szybkie svg {
+  width: 21px;
+  height: 21px;
+}
+.szybkie .zaskocz {
+  padding: 0 1.3em 0 1em;
+}
+.zaskocz svg {
+  color: var(--copper);
+}
+.historia {
+  display: flex;
+  gap: 0.4rem;
+}
+.historia button:last-child svg {
+  transform: scaleX(-1);
+}
+
 .stol {
   position: relative;
-  height: clamp(440px, 100svh - 285px, 820px);
+  height: clamp(440px, 100svh - 235px, 820px);
   overflow: hidden;
   border: 1px solid var(--card-line);
   border-radius: var(--radius-card);
@@ -40,9 +94,12 @@
 .plotno:active {
   cursor: grabbing;
 }
-/* w zbliżeniu palec obraca w bok i przesuwa w pionie */
-.stol[data-widok="zblizenie"] .plotno {
-  touch-action: none;
+.plotno:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -4px;
+}
+.stol[data-nastroj="wieczor"] {
+  background: #1c0f0a;
 }
 .kartka {
   position: absolute;
@@ -200,6 +257,9 @@
 .lupa button {
   padding: 0;
 }
+.sterowanie .blizej {
+  padding: 0 0.9em;
+}
 .lupa svg {
   width: 19px;
   height: 19px;
@@ -207,6 +267,207 @@
 .zwin,
 .caly {
   display: none;
+}
+
+/* ---------- studio 3D: ujęcia, światło, lot kamery ---------- */
+
+.kadry {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  display: flex;
+  gap: 2px;
+  max-width: calc(100% - 28px);
+  overflow-x: auto;
+  scrollbar-width: none;
+  transform: translateX(-50%);
+  padding: 3px;
+  border: 1px solid var(--card-line);
+  border-radius: 999px;
+  background: rgba(255, 250, 244, 0.92);
+  box-shadow: 0 6px 20px -10px rgba(74, 44, 24, 0.55);
+}
+.kadry button {
+  flex: none;
+  min-height: 40px;
+  padding: 0 0.95em;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-size: 0.88rem;
+  color: var(--caramel-dark);
+  cursor: pointer;
+  transition:
+    background-color 0.25s var(--ease-out),
+    color 0.25s var(--ease-out);
+}
+.kadry button:hover {
+  color: var(--chocolate);
+  background: rgba(170, 104, 52, 0.12);
+}
+.kadry button[aria-pressed="true"] {
+  color: var(--cream);
+  background: var(--chocolate);
+}
+.kolejneKadry {
+  display: none;
+}
+
+.narzedzia {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.narzedzia > * {
+  pointer-events: auto;
+}
+.narzedzia button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  min-width: 46px;
+  min-height: 46px;
+  padding: 0;
+  border: 1px solid var(--card-line);
+  border-radius: 999px;
+  background: rgba(255, 250, 244, 0.92);
+  box-shadow: 0 6px 20px -10px rgba(74, 44, 24, 0.55);
+  font: inherit;
+  font-size: 0.88rem;
+  color: var(--chocolate);
+  cursor: pointer;
+  transition: background-color 0.25s var(--ease-out);
+}
+.narzedzia button:hover {
+  background: #fff;
+}
+.narzedzia svg {
+  width: 20px;
+  height: 20px;
+}
+.narzedzia .lec {
+  padding: 0 1.05em 0 0.75em;
+  border-color: var(--chocolate);
+  color: var(--cream);
+  background: var(--chocolate);
+}
+.narzedzia .lec:hover {
+  background: var(--copper-deep);
+}
+.nastroje {
+  display: flex;
+  flex-direction: column;
+  padding: 3px;
+  border: 1px solid var(--card-line);
+  border-radius: 999px;
+  background: rgba(255, 250, 244, 0.92);
+  box-shadow: 0 6px 20px -10px rgba(74, 44, 24, 0.55);
+}
+.narzedzia .nastroje button {
+  min-width: 40px;
+  min-height: 40px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.nastroje i {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 20%, #efe4d4 60%, #cdb89c);
+  transition: box-shadow 0.25s var(--ease-out);
+}
+.nastroje i[data-nastroj="zlota"] {
+  background: radial-gradient(circle at 35% 30%, #ffe9b8 10%, #eca14c 55%, #b9602a);
+}
+.nastroje i[data-nastroj="wieczor"] {
+  background:
+    radial-gradient(circle at 70% 32%, #ffd28a 0 9%, transparent 12%),
+    radial-gradient(circle at 34% 62%, #ffb45e 0 7%, transparent 10%),
+    radial-gradient(circle at 40% 35%, #5d3420, #1f100a 75%);
+}
+.nastroje button[aria-pressed="true"] i {
+  box-shadow:
+    0 0 0 2px #fffaf4,
+    0 0 0 4px var(--copper);
+}
+
+/* nazwa kamienia, na który pokazuje mysz albo palec */
+.dymek {
+  position: absolute;
+  z-index: 1;
+  margin: 0;
+  padding: 0.35rem 0.8rem;
+  transform: translate(-50%, calc(-100% - 10px));
+  white-space: nowrap;
+  border-radius: 999px;
+  background: var(--chocolate);
+  box-shadow: 0 10px 24px -10px rgba(43, 24, 16, 0.8);
+  font-size: 0.86rem;
+  color: var(--cream);
+  pointer-events: none;
+}
+
+/* lot kamery: znikają przyciski, a kadr robi się filmowy */
+.stol::before,
+.stol::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  left: 0;
+  height: 9%;
+  background: #140b07;
+  pointer-events: none;
+  transition: transform 0.7s var(--ease-out);
+}
+.stol::before {
+  top: 0;
+  transform: translateY(-101%);
+}
+.stol::after {
+  bottom: 0;
+  transform: translateY(101%);
+}
+.stol[data-leci]:not([data-zwiniety])::before,
+.stol[data-leci]:not([data-zwiniety])::after {
+  transform: none;
+}
+.stol :is(.kadry, .sterowanie, .nastroje, .zapisz, .naEkran, .kolejneKadry) {
+  transition: opacity 0.4s var(--ease-out);
+}
+.stol[data-leci] :is(.kadry, .sterowanie, .nastroje, .zapisz, .naEkran, .kolejneKadry):not(:focus-within) {
+  opacity: 0;
+  pointer-events: none;
+}
+.stol[data-leci] .narzedzia {
+  z-index: 2;
+}
+.tytulLotu {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(9% + 14px);
+  left: 22px;
+  margin: 0;
+  font: 400 clamp(1.3rem, 1rem + 1.2vw, 2rem) var(--font-serif-stack);
+  color: #fffaf4;
+  text-shadow: 0 1px 14px rgba(43, 24, 16, 0.75);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1s var(--ease-out);
+}
+.stol[data-leci]:not([data-zwiniety]) .tytulLotu {
+  opacity: 1;
+  transition-delay: 0.6s;
 }
 
 /* ---------- panel ---------- */
@@ -866,12 +1127,20 @@
   .kreator {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* przyklejone razem z podglądem, więc pod spodem przewija się treść: potrzebują własnego tła */
+  .szybkie {
+    margin-top: 0.4rem;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgb(253 247 239 / 0.94);
+    box-shadow: 0 8px 22px -14px rgb(60 30 15 / 0.5);
+  }
   .podglad {
     top: 96px;
     z-index: 5;
   }
   .stol {
-    height: clamp(232px, 31svh, 420px);
+    height: clamp(250px, 36svh, 440px);
     box-shadow: 0 16px 30px -22px rgba(74, 44, 24, 0.7);
   }
   .tylkoKomputer,
@@ -892,6 +1161,35 @@
     left: 6px;
     transform: none;
     padding: 0;
+  }
+  .kadry,
+  .nastroje,
+  .zapisz,
+  .naEkran {
+    display: none !important;
+  }
+  .kolejneKadry {
+    display: flex;
+  }
+  .narzedzia {
+    top: 58px;
+    right: 6px;
+    transform: none;
+  }
+  .narzedzia .lec {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+  .narzedzia .lec span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .tytulLotu {
+    left: 14px;
   }
   /* same kropki - nazwa zasłaniałaby naszyjnik */
   .ujecia .ujecie {
@@ -990,6 +1288,36 @@
 .stol[data-pelny] .lupa {
   display: flex !important;
 }
+.stol[data-pelny] :is(.kadry, .nastroje, .zapisz) {
+  display: flex !important;
+}
+.stol[data-pelny] .zapisz {
+  display: inline-flex !important;
+}
+.stol[data-pelny] .kolejneKadry {
+  display: none;
+}
+.stol[data-pelny] .kadry {
+  top: calc(14px + env(safe-area-inset-top));
+}
+.stol[data-pelny] .narzedzia {
+  top: 50%;
+  right: calc(14px + env(safe-area-inset-right));
+  transform: translateY(-50%);
+}
+.stol[data-pelny] .caly {
+  display: flex;
+}
+@media (max-width: 900px) {
+  .stol[data-pelny] .kadry {
+    top: calc(64px + env(safe-area-inset-top));
+    left: 0;
+    max-width: 100%;
+    transform: none;
+    border-radius: 0;
+    border-width: 1px 0;
+  }
+}
 .stol[data-pelny] .tylkoKomputer {
   display: grid !important;
 }
@@ -1003,7 +1331,7 @@
   background: #e6d0b4;
   pointer-events: none;
 }
-.stol[data-zwiniety] :is(.sterowanie, .podpowiedz, .ujecia) {
+.stol[data-zwiniety] :is(.sterowanie, .podpowiedz, .ujecia, .kadry, .narzedzia, .dymek, .tytulLotu) {
   display: none;
 }
 .stol[data-zwiniety] .zwin {

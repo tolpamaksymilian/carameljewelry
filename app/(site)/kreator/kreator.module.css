@@ -16,18 +16,18 @@
   max-width: 62ch;
 }
 
-.heading, .leads {
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
+.uwaga {
+  max-width: 62ch;
+  margin-inline: auto;
+  text-align: center;
 }
 
 /* na komputerze opis obok nagłówka - podgląd mieści się wtedy na pierwszym ekranie */
 @media (min-width: 901px) {
   .head {
     display: grid;
-    grid-template-columns: auto minmax(0, 46ch);
-    align-items: center;
+    grid-template-columns: auto minmax(0, 50ch);
+    align-items: end;
     justify-content: space-between;
     column-gap: 3rem;
   }

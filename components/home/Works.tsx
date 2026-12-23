@@ -9,7 +9,7 @@ import { Foto } from "@/components/site/Foto";
 import ui from "@/components/site/ui.module.css";
 import { t } from "@/lib/teksty";
 import { nbsp } from "@/lib/typografia";
-import { etykietaTypu, filtryZPracami, liczbaZdjec, pasujeDoFiltra, type FiltrPrac, type Praca } from "@/lib/prace-typy";
+import { dlugiOpis, etykietaTypu, filtryZPracami, liczbaZdjec, pasujeDoFiltra, type FiltrPrac, type Praca } from "@/lib/prace-typy";
 import styles from "./Works.module.css";
 
 /** Sekcja „Ręcznie zrobione - dla Ciebie”: karuzela wybranych prac (dane przekazuje strona). */
@@ -129,6 +129,11 @@ export function Works({ prace }: { prace: Praca[] }) {
               <div className={styles.body}>
                 <h3 className={styles.name}>{p.nazwa}</h3>
                 <p className={styles.desc}>{nbsp(p.opis)}</p>
+                {dlugiOpis(p, 90) && (
+                  <button type="button" className={styles.more} onClick={() => setGallery({ praca: p, index: 0 })} aria-label={`Cały opis: ${p.nazwa}`}>
+                    Cały opis
+                  </button>
+                )}
                 <Link href="/kontakt" className={styles.ask}>
                   Zapytaj o dostępność <ArrowUpRightIcon />
                 </Link>
@@ -155,6 +160,7 @@ export function Works({ prace }: { prace: Praca[] }) {
       <Lightbox
         title={gallery?.praca.nazwa ?? ""}
         subtitle={gallery ? etykietaTypu(gallery.praca) : undefined}
+        description={gallery?.praca.opis}
         images={gallery?.praca.zdjecia ?? []}
         index={gallery?.index ?? null}
         onChange={(index) => setGallery((g) => (g ? { ...g, index } : g))}

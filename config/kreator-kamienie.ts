@@ -3,7 +3,7 @@
  * Na razie w pliku - układ pól jest taki, żeby dało się je przenieść jeden do jednego do tabel w Supabase
  * (slug = klucz, kolejność listy = kolumna kolejnosc).
  *
- * Nowy kamień: scripts/przygotuj-kamienie.mjs, potem wpis w KAMIENIE_KREATORA.
+ * Nowy kamień: scripts/przygotuj-kamienie.mjs, potem wpis w KAMIENIE_KREATORA, na końcu scripts/kamienie-3d.py (kamienie do Studia 3D).
  * Nowa zawieszka: scripts/wytnij-zawieszki.py (zdjęcie z miarką) albo przygotuj-zawieszki.mjs, potem wpis w ZAWIESZKI.
  * Slugów nie zmieniaj po publikacji - są w linkach do projektów.
  */

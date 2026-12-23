@@ -1,7 +1,7 @@
 /**
- * Moje prace - jedno źródło danych dla strony głównej („Ręcznie zrobione”), /prace i zajawki w /pracownia.
+ * Moje prace - jedno źródło danych dla strony głównej („Ręcznie zrobione”) i /prace.
  * Prace i ich zdjęcia pochodzą z panelu /admin (Supabase → scripts/dane.mjs → lib/dane/prace.json).
- * Zdjęcia dekoracyjne (pasek Instagram, pracownia, klimat) generuje scripts/zdjecia.mjs (lib/zdjecia.generated.ts).
+ * Zdjęcia dekoracyjne (pasek Instagram) generuje scripts/zdjecia.mjs (lib/zdjecia.generated.ts).
  * Nie podaję cen ani właściwości kamieni.
  *
  * Uwaga: ten plik zawiera wszystkie dane zdjęć - importuj go tylko w komponentach serwerowych
@@ -106,7 +106,7 @@ export const WYROZNIONA_PRACA: Praca = getPraca(DANE.find((d) => d.wyrozniona)?.
 /** Zdjęcie w karcie „Wyróżniona praca” - drugie zdjęcie pracy (pionowe kadry), gdy jest, inaczej okładka. */
 export const WYROZNIONA: Zdjecie = WYROZNIONA_PRACA.zdjecia[1] ?? WYROZNIONA_PRACA.okladka;
 
-/** Pasek „Zajrzyj do mojej pracowni” na stronie głównej - kwadratowe kadry. */
+/** Pasek z Instagramem na stronie głównej - kwadratowe kadry. */
 export const PASEK_INSTAGRAM: Zdjecie[] = [
   zdjecie("kolory-natury", 9, "Bransoletka z koralików na nadgarstku", "50% 95%"),
   zdjecie("kolory-natury", 7, "Bransoletki Kolory natury w dłoni", "50% 75%"),
@@ -117,21 +117,3 @@ export const PASEK_INSTAGRAM: Zdjecie[] = [
 
 /** Okrągłe zdjęcie w karcie „Na zamówienie” (IMG_8299). */
 export const NA_ZAMOWIENIE: Zdjecie = zdjecie("kolorowy-medalion", 3, "Kolorowy naszyjnik z koralików ze złotym medalikiem w dłoniach", "50% 72%");
-
-
-/** Zdjęcia nastrojowe - bez karty pracy. */
-export const KLIMAT: Zdjecie[] = [
-  zdjecie("klimat", 0, "Bransoletka Caramel obok kota"),
-  zdjecie("klimat", 1, "Bransoletka Caramel przy filiżance kawy"),
-];
-
-/** Zdjęcia pracowni (/pracownia i sekcja „Moja pracownia” na stronie głównej). */
-export const PRACOWNIA = {
-  biurko: zdjecie("pracownia", 1, "Moje biurko w pracowni z pudełkami koralików, narzędziami i lampą"),
-  narzedzia: zdjecie("pracownia", 2, "Szczypce, nożyczki i pęseta na stole w mojej pracowni"),
-  nawlekanie: zdjecie("pracownia", 0, "Szczypce i nawlekane naszyjniki z kolorowych koralików"),
-  uklad: zdjecie("pracownia", 3, "Bransoletki ułożone na tablicy przed założeniem zapięć"),
-  zapiecia: zdjecie("pracownia", 4, "Bransoletki na tablicy i zapięcia gotowe do zamocowania"),
-  wykonczenie: zdjecie("pracownia", 5, "Wykańczanie bransoletek - zapięcia i szczypce"),
-  pakowanie: zdjecie("pracownia", 6, "Papierowe torebki z logo Caramel"),
-};

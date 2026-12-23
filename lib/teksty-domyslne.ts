@@ -7,11 +7,10 @@
  */
 export type TekstDomyslny = { strona: string; etykieta: string; tresc: string };
 
-export const STRONY_TEKSTOW = ["Strona główna", "Moje prace", "Moja pracownia", "Pielęgnacja", "Kontakt", "Święta", "Wspólne"] as const;
+export const STRONY_TEKSTOW = ["Strona główna", "Moje prace", "Pielęgnacja", "Kontakt", "Święta", "Wspólne"] as const;
 
 const GLOWNA = "Strona główna";
 const PRACE = "Moje prace";
-const PRACOWNIA = "Moja pracownia";
 const PIELEGNACJA = "Pielęgnacja";
 const KONTAKT = "Kontakt";
 const SWIETA = "Święta";
@@ -50,12 +49,6 @@ export const TEKSTY_DOMYSLNE: Record<string, TekstDomyslny> = {
     etykieta: "Sekcja „Odkryj moc kamieni” - tekst w karcie",
     tresc: "Każdy kamień ma swoją symbolikę i znaki zodiaku. Wybierz, czego szukasz, albo znajdź kamień dla swojego znaku.",
   },
-  "glowna.pracownia.tytul": { strona: GLOWNA, etykieta: "Sekcja „Moja pracownia” - tytuł", tresc: "Zajrzyj do *mojej pracowni*" },
-  "glowna.pracownia.tekst": {
-    strona: GLOWNA,
-    etykieta: "Sekcja „Moja pracownia” - tekst",
-    tresc: "Zobacz, jak powstaje moja biżuteria - od doboru kolorów, przez nawlekanie każdego koralika, po pakowanie gotowej pracy.",
-  },
   "glowna.instagram.tytul": { strona: GLOWNA, etykieta: "Sekcja Instagram - tytuł", tresc: "Nowości na *moim Instagramie*" },
   "glowna.pielegnacja.tytul": { strona: GLOWNA, etykieta: "Sekcja „Pielęgnacja” - tytuł", tresc: "Jak dbać o *swoją biżuterię?*" },
   "glowna.pielegnacja.tekst": {
@@ -74,44 +67,14 @@ export const TEKSTY_DOMYSLNE: Record<string, TekstDomyslny> = {
   "prace.cta.tytul": { strona: PRACE, etykieta: "Zachęta na dole - tytuł", tresc: "Podoba Ci się któraś praca? *Napisz do mnie*" },
   "prace.cta.tekst": { strona: PRACE, etykieta: "Zachęta na dole - tekst", tresc: "Zapytaj o dostępność albo o biżuterię zrobioną specjalnie dla Ciebie." },
 
-  // ---------- Moja pracownia ----------
-  "pracownia.tytul": { strona: PRACOWNIA, etykieta: "Tytuł strony (słowo w pigułce kursywą)", tresc: "Tu powstaje *Twoja* biżuteria" },
-  "pracownia.wstep": {
-    strona: PRACOWNIA,
-    etykieta: "Tekst pod tytułem",
-    tresc: "W mojej pracowni dobieram kolory, nawlekam każdy koralik i pakuję gotowe prace. Zobacz, jak pracuję i gdzie powstaje Twoja biżuteria.",
-  },
-  "pracownia.biurko.podpis": { strona: PRACOWNIA, etykieta: "Podpis dużego zdjęcia biurka", tresc: "Moje biurko - tu powstaje każda praca" },
-  "pracownia.krok1.tytul": { strona: PRACOWNIA, etykieta: "Krok 1 - tytuł", tresc: "Dobieram kolory" },
-  "pracownia.krok1.tekst": {
-    strona: PRACOWNIA,
-    etykieta: "Krok 1 - tekst",
-    tresc: "Zaczynam od koralików i kamieni. Układam je obok siebie tak długo, aż kolory zaczną do siebie pasować.",
-  },
-  "pracownia.krok2.tytul": { strona: PRACOWNIA, etykieta: "Krok 2 - tytuł", tresc: "Nawlekam ręcznie" },
-  "pracownia.krok2.tekst": { strona: PRACOWNIA, etykieta: "Krok 2 - tekst", tresc: "Każdy koralik nawlekam ręcznie, jeden po drugim. Nic tu nie powstaje masowo." },
-  "pracownia.krok3.tytul": { strona: PRACOWNIA, etykieta: "Krok 3 - tytuł", tresc: "Dopracowuję detale" },
-  "pracownia.krok3.tekst": { strona: PRACOWNIA, etykieta: "Krok 3 - tekst", tresc: "Dopinam zapięcia i sprawdzam każdy detal, zanim praca opuści moje biurko." },
-  "pracownia.krok4.tytul": { strona: PRACOWNIA, etykieta: "Krok 4 - tytuł", tresc: "Pakuję z troską" },
-  "pracownia.krok4.tekst": { strona: PRACOWNIA, etykieta: "Krok 4 - tekst", tresc: "Gotową biżuterię pakuję w papierowe torebki z logo Caramel." },
-  "pracownia.na_co_dzien.tytul": { strona: PRACOWNIA, etykieta: "„Na co dzień” - tytuł", tresc: "Biżuteria, która *jest z Tobą*" },
-  "pracownia.na_co_dzien.tekst": {
-    strona: PRACOWNIA,
-    etykieta: "„Na co dzień” - tekst",
-    tresc: "Przy porannej kawie i w towarzystwie kota - moje bransoletki najlepiej wyglądają w codziennych chwilach.",
-  },
-  "pracownia.prace.tytul": { strona: PRACOWNIA, etykieta: "„Moje prace” - tytuł", tresc: "Zobacz, co *już powstało*" },
-  "pracownia.cta.tytul": { strona: PRACOWNIA, etykieta: "Zachęta na dole - tytuł", tresc: "Chcesz coś *tylko dla siebie?*" },
-  "pracownia.cta.tekst": { strona: PRACOWNIA, etykieta: "Zachęta na dole - tekst", tresc: "Napisz do mnie - razem zaprojektujemy biżuterię zrobioną specjalnie dla Ciebie." },
-
   // ---------- Pielęgnacja ----------
   "pielegnacja.tytul": { strona: PIELEGNACJA, etykieta: "Tytuł strony", tresc: "Jak dbać o *swoją biżuterię?*" },
   "pielegnacja.wstep": { strona: PIELEGNACJA, etykieta: "Tekst pod tytułem", tresc: "Ręcznie nawlekana biżuteria z kamieni naturalnych i pereł lubi odrobinę troski. Kilka prostych nawyków wystarczy, żeby długo cieszyła oko i wyglądała jak nowa." },
   "pielegnacja.rolka.tytul": { strona: PIELEGNACJA, etykieta: "Rolka - tytuł obok filmiku", tresc: "Pielęgnacja *w 30 sekund*" },
   "pielegnacja.rolka.tekst": { strona: PIELEGNACJA, etykieta: "Rolka - tekst obok filmiku", tresc: "Osiem zasad z mojej rolki. Kliknij zasadę, żeby do niej przejść, albo zatrzymaj filmik i przeczytaj spokojnie." },
   "pielegnacja.zasada1.etykieta": { strona: PIELEGNACJA, etykieta: "Zasada 1 - mały napis", tresc: "Prysznic" },
-  "pielegnacja.zasada1.tytul": { strona: PIELEGNACJA, etykieta: "Zasada 1 - hasło (kursywa w gwiazdkach)", tresc: "Zdejmuj *pod prysznicem.*" },
-  "pielegnacja.zasada1.opis": { strona: PIELEGNACJA, etykieta: "Zasada 1 - opis", tresc: "Woda z mydłem, szamponem i żelem osadza się między koralikami i matowi metalowe elementy. Zdejmij biżuterię przed kąpielą i załóż ją, gdy skóra będzie sucha." },
+  "pielegnacja.zasada1.tytul": { strona: PIELEGNACJA, etykieta: "Zasada 1 - hasło (kursywa w gwiazdkach)", tresc: "Zdejmuj *przed prysznicem.*" },
+  "pielegnacja.zasada1.opis": { strona: PIELEGNACJA, etykieta: "Zasada 1 - opis", tresc: "Woda z mydłem, szamponem i żelem osadza się między koralikami i matowi metalowe elementy. Zdejmij biżuterię przed prysznicem i załóż ją, gdy skóra będzie sucha." },
   "pielegnacja.zasada2.etykieta": { strona: PIELEGNACJA, etykieta: "Zasada 2 - mały napis", tresc: "Plaża i basen" },
   "pielegnacja.zasada2.tytul": { strona: PIELEGNACJA, etykieta: "Zasada 2 - hasło (kursywa w gwiazdkach)", tresc: "Unikaj *wody morskiej.*" },
   "pielegnacja.zasada2.opis": { strona: PIELEGNACJA, etykieta: "Zasada 2 - opis", tresc: "Sól z morza i chlor z basenu nie służą kamieniom, perłom ani zapięciom. Na plażę i na basen najlepiej wybrać się bez biżuterii." },
@@ -142,7 +105,7 @@ export const TEKSTY_DOMYSLNE: Record<string, TekstDomyslny> = {
   "pielegnacja.tak4": { strona: PIELEGNACJA, etykieta: "„Co wolno” - punkt 4", tresc: "Zapinaj i rozpinaj ją, trzymając za zapięcie." },
   "pielegnacja.tak5": { strona: PIELEGNACJA, etykieta: "„Co wolno” - punkt 5", tresc: "Noś ją z przyjemnością - na co dzień i od święta." },
   "pielegnacja.nie.tytul": { strona: PIELEGNACJA, etykieta: "„Czego unikać” - tytuł", tresc: "Czego *unikać*" },
-  "pielegnacja.nie1": { strona: PIELEGNACJA, etykieta: "„Czego unikać” - punkt 1", tresc: "Nie noś jej pod prysznicem, w basenie ani w morzu." },
+  "pielegnacja.nie1": { strona: PIELEGNACJA, etykieta: "„Czego unikać” - punkt 1", tresc: "Nie zapominaj zdjąć jej przed prysznicem i nie noś jej w basenie ani w morzu." },
   "pielegnacja.nie2": { strona: PIELEGNACJA, etykieta: "„Czego unikać” - punkt 2", tresc: "Nie śpij i nie ćwicz w biżuterii." },
   "pielegnacja.nie3": { strona: PIELEGNACJA, etykieta: "„Czego unikać” - punkt 3", tresc: "Nie psikaj perfum bezpośrednio na koraliki." },
   "pielegnacja.nie4": { strona: PIELEGNACJA, etykieta: "„Czego unikać” - punkt 4", tresc: "Nie czyść jej detergentami ani środkami chemicznymi i nie zostawiaj jej długo w wodzie." },

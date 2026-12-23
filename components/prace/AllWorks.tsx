@@ -5,10 +5,10 @@ import { Lightbox } from "@/components/site/Lightbox";
 import { Foto } from "@/components/site/Foto";
 import ui from "@/components/site/ui.module.css";
 import { nbsp } from "@/lib/typografia";
-import { etykietaTypu, filtryZPracami, liczbaPrac, liczbaZdjec, pasujeDoFiltra, type FiltrPrac, type Praca } from "@/lib/prace-typy";
+import { dlugiOpis, etykietaTypu, filtryZPracami, liczbaPrac, liczbaZdjec, pasujeDoFiltra, type FiltrPrac, type Praca } from "@/lib/prace-typy";
 import styles from "./AllWorks.module.css";
 
-/** Wszystkie moje prace pogrupowane po pracy: nazwa i opis, pod nimi zdjęcia. Kliknięcie otwiera galerię. */
+/** Wszystkie moje prace pogrupowane po pracy: nazwa i skrócony opis, obok zdjęcia. Kliknięcie otwiera galerię z całym opisem. */
 export function AllWorks({ prace, naglowek = true }: { prace: Praca[]; /** false = bez dużego tytułu (strona ma własny nagłówek). */ naglowek?: boolean }) {
   const [filter, setFilter] = useState<FiltrPrac>("wszystkie");
   const [gallery, setGallery] = useState<{ praca: Praca; index: number } | null>(null);
@@ -42,6 +42,11 @@ export function AllWorks({ prace, naglowek = true }: { prace: Praca[]; /** false
               <span className={ui.tag}>{etykietaTypu(p)}</span>
               <h3 className={styles.name}>{p.nazwa}</h3>
               <p className={styles.desc}>{nbsp(p.opis)}</p>
+              {dlugiOpis(p, 120) && (
+                <button type="button" className={styles.more} onClick={() => setGallery({ praca: p, index: 0 })} aria-label={`Cały opis: ${p.nazwa}`}>
+                  Cały opis
+                </button>
+              )}
               <p className={styles.count}>{liczbaZdjec(p.zdjecia.length)}</p>
             </div>
             <ul className={`${styles.photos} ${p.zdjecia.length === 1 ? styles.single : ""}`}>
@@ -65,6 +70,7 @@ export function AllWorks({ prace, naglowek = true }: { prace: Praca[]; /** false
       <Lightbox
         title={gallery?.praca.nazwa ?? ""}
         subtitle={gallery ? etykietaTypu(gallery.praca) : undefined}
+        description={gallery?.praca.opis}
         images={gallery?.praca.zdjecia ?? []}
         index={gallery?.index ?? null}
         onChange={(index) => setGallery((g) => (g ? { ...g, index } : g))}

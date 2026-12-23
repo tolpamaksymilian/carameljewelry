@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeftIcon, ArrowRightIcon, CloseIcon } from "@/components/icons";
 import type { Zdjecie } from "@/lib/prace-typy";
+import { nbsp } from "@/lib/typografia";
 import ui from "./ui.module.css";
 import styles from "./Lightbox.module.css";
 
@@ -11,6 +12,8 @@ type LightboxProps = {
   /** Tytuł galerii (nazwa pracy). */
   title: string;
   subtitle?: string;
+  /** Cały opis pracy - obok zdjęcia (komputer) albo pod nim (telefon). */
+  description?: string;
   images: Zdjecie[];
   /** Indeks otwartego zdjęcia; null = zamknięty. */
   index: number | null;
@@ -22,7 +25,7 @@ type LightboxProps = {
  * Lekki podgląd zdjęć na pełnym ekranie: strzałki, przesunięcie palcem,
  * klawisze ← → i Esc, miniatury pod spodem. Fokus wraca do przycisku, który otworzył galerię.
  */
-export function Lightbox({ title, subtitle, images, index, onChange, onClose }: LightboxProps) {
+export function Lightbox({ title, subtitle, description, images, index, onChange, onClose }: LightboxProps) {
   const open = index !== null;
   const closeRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -59,7 +62,7 @@ export function Lightbox({ title, subtitle, images, index, onChange, onClose }: 
       else if (e.key === "ArrowLeft") go(-1);
       else if (e.key === "Tab" && dialogRef.current) {
         // fokus zostaje w oknie
-        const items = dialogRef.current.querySelectorAll<HTMLElement>("button:not([disabled])");
+        const items = dialogRef.current.querySelectorAll<HTMLElement>("button:not([disabled]), [tabindex='0']");
         if (!items.length) return;
         const first = items[0];
         const last = items[items.length - 1];
@@ -82,7 +85,7 @@ export function Lightbox({ title, subtitle, images, index, onChange, onClose }: 
   return createPortal(
     <div
       ref={dialogRef}
-      className={styles.backdrop}
+      className={`${styles.backdrop} ${description ? styles.withText : ""}`}
       role="dialog"
       aria-modal="true"
       aria-label={`${title} - galeria zdjęć`}
@@ -129,6 +132,12 @@ export function Lightbox({ title, subtitle, images, index, onChange, onClose }: 
           decoding="async"
         />
       </figure>
+
+      {description && (
+        <div className={styles.text} role="region" aria-label="Opis" tabIndex={0}>
+          <p>{nbsp(description)}</p>
+        </div>
+      )}
 
       {count > 1 && (
         <>

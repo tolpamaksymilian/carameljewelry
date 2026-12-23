@@ -56,6 +56,23 @@ export function drutyToggla(lewy: XY, prawy: XY): Drut[] {
   ];
 }
 
+/** Zapięcie z tyłu: karabińczyk z języczkiem i kółko między końcami nici w x1 i x2 (mm). */
+export function drutyZapiecia(x1: number, x2: number): Drut[] {
+  // szerszy z jednej strony, jak prawdziwy karabińczyk
+  const oczko = (cx: number, rx: number, ry: number): XY[] =>
+    owal(cx, 0, rx, ry).map(([x, y]) => [x, y * (1 - (0.14 * (x - cx)) / rx)] as const);
+  const prosta = (a: number, b: number): XY[] => [[a, 0], [b, 0]];
+  return [
+    { punkty: prosta(x1 - 0.2, -7.9), mm: 1 },
+    { punkty: prosta(8, x2 + 0.2), mm: 1 },
+    { punkty: oczko(5.7, 2.4, 2.4), mm: 0.9 },
+    { punkty: oczko(-6.5, 1.5, 1.5), mm: 0.8 },
+    { punkty: oczko(-0.6, 4.3, 2.9), mm: 1.45 },
+    { punkty: prosta(x1 - 0.5, x1 + 0.1), mm: 2.3 },
+    { punkty: prosta(x2 - 0.1, x2 + 0.5), mm: 2.3 },
+  ];
+}
+
 /** Metalowy drut: ciemny brzeg, kolor i połysk od światła z lewej góry. k - px na mm. */
 export function rysujDrut(ctx: CanvasRenderingContext2D, punkty: { x: number; y: number }[], mm: number, k: number, metal: Metal) {
   const [ciemny, sredni, jasny] = METAL[metal];

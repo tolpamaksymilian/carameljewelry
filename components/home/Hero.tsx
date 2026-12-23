@@ -237,8 +237,8 @@ export function Hero({ wyrozniona, praca, blur }: HeroProps) {
           <Link href="/prace" className={ui.pill}>
             Zobacz moje prace
           </Link>
-          <Link href="/moc-kamieni" className={`${ui.pill} ${ui.pillOutline}`}>
-            Znajdź swój kamień
+          <Link href="/kreator" className={`${ui.pill} ${ui.pillOutline}`}>
+            Skomponuj własną
             <ArrowUpRightIcon />
           </Link>
         </div>
@@ -270,8 +270,8 @@ export function Hero({ wyrozniona, praca, blur }: HeroProps) {
         <Link href="/prace" className={ui.pill}>
           Zobacz moje prace
         </Link>
-        <Link href="/moc-kamieni" className={`${ui.pill} ${ui.pillOutline}`}>
-          Znajdź swój kamień
+        <Link href="/kreator" className={`${ui.pill} ${ui.pillOutline}`}>
+          Skomponuj własną
           <ArrowUpRightIcon />
         </Link>
       </div>

@@ -1,38 +1,24 @@
-import { Wizualizacja } from "@/components/kreator/Wizualizacja";
-import Link from "next/link";
-import { ArrowUpRightIcon } from "@/components/icons";
-import { doLinku, PROJEKT_DOMYSLNY, ulozKoraliki } from "@/lib/kreator";
-import ui from "@/components/site/ui.module.css";
-import styles from "./CreatorPromo.module.css";
+import { KAMIENIE_KREATORA, ZESTAWY } from "@/config/kreator-kamienie";
+import { doLinku, PROJEKT_DOMYSLNY, zZestawu, type Projekt } from "@/lib/kreator";
+import { ScenaKreatora, type Kompozycja } from "./ScenaKreatora";
 
-/** Skrót do kreatora na stronie głównej - lekki podgląd bez ładowania całej aplikacji kreatora. */
+const KOLOR = Object.fromEntries(KAMIENIE_KREATORA.map((k) => [k.slug, k.kolor]));
+/** Kompozycje do obejrzenia na stronie głównej (nazwy z ZESTAWY); pierwsza pokazuje się od razu. */
+const NA_GLOWNEJ: Record<string, Pick<Projekt, "metal" | "dlugosc">> = {
+  "Różowy z truskawką": { metal: "zloto", dlugosc: 42 },
+  "Nocny półksiężyc": { metal: "srebro", dlugosc: 46 },
+  "Granat, perła i złoto": { metal: "zloto", dlugosc: 44 },
+  Cytrusy: { metal: "zloto", dlugosc: 44 },
+  "Same perły": { metal: "zloto", dlugosc: 42 },
+};
+
+/** Żywe studio 3D na stronie głównej: gotowe kompozycje do obrócenia, a dalej do zmiany w kreatorze. */
 export function CreatorPromo() {
-  return (
-    <section className={`${ui.section} ${styles.section}`} aria-labelledby="creator-promo-title">
-      <div className={styles.copy}>
-        <p className={styles.eyebrow}>Kreator biżuterii</p>
-        <h2 id="creator-promo-title" className={styles.title}>
-          Naszyjnik <em>po Twojemu</em>
-        </h2>
-        <p className={styles.text}>
-          Przyjrzyj się, jak granatowy lapis-lazuli wygląda obok czarnej lawy. W kreatorze możesz zmienić długość naszyjnika, wymienić kamienie albo wybrać inną zawieszkę.
-        </p>
-      </div>
-
-      <div className={styles.preview}>
-        <p className={styles.caption}>Nocny półksiężyc <span>49 cm</span></p>
-        <Wizualizacja
-          demo
-          projekt={PROJEKT_DOMYSLNY}
-          koraliki={ulozKoraliki(PROJEKT_DOMYSLNY)}
-          tytul="Nocny półksiężyc"
-          podpis="14 kamieni"
-          opis="Nocny półksiężyc - naszyjnik z 7 kamieniami lawy wulkanicznej, 7 lapis-lazuli i zawieszką w kształcie półksiężyca."
-        />
-      </div>
-      <Link href={`/kreator?${doLinku(PROJEKT_DOMYSLNY)}`} className={`${ui.pill} ${styles.cta}`}>
-        Dopasuj w kreatorze <ArrowUpRightIcon />
-      </Link>
-    </section>
-  );
+  const kompozycje: Kompozycja[] = Object.entries(NA_GLOWNEJ).flatMap(([nazwa, reszta]) => {
+    const zestaw = ZESTAWY.find((z) => z.nazwa === nazwa);
+    if (!zestaw) return [];
+    const kolory = Object.keys(zestaw.perly ? { perla: 1 } : zestaw.kamienie).slice(0, 3).map((k) => KOLOR[k]);
+    return [{ nazwa, kolory, link: doLinku({ ...zZestawu(PROJEKT_DOMYSLNY, zestaw), ...reszta }) }];
+  });
+  return <ScenaKreatora kompozycje={kompozycje} />;
 }

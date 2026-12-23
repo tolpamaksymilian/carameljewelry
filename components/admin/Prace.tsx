@@ -103,7 +103,7 @@ export function Prace() {
       <div className={styles.sectionHead}>
         <div>
           <h2 className={styles.h2}>Moje prace</h2>
-          <p className={styles.muted}>Kolejność jak w „Mojej pracowni”. Strzałkami zmieniasz miejsce pracy na liście.</p>
+          <p className={styles.muted}>Kolejność jak na stronie „Moje prace”. Strzałkami zmieniasz miejsce pracy na liście.</p>
         </div>
         <button type="button" className={styles.primary} onClick={() => setEdytowana("nowa")}>
           + Dodaj pracę

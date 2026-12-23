@@ -15,24 +15,17 @@ export default function KreatorPage() {
   return (
     <div className={styles.page}>
       <header className={styles.head}>
-        <div className={styles.heading}>
-          <p className={ui.eyebrow}>Kreator</p>
-          <h1 className={ui.title}>
-            Skomponuj <em>swoją</em> biżuterię
-          </h1>
-        </div>
-        <div className={styles.leads}>
-          <p className={`${ui.text} ${styles.lead}`}>
-            {nbsp("Wybierz naszyjnik lub bransoletkę, ustaw długość i dobierz kamienie. Gdy kompozycja Ci się spodoba, wyślij mi projekt do niezobowiązującej wyceny.")}
-          </p>
-          <p className={`${ui.text} ${styles.lead}`}>
-            {nbsp(
-              "Każdy naturalny kamień ma własny odcień i rysunek, dlatego gotowa biżuteria może się nieco różnić od podglądu.",
-            )}
-          </p>
-        </div>
+        <h1 className={ui.title}>
+          Skomponuj <em>swoją</em> biżuterię
+        </h1>
+        <p className={`${ui.text} ${styles.lead}`}>
+          {nbsp("Wybierz naszyjnik lub bransoletkę, ustaw długość i dobierz kamienie. Gdy kompozycja Ci się spodoba, wyślij mi projekt do niezobowiązującej wyceny.")}
+        </p>
       </header>
       <Kreator />
+      <p className={`${ui.text} ${styles.uwaga}`}>
+        {nbsp("Każdy naturalny kamień ma własny odcień i rysunek, dlatego gotowa biżuteria może się nieco różnić od podglądu.")}
+      </p>
     </div>
   );
 }

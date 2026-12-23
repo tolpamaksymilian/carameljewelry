@@ -233,6 +233,62 @@ export function zZestawu(p: Projekt, z: (typeof ZESTAWY)[number]): Projekt {
   };
 }
 
+/** Palety do losowania: kamienie, drobne kamyczki i zawieszki, które do siebie pasują. */
+const PALETY: { kamienie: string[]; kamyczki: string[]; zawieszki: string[]; metal: Metal }[] = [
+  { kamienie: ["lapis-lazuli", "apatyt", "perla"], kamyczki: ["granatowe", "srebrne", "perlowe"], zawieszki: ["czarny-polksiezyc", "perelka"], metal: "srebro" },
+  { kamienie: ["granat", "jaspis-czerwony-kulka", "perla"], kamyczki: ["czerwone", "zlote", "perlowe"], zawieszki: ["wisienki", "serduszko", "wisienki-cyrkonie"], metal: "zloto" },
+  { kamienie: ["jadeit-opal-pink", "rodolit-tuba", "perla", "jaspis-opal-pink"], kamyczki: ["rozowe", "zlote", "perlowe"], zawieszki: ["truskawka", "serce-dlugie", "tulipan"], metal: "zloto" },
+  { kamienie: ["cytryn", "tygrysie-oko", "jaspis-krajobrazowy", "cytryn-fasetowany"], kamyczki: ["miodowe", "zlote", "brazowe"], zawieszki: ["cytrynka", "slonce", "pomarancza"], metal: "zloto" },
+  { kamienie: ["ametyst", "perly-ryz-male", "turmalin"], kamyczki: ["przezroczyste", "srebrne", "perlowe"], zawieszki: ["ksiezyc-cienki", "perelka"], metal: "srebro" },
+  { kamienie: ["serpentynit-antygoryt", "serpentynit-antygoryt-4mm", "perla", "turmalin-arbuzowy"], kamyczki: ["zielone", "zlote", "perlowe"], zawieszki: ["arbuz", "kwiat"], metal: "zloto" },
+  { kamienie: ["jaspis-dalmatynski", "onyks-rurka", "perly-ryz-niedoskonale", "jaspis-dalmatynski-tuba"], kamyczki: ["czarne", "zlote", "perlowe"], zawieszki: ["gwiazda", "medalik", "ksiezyc"], metal: "zloto" },
+  { kamienie: ["jaspis-cesarski", "jaspis-cesarski-kolorowy", "perla"], kamyczki: ["przezroczyste", "zlote", "perlowe"], zawieszki: ["slonce", "serce-rodonit"], metal: "zloto" },
+  { kamienie: ["lawa-wulkaniczna", "hematyt-serce-grafitowy", "lapis-lazuli", "onyks-rurka"], kamyczki: ["czarne", "srebrne"], zawieszki: ["czarny-polksiezyc"], metal: "srebro" },
+];
+
+/** Pierwszy naszyjnik z wybranego kamienia: do niego perełki i pasujące drobne kamyczki. */
+export function odKamienia(slug: string): Projekt {
+  const p = PALETY.find((q) => q.kamienie.includes(slug)) ?? PALETY[0];
+  return {
+    ...PROJEKT_DOMYSLNY,
+    dlugosc: 44,
+    metal: p.metal,
+    kamienie: slug === PERLA ? { [PERLA]: 15 } : { [slug]: 8, [PERLA]: 6 },
+    wypelnienie: "kamyczki",
+    kamyczki: p.kamyczki.slice(0, 2),
+    zawieszki: { [p.zawieszki[0]]: 1 },
+  };
+}
+
+/** „Zaskocz mnie”: nowa, ale zawsze dobrana kompozycja w tym samym rodzaju i długości biżuterii. */
+export function zaskoczMnie(p: Projekt): Projekt {
+  const ziarno = Math.floor(Math.random() * 99998) + 1;
+  const los = losowe(ziarno);
+  const z = <T,>(lista: readonly T[]) => lista[Math.floor(los() * lista.length)];
+  const potasuj = <T,>(lista: readonly T[]) => lista.map((v) => [los(), v] as const).sort((a, b) => a[0] - b[0]).map(([, v]) => v);
+  // ta sama paleta dwa razy z rzędu nie byłaby niespodzianką
+  const inne = PALETY.filter((q) => !q.kamienie.some((k) => (p.kamienie[k] ?? 0) > 2 && k !== PERLA));
+  const paleta = z(inne.length ? inne : PALETY);
+  const ulozenie = z(["srodek", "srodek", "rownomiernie", "losowo", "polowa", "przod"] as const);
+  const limit = limity(p.typ, ulozenie);
+  const wybrane = potasuj(paleta.kamienie).slice(0, 2 + Math.floor(los() * 2));
+  const ile = Math.max(wybrane.length, Math.round(limit.kamienie * (0.55 + 0.45 * los())));
+  const kamienie = Object.fromEntries(wybrane.map((k, i) => [k, Math.floor(ile / wybrane.length) + (i < ile % wybrane.length ? 1 : 0)]));
+  return {
+    ...p,
+    metal: paleta.metal,
+    ulozenie,
+    kamienie,
+    wypelnienie: "kamyczki",
+    kamyczki: potasuj(paleta.kamyczki).slice(0, 1 + Math.floor(los() * 2)),
+    bok: los() < 0.6 ? PERLA : paleta.kamyczki[0],
+    strona: los() < 0.5 ? "lewa" : "prawa",
+    zawieszki: los() < 0.82 ? { [z(paleta.zawieszki)]: 1 } : {},
+    gdzie: "srodek",
+    ziarno,
+  };
+}
+
 /** Zmiana wypełnienia. Perły wybrane na sztuki wtapiają się w całość, a po powrocie do kamyczków nić nie zostaje bez kamieni. */
 export function zmienWypelnienie(p: Projekt, wypelnienie: Wypelnienie): Projekt {
   if (p.wypelnienie === wypelnienie) return p;

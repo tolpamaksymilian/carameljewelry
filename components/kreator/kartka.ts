@@ -2,7 +2,7 @@ import { KAMIEN_MM } from "@/config/kreator-kamienie";
 import { ksztalt, type Ksztalt, type Metal, type MiejsceZawieszki, type Projekt } from "@/lib/kreator";
 import { cienKoralika, gladko, ogranicz, plotno, rysujKolko, rysujKoralik, rysujZawieszke, wymiary, ZAWIESZKA, ZWIS_MM } from "./koraliki";
 import { Scena, STOPIEN, type Dane } from "./scena";
-import { drutyToggla, METAL } from "./toggle";
+import { drutyToggla, drutyZapiecia, METAL } from "./toggle";
 
 /**
  * Widok „Na kartce”: scena 3D w prawdziwej skali (świat w milimetrach), w której widać całą biżuterię razem z zapięciem.
@@ -385,23 +385,7 @@ export class Kartka extends Scena {
 
   /** Karabińczyk z języczkiem i kółko między końcami nici. */
   private zapiecie(rzut: (x: number, y: number, z: number) => Punkt, x1: number, x2: number, y: number, r: number, metal: Metal) {
-    const owal = (cx: number, rx: number, ry: number, od = 0, do_ = 1) =>
-      Array.from({ length: 41 }, (_, i) => {
-        const a = (od + ((do_ - od) * i) / 40) * 2 * Math.PI;
-        // szerszy z jednej strony, jak prawdziwy karabińczyk
-        return [cx + rx * Math.cos(a), ry * Math.sin(a) * (1 - 0.14 * Math.cos(a))] as const;
-      });
-    const prosta = (a: number, b: number) => [[a, 0] as const, [b, 0] as const];
-    const czesci: Czesc[] = [
-      [prosta(x1 - 0.2, -7.9), 1],
-      [prosta(8, x2 + 0.2), 1],
-      [owal(5.7, 2.4, 2.4), 0.9],
-      [owal(-6.5, 1.5, 1.5), 0.8],
-      [owal(-0.6, 4.3, 2.9), 1.45],
-      [prosta(x1 - 0.5, x1 + 0.1), 2.3],
-      [prosta(x2 - 0.1, x2 + 0.5), 2.3],
-    ];
-    this.metal(rzut, czesci, y, r, metal);
+    this.metal(rzut, drutyZapiecia(x1, x2).map(({ punkty, mm }) => [punkty, mm]), y, r, metal);
   }
 
   /** Metalowe części zapięcia leżące na kartce i ich cień; y - wysokość, od której liczą się punkty. */
